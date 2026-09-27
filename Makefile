@@ -132,9 +132,10 @@ endif
 # source
 ######################################
 # C sources
-C_SOURCES =  \
+C_SOURCES = \
 $(SYS) \
-Core/Src/main.c 
+Core/Src/main.c \
+Core/Src/init.c
 
 # ASM sources
 ASM_SOURCES =  \
