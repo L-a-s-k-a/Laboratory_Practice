@@ -1,0 +1,297 @@
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"init.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/init.c"
+  20              		.section	.text.___init_with_mem,"ax",%progbits
+  21              		.align	1
+  22              		.global	___init_with_mem
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	___init_with_mem:
+  28              	.LFB130:
+   1:Core/Src/init.c **** #include "init.h"
+   2:Core/Src/init.c **** 
+   3:Core/Src/init.c **** /* 1. Инициализация через прямое обращение к памяти */
+   4:Core/Src/init.c **** void ___init_with_mem(void) {
+  29              		.loc 1 4 29 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+   5:Core/Src/init.c ****     /* Тактирование B, C, E */
+   6:Core/Src/init.c ****     *(volatile uint32_t *)0x40023830UL |= (1UL << 1) | (1UL << 2) | (1UL << 4);
+  34              		.loc 1 6 5 view .LVU1
+  35 0000 144A     		ldr	r2, .L2
+  36 0002 D2F83038 		ldr	r3, [r2, #2096]
+  37              		.loc 1 6 40 is_stmt 0 view .LVU2
+  38 0006 43F01603 		orr	r3, r3, #22
+  39 000a C2F83038 		str	r3, [r2, #2096]
+   7:Core/Src/init.c **** 
+   8:Core/Src/init.c ****     /* PB0, PB7, PB14 -> Output (01) */
+   9:Core/Src/init.c ****     *(volatile uint32_t *)0x40020400UL &= ~((3UL << 0) | (3UL << 14) | (3UL << 28));
+  40              		.loc 1 9 5 is_stmt 1 view .LVU3
+  41 000e 124B     		ldr	r3, .L2+4
+  42 0010 D3F80014 		ldr	r1, [r3, #1024]
+  43              		.loc 1 9 40 is_stmt 0 view .LVU4
+  44 0014 114A     		ldr	r2, .L2+8
+  45 0016 0A40     		ands	r2, r2, r1
+  46 0018 C3F80024 		str	r2, [r3, #1024]
+  10:Core/Src/init.c ****     *(volatile uint32_t *)0x40020400UL |=  ((1UL << 0) | (1UL << 14) | (1UL << 28));
+  47              		.loc 1 10 5 is_stmt 1 view .LVU5
+  48 001c D3F80014 		ldr	r1, [r3, #1024]
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 2
+
+
+  49              		.loc 1 10 40 is_stmt 0 view .LVU6
+  50 0020 0F4A     		ldr	r2, .L2+12
+  51 0022 0A43     		orrs	r2, r2, r1
+  52 0024 C3F80024 		str	r2, [r3, #1024]
+  11:Core/Src/init.c **** 
+  12:Core/Src/init.c ****     /* PC13 -> Input (00) */
+  13:Core/Src/init.c ****     *(volatile uint32_t *)0x40020800UL &= ~(3UL << 26);
+  53              		.loc 1 13 5 is_stmt 1 view .LVU7
+  54 0028 D3F80028 		ldr	r2, [r3, #2048]
+  55              		.loc 1 13 40 is_stmt 0 view .LVU8
+  56 002c 22F04062 		bic	r2, r2, #201326592
+  57 0030 C3F80028 		str	r2, [r3, #2048]
+  14:Core/Src/init.c **** 
+  15:Core/Src/init.c ****     /* PE2, PE4, PE5 -> Input (00) + Pull-Up (01) */
+  16:Core/Src/init.c ****     *(volatile uint32_t *)0x40021000UL &= ~((3UL << 4) | (3UL << 8) | (3UL << 10));
+  58              		.loc 1 16 5 is_stmt 1 view .LVU9
+  59 0034 03F58053 		add	r3, r3, #4096
+  60 0038 1A68     		ldr	r2, [r3]
+  61              		.loc 1 16 40 is_stmt 0 view .LVU10
+  62 003a 22F47362 		bic	r2, r2, #3888
+  63 003e 1A60     		str	r2, [r3]
+  17:Core/Src/init.c ****     *(volatile uint32_t *)0x4002100CUL &= ~((3UL << 4) | (3UL << 8) | (3UL << 10));
+  64              		.loc 1 17 5 is_stmt 1 view .LVU11
+  65 0040 DA68     		ldr	r2, [r3, #12]
+  66              		.loc 1 17 40 is_stmt 0 view .LVU12
+  67 0042 22F47362 		bic	r2, r2, #3888
+  68 0046 DA60     		str	r2, [r3, #12]
+  18:Core/Src/init.c ****     *(volatile uint32_t *)0x4002100CUL |=  ((1UL << 4) | (1UL << 8) | (1UL << 10));
+  69              		.loc 1 18 5 is_stmt 1 view .LVU13
+  70 0048 DA68     		ldr	r2, [r3, #12]
+  71              		.loc 1 18 40 is_stmt 0 view .LVU14
+  72 004a 42F4A262 		orr	r2, r2, #1296
+  73 004e DA60     		str	r2, [r3, #12]
+  19:Core/Src/init.c **** }
+  74              		.loc 1 19 1 view .LVU15
+  75 0050 7047     		bx	lr
+  76              	.L3:
+  77 0052 00BF     		.align	2
+  78              	.L2:
+  79 0054 00300240 		.word	1073885184
+  80 0058 00000240 		.word	1073872896
+  81 005c FC3FFFCF 		.word	-805355524
+  82 0060 01400010 		.word	268451841
+  83              		.cfi_endproc
+  84              	.LFE130:
+  86              		.section	.text.___init_with_macro,"ax",%progbits
+  87              		.align	1
+  88              		.global	___init_with_macro
+  89              		.syntax unified
+  90              		.thumb
+  91              		.thumb_func
+  93              	___init_with_macro:
+  94              	.LFB131:
+  20:Core/Src/init.c **** 
+  21:Core/Src/init.c **** /* 2. Инициализация с помощью макросов */
+  22:Core/Src/init.c **** void ___init_with_macro(void) {
+  95              		.loc 1 22 31 is_stmt 1 view -0
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 3
+
+
+  96              		.cfi_startproc
+  97              		@ args = 0, pretend = 0, frame = 0
+  98              		@ frame_needed = 0, uses_anonymous_args = 0
+  99              		@ link register save eliminated.
+  23:Core/Src/init.c ****     BIT_SET(MY_RCC_AHB1ENR, RCC_GPIOB | RCC_GPIOC | RCC_GPIOE);
+ 100              		.loc 1 23 5 view .LVU17
+ 101 0000 144A     		ldr	r2, .L5
+ 102 0002 D2F83038 		ldr	r3, [r2, #2096]
+ 103 0006 43F01603 		orr	r3, r3, #22
+ 104 000a C2F83038 		str	r3, [r2, #2096]
+  24:Core/Src/init.c **** 
+  25:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOB_MODER, (3UL << 0) | (3UL << 14) | (3UL << 28));
+ 105              		.loc 1 25 5 view .LVU18
+ 106 000e 124B     		ldr	r3, .L5+4
+ 107 0010 D3F80014 		ldr	r1, [r3, #1024]
+ 108 0014 114A     		ldr	r2, .L5+8
+ 109 0016 0A40     		ands	r2, r2, r1
+ 110 0018 C3F80024 		str	r2, [r3, #1024]
+  26:Core/Src/init.c ****     BIT_SET(MY_GPIOB_MODER,   (1UL << 0) | (1UL << 14) | (1UL << 28));
+ 111              		.loc 1 26 5 view .LVU19
+ 112 001c D3F80014 		ldr	r1, [r3, #1024]
+ 113 0020 0F4A     		ldr	r2, .L5+12
+ 114 0022 0A43     		orrs	r2, r2, r1
+ 115 0024 C3F80024 		str	r2, [r3, #1024]
+  27:Core/Src/init.c **** 
+  28:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOC_MODER, (3UL << 26));
+ 116              		.loc 1 28 5 view .LVU20
+ 117 0028 D3F80028 		ldr	r2, [r3, #2048]
+ 118 002c 22F04062 		bic	r2, r2, #201326592
+ 119 0030 C3F80028 		str	r2, [r3, #2048]
+  29:Core/Src/init.c **** 
+  30:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOE_MODER, (3UL << 4) | (3UL << 8) | (3UL << 10));
+ 120              		.loc 1 30 5 view .LVU21
+ 121 0034 03F58053 		add	r3, r3, #4096
+ 122 0038 1A68     		ldr	r2, [r3]
+ 123 003a 22F47362 		bic	r2, r2, #3888
+ 124 003e 1A60     		str	r2, [r3]
+  31:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOE_PUPDR, (3UL << 4) | (3UL << 8) | (3UL << 10));
+ 125              		.loc 1 31 5 view .LVU22
+ 126 0040 DA68     		ldr	r2, [r3, #12]
+ 127 0042 22F47362 		bic	r2, r2, #3888
+ 128 0046 DA60     		str	r2, [r3, #12]
+  32:Core/Src/init.c ****     BIT_SET(MY_GPIOE_PUPDR,   (1UL << 4) | (1UL << 8) | (1UL << 10));
+ 129              		.loc 1 32 5 view .LVU23
+ 130 0048 DA68     		ldr	r2, [r3, #12]
+ 131 004a 42F4A262 		orr	r2, r2, #1296
+ 132 004e DA60     		str	r2, [r3, #12]
+  33:Core/Src/init.c **** }
+ 133              		.loc 1 33 1 is_stmt 0 view .LVU24
+ 134 0050 7047     		bx	lr
+ 135              	.L6:
+ 136 0052 00BF     		.align	2
+ 137              	.L5:
+ 138 0054 00300240 		.word	1073885184
+ 139 0058 00000240 		.word	1073872896
+ 140 005c FC3FFFCF 		.word	-805355524
+ 141 0060 01400010 		.word	268451841
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 4
+
+
+ 142              		.cfi_endproc
+ 143              	.LFE131:
+ 145              		.section	.text.___init_with_CMSIS,"ax",%progbits
+ 146              		.align	1
+ 147              		.global	___init_with_CMSIS
+ 148              		.syntax unified
+ 149              		.thumb
+ 150              		.thumb_func
+ 152              	___init_with_CMSIS:
+ 153              	.LFB132:
+  34:Core/Src/init.c **** 
+  35:Core/Src/init.c **** /* 3. Инициализация через CMSIS */
+  36:Core/Src/init.c **** void ___init_with_CMSIS(void) {
+ 154              		.loc 1 36 31 is_stmt 1 view -0
+ 155              		.cfi_startproc
+ 156              		@ args = 0, pretend = 0, frame = 0
+ 157              		@ frame_needed = 0, uses_anonymous_args = 0
+ 158              		@ link register save eliminated.
+  37:Core/Src/init.c ****     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIOEEN;
+ 159              		.loc 1 37 5 view .LVU26
+ 160              		.loc 1 37 8 is_stmt 0 view .LVU27
+ 161 0000 104A     		ldr	r2, .L8
+ 162 0002 136B     		ldr	r3, [r2, #48]
+ 163              		.loc 1 37 18 view .LVU28
+ 164 0004 43F01603 		orr	r3, r3, #22
+ 165 0008 1363     		str	r3, [r2, #48]
+  38:Core/Src/init.c **** 
+  39:Core/Src/init.c ****     GPIOB->MODER &= ~(GPIO_MODER_MODER0 | GPIO_MODER_MODER7 | GPIO_MODER_MODER14);
+ 166              		.loc 1 39 5 is_stmt 1 view .LVU29
+ 167              		.loc 1 39 10 is_stmt 0 view .LVU30
+ 168 000a 0F4B     		ldr	r3, .L8+4
+ 169 000c 1968     		ldr	r1, [r3]
+ 170              		.loc 1 39 18 view .LVU31
+ 171 000e 0F4A     		ldr	r2, .L8+8
+ 172 0010 0A40     		ands	r2, r2, r1
+ 173 0012 1A60     		str	r2, [r3]
+  40:Core/Src/init.c ****     GPIOB->MODER |=  (GPIO_MODER_MODER0_0 | GPIO_MODER_MODER7_0 | GPIO_MODER_MODER14_0);
+ 174              		.loc 1 40 5 is_stmt 1 view .LVU32
+ 175              		.loc 1 40 10 is_stmt 0 view .LVU33
+ 176 0014 1968     		ldr	r1, [r3]
+ 177              		.loc 1 40 18 view .LVU34
+ 178 0016 0E4A     		ldr	r2, .L8+12
+ 179 0018 0A43     		orrs	r2, r2, r1
+ 180 001a 1A60     		str	r2, [r3]
+  41:Core/Src/init.c **** 
+  42:Core/Src/init.c ****     GPIOC->MODER &= ~GPIO_MODER_MODER13;
+ 181              		.loc 1 42 5 is_stmt 1 view .LVU35
+ 182              		.loc 1 42 10 is_stmt 0 view .LVU36
+ 183 001c 0D4A     		ldr	r2, .L8+16
+ 184 001e 1368     		ldr	r3, [r2]
+ 185              		.loc 1 42 18 view .LVU37
+ 186 0020 23F04063 		bic	r3, r3, #201326592
+ 187 0024 1360     		str	r3, [r2]
+  43:Core/Src/init.c **** 
+  44:Core/Src/init.c ****     GPIOE->MODER &= ~(GPIO_MODER_MODER2 | GPIO_MODER_MODER4 | GPIO_MODER_MODER5);
+ 188              		.loc 1 44 5 is_stmt 1 view .LVU38
+ 189              		.loc 1 44 10 is_stmt 0 view .LVU39
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 5
+
+
+ 190 0026 0C4B     		ldr	r3, .L8+20
+ 191 0028 1A68     		ldr	r2, [r3]
+ 192              		.loc 1 44 18 view .LVU40
+ 193 002a 22F47362 		bic	r2, r2, #3888
+ 194 002e 1A60     		str	r2, [r3]
+  45:Core/Src/init.c ****     GPIOE->PUPDR &= ~(GPIO_PUPDR_PUPD2 | GPIO_PUPDR_PUPD4 | GPIO_PUPDR_PUPD5);
+ 195              		.loc 1 45 5 is_stmt 1 view .LVU41
+ 196              		.loc 1 45 10 is_stmt 0 view .LVU42
+ 197 0030 DA68     		ldr	r2, [r3, #12]
+ 198              		.loc 1 45 18 view .LVU43
+ 199 0032 22F47362 		bic	r2, r2, #3888
+ 200 0036 DA60     		str	r2, [r3, #12]
+  46:Core/Src/init.c ****     GPIOE->PUPDR |=  (GPIO_PUPDR_PUPD2_0 | GPIO_PUPDR_PUPD4_0 | GPIO_PUPDR_PUPD5_0);
+ 201              		.loc 1 46 5 is_stmt 1 view .LVU44
+ 202              		.loc 1 46 10 is_stmt 0 view .LVU45
+ 203 0038 DA68     		ldr	r2, [r3, #12]
+ 204              		.loc 1 46 18 view .LVU46
+ 205 003a 42F4A262 		orr	r2, r2, #1296
+ 206 003e DA60     		str	r2, [r3, #12]
+  47:Core/Src/init.c **** }
+ 207              		.loc 1 47 1 view .LVU47
+ 208 0040 7047     		bx	lr
+ 209              	.L9:
+ 210 0042 00BF     		.align	2
+ 211              	.L8:
+ 212 0044 00380240 		.word	1073887232
+ 213 0048 00040240 		.word	1073873920
+ 214 004c FC3FFFCF 		.word	-805355524
+ 215 0050 01400010 		.word	268451841
+ 216 0054 00080240 		.word	1073874944
+ 217 0058 00100240 		.word	1073876992
+ 218              		.cfi_endproc
+ 219              	.LFE132:
+ 221              		.text
+ 222              	.Letext0:
+ 223              		.file 2 "C:/SysGCC/arm-eabi/arm-none-eabi/include/machine/_default_types.h"
+ 224              		.file 3 "C:/SysGCC/arm-eabi/arm-none-eabi/include/sys/_stdint.h"
+ 225              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 init.c
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:21     .text.___init_with_mem:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:27     .text.___init_with_mem:00000000 ___init_with_mem
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:79     .text.___init_with_mem:00000054 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:87     .text.___init_with_macro:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:93     .text.___init_with_macro:00000000 ___init_with_macro
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:138    .text.___init_with_macro:00000054 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:146    .text.___init_with_CMSIS:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:152    .text.___init_with_CMSIS:00000000 ___init_with_CMSIS
+C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:212    .text.___init_with_CMSIS:00000044 $d
+
+NO UNDEFINED SYMBOLS
