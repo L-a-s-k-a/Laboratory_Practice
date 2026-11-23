@@ -1,106 +1,142 @@
 #include "init.h"
 
-/* Глобальные переменные для отслеживания на графиках в STMViewer */
-uint8_t btn1_flag = 0;   // Состояние кнопки 1 (PC12)
-uint8_t btn2_flag = 0;   // Состояние кнопки 2 (PA3)
-uint8_t step_leds = 1;   // Заданное количество одновременно включаемых светодиодов (1..6)
-uint8_t active_leds = 0; // Текущее количество включенных светодиодов (0..6)
+// Глобальные переменные для вывода графиков
+uint8_t sig = 0;      // Выходной сигнал на светодиоде PB8 (0 или 1)
+uint8_t mode = 0;     // Режим: 0 - ШИМ, 1 - ЧИМ
+uint8_t cnt = 0;      // Счетчик таймера
+uint8_t period = 100; // Период сигнала
+uint8_t pulse = 50;   // Ширина импульса
 
-/* Вспомогательная функция управления всеми 6 светодиодами */
-void Update_LEDs(uint8_t count) {
-    // 1-й светодиод (PB0) — прямое обращение к памяти (регистр BSRR)
-    if (count >= 1) {
-        *(uint32_t*)(0x40020400UL + 0x18UL) = 0x00000001UL; // BS0 (вкл)
-    } else {
-        *(uint32_t*)(0x40020400UL + 0x18UL) = 0x00010000UL; // BR0 (выкл)
-    }
+uint8_t btn1 = 0;     // Кнопка 1 (PC12)
+uint8_t btn2 = 0;     // Кнопка 2 (PC0)
+uint8_t btn3 = 0;     // Кнопка 3 (PC3)
 
-    // 2-й светодиод (PC6 вместо PB7) — собственные директивы и макросы
-    if (count >= 2) {
-        *(uint32_t*)(0x40020800UL + 0x18UL) = 0x00000040UL; // BS6 PC6 (вкл)
-    } else {
-        *(uint32_t*)(0x40020800UL + 0x18UL) = 0x00400000UL; // BR6 PC6 (выкл)
-    }
-
-    // 3-й светодиод (PC7 вместо PB14) — макросы библиотеки CMSIS
-    if (count >= 3) {
-        SET_BIT(GPIOC->BSRR, GPIO_BSRR_BS7);
-    } else {
-        SET_BIT(GPIOC->BSRR, GPIO_BSRR_BR7);
-    }
-
-    // 4-й светодиод (PA5) — CMSIS
-    if (count >= 4) {
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BS5);
-    } else {
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BR5);
-    }
-
-    // 5-й светодиод (PA6) — CMSIS
-    if (count >= 5) {
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BS6);
-    } else {
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BR6);
-    }
-
-    // 6-й светодиод (PA7) — CMSIS
-    if (count >= 6) {
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BS7);
-    } else {
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BR7);
-    }
-}
-
-/* Программная задержка для подавления дребезга контактов */
-void Delay_Debounce(void) {
-    for (volatile uint32_t i = 0; i < 150000; i++) {
-        __NOP();
-    }
-}
-
-int main(void) {
+int main(void)
+{
     GPIO_Ini(); // Инициализация портов GPIO
-    Update_LEDs(0);
 
-    uint8_t btn1_prev = 0;
-    uint8_t btn2_prev = 0;
+    uint8_t old_btn1 = 0;
+    uint8_t old_btn2 = 0;
+    uint8_t old_btn3 = 0;
 
-    while (1) {
-        /* Считываем текущее состояние обеих кнопок */
-        uint8_t btn1_curr = (READ_BIT(GPIOC->IDR, GPIO_IDR_ID12) != 0) ? 1 : 0;
-        uint8_t btn2_curr = (READ_BIT(GPIOA->IDR, GPIO_IDR_ID3) != 0) ? 1 : 0;
-
-        btn1_flag = btn1_curr;
-        btn2_flag = btn2_curr;
-
-        /* Обработка нажатия Кнопки 1 (PC12) по переднему фронту (0 -> 1) */
-        if (btn1_curr == 1 && btn1_prev == 0) {
-            step_leds++;
-            if (step_leds > 6) {
-                step_leds = 1; // Циклический выбор шага от 1 до 6
-            }
-            // При смене шага сбрасываем текущие горящие светодиоды
-            active_leds = 0;
-            Update_LEDs(active_leds);
-            Delay_Debounce();
+    while (1)
+    {
+        // 1. Считываем кнопку 1 (PC12)
+        if (READ_BIT(GPIOC->IDR, GPIO_IDR_IDR_12) != 0)
+        {
+            btn1 = 1;
         }
-        btn1_prev = btn1_curr;
+        else
+        {
+            btn1 = 0;
+        }
 
-        /* Обработка нажатия Кнопки 2 (PA3) по переднему фронту (0 -> 1) */
-        if (btn2_curr == 1 && btn2_prev == 0) {
-            if (active_leds >= 6) {
-                // Если все 6 светодиодов уже включены — выключаем их и начинаем сначала
-                active_leds = 0;
-            } else {
-                // Иначе включаем следующее заданное количество светодиодов
-                active_leds += step_leds;
-                if (active_leds > 6) {
-                    active_leds = 6;
+        // 2. Считываем кнопку 2 (PC0)
+        if (READ_BIT(GPIOC->IDR, GPIO_IDR_IDR_0) != 0)
+        {
+            btn2 = 1;
+        }
+        else
+        {
+            btn2 = 0;
+        }
+
+        // 3. Считываем кнопку 3 (PC3)
+        if (READ_BIT(GPIOC->IDR, GPIO_IDR_IDR_3) != 0)
+        {
+            btn3 = 1;
+        }
+        else
+        {
+            btn3 = 0;
+        }
+
+        // Нажатие Кнопки 3 (PC3) - переключение ШИМ / ЧИМ
+        if (btn3 == 1 && old_btn3 == 0)
+        {
+            if (mode == 0)
+            {
+                mode = 1; // Включаем ЧИМ
+                pulse = 30;
+                SET_BIT(GPIOB->BSRR, GPIO_BSRR_BS13); // ЗВключаем светодиод PB13
+            }
+            else
+            {
+                mode = 0; // Включаем ШИМ
+                period = 100;
+                pulse = 50;
+                SET_BIT(GPIOB->BSRR, GPIO_BSRR_BR13); // Выключаем светодиод PB13
+            }
+            cnt = 0;
+            for (volatile int i = 0; i < 100000; i++); // Задержка от дребезга
+        }
+        old_btn3 = btn3;
+
+        // Кнопка 1 (PC12) - увеличение
+        if (btn1 == 1 && old_btn1 == 0)
+        {
+            if (mode == 0)
+            {
+                // В режиме ШИМ увеличиваем ширину импульса
+                if (pulse < 90)
+                {
+                    pulse = pulse + 15;
                 }
             }
-            Update_LEDs(active_leds);
-            Delay_Debounce();
+            else
+            {
+                // В режиме ЧИМ увеличиваем частоту (уменьшаем период)
+                if (period > 40)
+                {
+                    period = period - 20;
+                }
+            }
+            for (volatile int i = 0; i < 100000; i++);
         }
-        btn2_prev = btn2_curr;
+        old_btn1 = btn1;
+
+        // Нажатие Кнопки 2 (PC0) - уменьшение
+        if (btn2 == 1 && old_btn2 == 0)
+        {
+            if (mode == 0)
+            {
+                // В ШИМ уменьшаем ширину импульса
+                if (pulse > 15)
+                {
+                    pulse = pulse - 15;
+                }
+            }
+            else
+            {
+                // В ЧИМ уменьшаем частоту (увеличиваем период)
+                if (period < 180)
+                {
+                    period = period + 20;
+                }
+            }
+            for (volatile int i = 0; i < 100000; i++);
+        }
+        old_btn2 = btn2;
+
+        // Формирование сигнала ШИМ / ЧИМ на PB8
+        cnt++;
+        if (cnt >= period)
+        {
+            cnt = 0;
+        }
+
+        if (cnt < pulse)
+        {
+            sig = 1;
+            SET_BIT(GPIOB->BSRR, GPIO_BSRR_BS8); // Включаем PB8
+        }
+        else
+        {
+            sig = 0;
+            SET_BIT(GPIOB->BSRR, GPIO_BSRR_BR8); // Выключаем PB8
+        }
+
+        // Небольшая задержка одного отсчета для STMViewer
+        for (volatile int i = 0; i < 6000; i++);
     }
 }
