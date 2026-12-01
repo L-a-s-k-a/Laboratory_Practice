@@ -1,33 +1,171 @@
 #include "init.h"
 
+void RCC_Ini(void)
+{
+    // 1. Предварительная очистка регистров RCC
+    MODIFY_REG(RCC->CR, RCC_CR_HSITRIM, 0x80U);
+    CLEAR_REG(RCC->CFGR);
+    while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RESET) {}
+
+    CLEAR_BIT(RCC->CR, RCC_CR_PLLON);
+    while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) != RESET) {}
+
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEON | RCC_CR_CSSON);
+    while (READ_BIT(RCC->CR, RCC_CR_HSERDY) != RESET) {}
+
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
+
+    // 2. Запуск внешнего кварцевого резонатора HSE (8 МГц)
+    SET_BIT(RCC->CR, RCC_CR_HSEON);
+    while (READ_BIT(RCC->CR, RCC_CR_HSERDY) == RESET) {}
+    SET_BIT(RCC->CR, RCC_CR_CSSON); // Включаем систему безопасности тактирования
+
+    // 3. Настройка блока PLL для получения 180 МГц:
+    // HSE (8 МГц) / PLLM (4) = 2 МГц -> * PLLN (180) = 360 МГц -> / PLLP (2) = 180 МГц
+    CLEAR_REG(RCC->PLLCFGR);
+    SET_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLM, RCC_PLLCFGR_PLLM_2); // PLLM = 4
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLN_Msk,
+               RCC_PLLCFGR_PLLN_2 | RCC_PLLCFGR_PLLN_4 | RCC_PLLCFGR_PLLN_5 | RCC_PLLCFGR_PLLN_7); // PLLN = 180
+    CLEAR_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLP_Msk);                  // PLLP = 2
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLQ, RCC_PLLCFGR_PLLQ_3); // PLLQ = 8 (45 МГц <= 48 МГц)
+
+    // Запуск PLL и ожидание готовности
+    SET_BIT(RCC->CR, RCC_CR_PLLON);
+    while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) == RESET) {}
+
+    // 4. Настройка задержки Flash-памяти (5 циклов ожидания для 180 МГц)
+    // Выполняется ДО переключения системной частоты на PLL
+    MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, FLASH_ACR_LATENCY_5WS);
+
+    // 5. Настройка предделителей шин AHB, APB1, APB2 и выхода MCO2 (PC9)
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_HPRE, RCC_CFGR_HPRE_DIV1);       // AHB  = 180 МГц
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE1, RCC_CFGR_PPRE1_DIV4);     // APB1 = 45 МГц
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE2, RCC_CFGR_PPRE2_DIV2);     // APB2 = 90 МГц
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_MCO2PRE, RCC_CFGR_MCO2PRE_Msk);  // MCO2 = SYSCLK / 5 = 36 МГц
+    CLEAR_BIT(RCC->CFGR, RCC_CFGR_MCO2);                            // Источник MCO2 -> SYSCLK
+
+    // 6. Переключение системного тактирования на PLL
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_PLL);
+    while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL) {}
+}
+
 void GPIO_Ini(void)
 {
-    // 1. Включение тактирования портов GPIOB и GPIOF через структуры и макросы CMSIS
-    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOFEN);
+    // 1. Включение тактирования портов GPIOB, GPIOC и GPIOF
+    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIOFEN);
 
-    // 2. Настройка светодиодов платы (PB0 - зеленый, PB7 - синий, PB14 - красный) на ВЫХОД (01b)
+    // 2. Светодиоды 1..3 на плате Nucleo-144 (PB0 - зеленый, PB7 - синий, PB14 - красный)
     CLEAR_BIT(GPIOB->MODER, GPIO_MODER_MODER0 | GPIO_MODER_MODER7 | GPIO_MODER_MODER14);
     SET_BIT(GPIOB->MODER, GPIO_MODER_MODER0_0 | GPIO_MODER_MODER7_0 | GPIO_MODER_MODER14_0);
-
-    // Настройка средней скорости работы для PB0, PB7, PB14
+    CLEAR_BIT(GPIOB->OTYPER, GPIO_OTYPER_OT_0 | GPIO_OTYPER_OT_7 | GPIO_OTYPER_OT_14);
     SET_BIT(GPIOB->OSPEEDR, GPIO_OSPEEDER_OSPEEDR0_0 | GPIO_OSPEEDER_OSPEEDR7_0 | GPIO_OSPEEDER_OSPEEDR14_0);
+    CLEAR_BIT(GPIOB->PUPDR, GPIO_PUPDR_PUPD0 | GPIO_PUPDR_PUPD7 | GPIO_PUPDR_PUPD14);
+    WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR0 | GPIO_BSRR_BR7 | GPIO_BSRR_BR14); // Гасим при старте
 
-    // Гасим светодиоды платы при старте
-    WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR0 | GPIO_BSRR_BR7 | GPIO_BSRR_BR14);
-
-    // 3. Настройка порта GPIOF:
-    // Кнопки PF0, PF1, PF2, PF3 -> на ВХОД (00b)
-    CLEAR_BIT(GPIOF->MODER, GPIO_MODER_MODER0 | GPIO_MODER_MODER1 | GPIO_MODER_MODER2 | GPIO_MODER_MODER3);
-
-    // Включаем подтяжку к земле (Pull-Down = 10b, бит _1) для PF0, PF1, PF2, PF3
-    CLEAR_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD0 | GPIO_PUPDR_PUPD1 | GPIO_PUPDR_PUPD2 | GPIO_PUPDR_PUPD3);
-    SET_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD0_1 | GPIO_PUPDR_PUPD1_1 | GPIO_PUPDR_PUPD2_1 | GPIO_PUPDR_PUPD3_1);
-
-    // Внешние светодиоды PF7, PF8, PF9 -> на ВЫХОД (01b, бит _0)
+    // 3. Внешние светодиоды 4..6 на порту F (PF7, PF8, PF9)
     CLEAR_BIT(GPIOF->MODER, GPIO_MODER_MODER7 | GPIO_MODER_MODER8 | GPIO_MODER_MODER9);
     SET_BIT(GPIOF->MODER, GPIO_MODER_MODER7_0 | GPIO_MODER_MODER8_0 | GPIO_MODER_MODER9_0);
+    CLEAR_BIT(GPIOF->OTYPER, GPIO_OTYPER_OT_7 | GPIO_OTYPER_OT_8 | GPIO_OTYPER_OT_9);
     SET_BIT(GPIOF->OSPEEDR, GPIO_OSPEEDER_OSPEEDR7_0 | GPIO_OSPEEDER_OSPEEDR8_0 | GPIO_OSPEEDER_OSPEEDR9_0);
+    CLEAR_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD7 | GPIO_PUPDR_PUPD8 | GPIO_PUPDR_PUPD9);
+    WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR7 | GPIO_BSRR_BR8 | GPIO_BSRR_BR9); // Гасим при старте
 
-    // Гасим внешние светодиоды при старте
-    WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR7 | GPIO_BSRR_BR8 | GPIO_BSRR_BR9);
+    // 4. Кнопка на плате (PC13) -> вход с подтяжкой к земле (Pull-down)
+    CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODER13);
+    CLEAR_BIT(GPIOC->PUPDR, GPIO_PUPDR_PUPD13);
+    SET_BIT(GPIOC->PUPDR, GPIO_PUPDR_PUPD13_1);
+
+    // 5. Вывод тактовой частоты MCO2 на пин PC9 (для проверки осциллографом)
+    CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODER9);
+    SET_BIT(GPIOC->MODER, GPIO_MODER_MODER9_1);             // Альтернативный режим
+    SET_BIT(GPIOC->OSPEEDR, GPIO_OSPEEDER_OSPEEDR9);        // Максимальная скорость
+    MODIFY_REG(GPIOC->AFR[1], GPIO_AFRH_AFSEL9_Msk, 0x0U);  // AF0 -> MCO2
+}
+
+void EXTI_ITR_Ini(void)
+{
+    // Включение тактирования SYSCFG
+    SET_BIT(RCC->APB2ENR, RCC_APB2ENR_SYSCFGEN);
+
+    // Подключение линии прерывания EXTI13 к порту PC13
+    MODIFY_REG(SYSCFG->EXTICR[3], SYSCFG_EXTICR4_EXTI13_Msk, SYSCFG_EXTICR4_EXTI13_PC);
+
+    // Разрешение 13-й линии прерывания по переднему (нажатие) и заднему (отпускание) фронту
+    SET_BIT(EXTI->IMR, EXTI_IMR_MR13);
+    SET_BIT(EXTI->RTSR, EXTI_RTSR_TR13);
+    SET_BIT(EXTI->FTSR, EXTI_FTSR_TR13);
+
+    // Установка приоритета и включение прерывания в NVIC
+    NVIC_SetPriority(EXTI15_10_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 0, 0));
+    NVIC_EnableIRQ(EXTI15_10_IRQn);
+}
+
+void SysTick_Init(void)
+{
+    CLEAR_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk);    // Выключаем счетчик перед настройкой
+    SET_BIT(SysTick->CTRL, SysTick_CTRL_TICKINT_Msk);     // Разрешаем прерывание SysTick
+    SET_BIT(SysTick->CTRL, SysTick_CTRL_CLKSOURCE_Msk);   // Тактирование от AHB (180 МГц)
+
+    // 180 000 000 Гц / 180 000 = 1000 Гц -> прерывание каждую 1 мс
+    MODIFY_REG(SysTick->LOAD, SysTick_LOAD_RELOAD_Msk, 179999U << SysTick_LOAD_RELOAD_Pos);
+    CLEAR_REG(SysTick->VAL);                              // Сброс текущего значения счетчика
+
+    SET_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk);      // Запускаем счетчик
+}
+
+// Включение (state = 1) или выключение (state = 0) одного светодиода (номер от 1 до 6)
+void LED_Set(uint8_t led_num, uint8_t state)
+{
+    switch (led_num)
+    {
+    case 1: // PB0 (зеленый на плате)
+        if (state) WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BS0);
+        else       WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR0);
+        break;
+
+    case 2: // PB7 (синий на плате)
+        if (state) WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BS7);
+        else       WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR7);
+        break;
+
+    case 3: // PB14 (красный на плате)
+        if (state) WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BS14);
+        else       WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR14);
+        break;
+
+    case 4: // PF7 (внешний 1)
+        if (state) WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BS7);
+        else       WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR7);
+        break;
+
+    case 5: // PF8 (внешний 2)
+        if (state) WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BS8);
+        else       WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR8);
+        break;
+
+    case 6: // PF9 (внешний 3)
+        if (state) WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BS9);
+        else       WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR9);
+        break;
+
+    default:
+        break;
+    }
+}
+
+// Обновление всех 6 светодиодов: первые active_count имеют состояние state, остальные погашены
+void LED_Update(uint8_t active_count, uint8_t state)
+{
+    for (uint8_t i = 1; i <= 6; i++)
+    {
+        if (i <= active_count)
+        {
+            LED_Set(i, state);
+        }
+        else
+        {
+            LED_Set(i, 0);
+        }
+    }
 }
