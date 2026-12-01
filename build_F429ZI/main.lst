@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 1
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -20,455 +20,719 @@ ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 1
   17              	.Ltext0:
   18              		.cfi_sections	.debug_frame
   19              		.file 1 "Core/Src/main.c"
-  20              		.section	.text.delay,"ax",%progbits
+  20              		.section	.text.main,"ax",%progbits
   21              		.align	1
-  22              		.global	delay
+  22              		.global	main
   23              		.syntax unified
   24              		.thumb
   25              		.thumb_func
-  27              	delay:
-  28              	.LVL0:
-  29              	.LFB130:
+  27              	main:
+  28              	.LFB130:
    1:Core/Src/main.c **** #include "init.h"
-   2:Core/Src/main.c **** 
-   3:Core/Src/main.c **** // Задержка для защиты от дребезга контактов кнопки
-   4:Core/Src/main.c **** void delay(volatile uint32_t count)
-   5:Core/Src/main.c **** {
-  30              		.loc 1 5 1 view -0
-  31              		.cfi_startproc
-  32              		@ args = 0, pretend = 0, frame = 8
-  33              		@ frame_needed = 0, uses_anonymous_args = 0
-  34              		@ link register save eliminated.
-  35              		.loc 1 5 1 is_stmt 0 view .LVU1
-  36 0000 82B0     		sub	sp, sp, #8
-  37              	.LCFI0:
-  38              		.cfi_def_cfa_offset 8
-  39 0002 0190     		str	r0, [sp, #4]
-   6:Core/Src/main.c ****     while (count--)
-  40              		.loc 1 6 5 is_stmt 1 view .LVU2
-  41              	.L2:
-  42              		.loc 1 6 12 discriminator 1 view .LVU3
-  43              		.loc 1 6 17 is_stmt 0 discriminator 1 view .LVU4
-  44 0004 019B     		ldr	r3, [sp, #4]
-  45 0006 5A1E     		subs	r2, r3, #1
-  46 0008 0192     		str	r2, [sp, #4]
-  47              		.loc 1 6 12 discriminator 1 view .LVU5
-  48 000a 002B     		cmp	r3, #0
-  49 000c FAD1     		bne	.L2
-   7:Core/Src/main.c ****         ;
-   8:Core/Src/main.c **** }
-  50              		.loc 1 8 1 view .LVU6
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 2
-
-
-  51 000e 02B0     		add	sp, sp, #8
-  52              	.LCFI1:
-  53              		.cfi_def_cfa_offset 0
-  54              		@ sp needed
-  55 0010 7047     		bx	lr
-  56              		.cfi_endproc
-  57              	.LFE130:
-  59              		.section	.text.main,"ax",%progbits
-  60              		.align	1
-  61              		.global	main
-  62              		.syntax unified
-  63              		.thumb
-  64              		.thumb_func
-  66              	main:
-  67              	.LFB131:
+   2:Core/Src/main.c **** #include "it_handlers.h"
+   3:Core/Src/main.c **** 
+   4:Core/Src/main.c **** // Полупериоды мерцания (в мс) для частот 0.4 Гц, 1.1 Гц, 1.9 Г
+   5:Core/Src/main.c **** // 0.4 Гц -> T = 2500 мс -> T/2 = 1250 мс
+   6:Core/Src/main.c **** // 1.1 Гц -> T = 909 мс  -> T/2 = 455 мс
+   7:Core/Src/main.c **** // 1.9 Гц -> T = 526 мс  -> T/2 = 263 мс
+   8:Core/Src/main.c **** const uint16_t HalfPeriods[3] = {1250U, 455U, 263U};
    9:Core/Src/main.c **** 
-  10:Core/Src/main.c **** int main(void)
-  11:Core/Src/main.c **** {
-  68              		.loc 1 11 1 is_stmt 1 view -0
-  69              		.cfi_startproc
-  70              		@ args = 0, pretend = 0, frame = 0
-  71              		@ frame_needed = 0, uses_anonymous_args = 0
-  72 0000 38B5     		push	{r3, r4, r5, lr}
-  73              	.LCFI2:
-  74              		.cfi_def_cfa_offset 16
-  75              		.cfi_offset 3, -16
-  76              		.cfi_offset 4, -12
-  77              		.cfi_offset 5, -8
-  78              		.cfi_offset 14, -4
-  12:Core/Src/main.c ****     GPIO_Ini(); // Инициализация портов GPIO через CMSIS
-  79              		.loc 1 12 5 view .LVU8
-  80 0002 FFF7FEFF 		bl	GPIO_Ini
-  81              	.LVL1:
-  13:Core/Src/main.c **** 
-  14:Core/Src/main.c ****     uint8_t step = 0;     // Счётчик нажатий управляющей кнопки (PF0
-  82              		.loc 1 14 5 view .LVU9
-  15:Core/Src/main.c ****     uint8_t btn0_old = 0; // Предыдущее состояние кнопки 0 (PF0)
-  83              		.loc 1 15 5 view .LVU10
-  84              		.loc 1 15 13 is_stmt 0 view .LVU11
-  85 0006 0025     		movs	r5, #0
-  14:Core/Src/main.c ****     uint8_t btn0_old = 0; // Предыдущее состояние кнопки 0 (PF0)
-  86              		.loc 1 14 13 view .LVU12
-  87 0008 2B46     		mov	r3, r5
-  88 000a 68E0     		b	.L5
-  89              	.LVL2:
-  90              	.L30:
-  91              	.LBB2:
-  16:Core/Src/main.c **** 
-  17:Core/Src/main.c ****     while (1)
-  18:Core/Src/main.c ****     {
-  19:Core/Src/main.c ****         // Считываем состояние управляющей кнопки PF0 через
-  20:Core/Src/main.c ****         uint8_t btn0_now = (READ_BIT(GPIOF->IDR, GPIO_IDR_ID0) != 0U) ? 1U : 0U;
-  21:Core/Src/main.c **** 
-  22:Core/Src/main.c ****         // 1) Обработка нажатия управляющей кнопки (PF0)
-  23:Core/Src/main.c ****         if (btn0_now == 1U && btn0_old == 0U)
-  24:Core/Src/main.c ****         {
-  25:Core/Src/main.c ****             step++;
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 3
+  10:Core/Src/main.c **** // Глобальные переменные состояния (удобно смотреть в S
+  11:Core/Src/main.c **** volatile uint8_t ActiveLeds = 0U; // Сколько светодиодов сейчас включ�
+  12:Core/Src/main.c **** 
+  13:Core/Src/main.c **** // Индивидуальные настройки для каждого из 6 светодиод�
+  14:Core/Src/main.c **** volatile uint8_t LedMode[6] = {1U, 1U, 1U, 1U, 1U, 1U};  // 1 -> мерцание, 0 -> прост�
+  15:Core/Src/main.c **** volatile uint8_t LedFreq[6] = {0U, 0U, 0U, 0U, 0U, 0U};  // 0 -> 0.4 Гц, 1 -> 1.1 Гц, 2 -> 1.9 
+  16:Core/Src/main.c **** volatile uint8_t LedState[6] = {1U, 1U, 1U, 1U, 1U, 1U}; // Текущее состояние ме�
+  17:Core/Src/main.c **** volatile uint32_t LedTick[6] = {0U, 0U, 0U, 0U, 0U, 0U}; // Счетчики мс для каждо
+  18:Core/Src/main.c **** 
+  19:Core/Src/main.c **** // Переменные кнопки
+  20:Core/Src/main.c **** volatile uint8_t BtnTracking = 0U;  // 1 -> кнопка сейчас нажата/отслежив
+  21:Core/Src/main.c **** volatile uint32_t BtnHoldTime = 0U; // Время удержания кнопки (мс)
+  22:Core/Src/main.c **** volatile uint8_t BtnEvent = 0U;     // Событие кнопки: 0 -> нет, 1 -> клик, 2 -
+  23:Core/Src/main.c **** 
+  24:Core/Src/main.c **** int main(void)
+  25:Core/Src/main.c **** {
+  29              		.loc 1 25 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 10B5     		push	{r4, lr}
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 2
 
 
-  26:Core/Src/main.c ****             if (step >= 6U)
-  27:Core/Src/main.c ****             {
-  28:Core/Src/main.c ****                 step = 0U; // На 6-е нажатие цикл повторяется
-  29:Core/Src/main.c ****             }
-  30:Core/Src/main.c ****             delay(300000); // Пауза от дребезга контактов
-  31:Core/Src/main.c ****         }
-  32:Core/Src/main.c ****         btn0_old = btn0_now;
-  33:Core/Src/main.c **** 
-  34:Core/Src/main.c ****         // Флаги активности внешних светодиодов (PF7, PF8, PF9) п
-  35:Core/Src/main.c ****         uint8_t ext1_active = (step == 1U || step == 2U || step == 3U || step == 5U) ? 1U : 0U;
-  92              		.loc 1 35 17 discriminator 3 view .LVU13
-  93 000c 0121     		movs	r1, #1
-  94 000e 00E0     		b	.L8
-  95              	.L21:
-  96 0010 0121     		movs	r1, #1
-  97              	.L8:
-  98              	.LVL3:
-  36:Core/Src/main.c ****         uint8_t ext2_active = (step == 2U || step == 3U || step == 5U) ? 1U : 0U;
-  99              		.loc 1 36 9 is_stmt 1 view .LVU14
- 100              		.loc 1 36 43 is_stmt 0 view .LVU15
- 101 0012 9A1E     		subs	r2, r3, #2
- 102 0014 D2B2     		uxtb	r2, r2
- 103              		.loc 1 36 17 view .LVU16
- 104 0016 012A     		cmp	r2, #1
- 105 0018 03D9     		bls	.L23
- 106              		.loc 1 36 57 discriminator 2 view .LVU17
- 107 001a 052B     		cmp	r3, #5
- 108 001c 14D0     		beq	.L24
- 109              		.loc 1 36 17 discriminator 4 view .LVU18
- 110 001e 0022     		movs	r2, #0
- 111 0020 00E0     		b	.L9
- 112              	.L23:
- 113              		.loc 1 36 17 discriminator 3 view .LVU19
- 114 0022 0122     		movs	r2, #1
- 115              	.L9:
- 116              	.LVL4:
-  37:Core/Src/main.c ****         uint8_t ext3_active = (step == 3U || step == 5U) ? 1U : 0U;
- 117              		.loc 1 37 9 is_stmt 1 view .LVU20
- 118              		.loc 1 37 17 is_stmt 0 view .LVU21
- 119 0024 032B     		cmp	r3, #3
- 120 0026 13D0     		beq	.L28
- 121              	.LVL5:
- 122              	.L10:
- 123              		.loc 1 37 43 discriminator 2 view .LVU22
- 124 0028 052B     		cmp	r3, #5
- 125 002a 0FD0     		beq	.L29
- 126              		.loc 1 37 17 discriminator 4 view .LVU23
- 127 002c 0020     		movs	r0, #0
- 128              	.L11:
- 129              	.LVL6:
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 4, -8
+  37              		.cfi_offset 14, -4
+  26:Core/Src/main.c ****     RCC_Ini();      // Настройка тактирования на 180 МГц
+  38              		.loc 1 26 5 view .LVU1
+  39 0002 FFF7FEFF 		bl	RCC_Ini
+  40              	.LVL0:
+  27:Core/Src/main.c ****     GPIO_Ini();     // Настройка светодиодов, кнопки PF0 и MCO2
+  41              		.loc 1 27 5 view .LVU2
+  42 0006 FFF7FEFF 		bl	GPIO_Ini
+  43              	.LVL1:
+  28:Core/Src/main.c ****     EXTI_ITR_Ini(); // Настройка внешнего прерывания EXTI0 от кноп
+  44              		.loc 1 28 5 view .LVU3
+  45 000a FFF7FEFF 		bl	EXTI_ITR_Ini
+  46              	.LVL2:
+  29:Core/Src/main.c ****     SysTick_Init(); // Настройка системного таймера на 1 кГц (1 мс
+  47              		.loc 1 29 5 view .LVU4
+  48 000e FFF7FEFF 		bl	SysTick_Init
+  49              	.LVL3:
+  50              	.L17:
+  30:Core/Src/main.c **** 
+  31:Core/Src/main.c ****     while (1)
+  51              		.loc 1 31 5 view .LVU5
+  32:Core/Src/main.c ****     {
+  33:Core/Src/main.c ****         // 1. Обработка события от кнопки
+  34:Core/Src/main.c ****         if (BtnEvent != 0U)
+  52              		.loc 1 34 9 view .LVU6
+  53              		.loc 1 34 22 is_stmt 0 view .LVU7
+  54 0012 594B     		ldr	r3, .L26
+  55 0014 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  56              		.loc 1 34 12 view .LVU8
+  57 0016 53B1     		cbz	r3, .L2
+  58              	.LBB2:
+  35:Core/Src/main.c ****         {
+  36:Core/Src/main.c ****             uint8_t event = BtnEvent;
+  59              		.loc 1 36 13 is_stmt 1 view .LVU9
+  60              		.loc 1 36 21 is_stmt 0 view .LVU10
+  61 0018 574A     		ldr	r2, .L26
+  62 001a 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+  63 001c DBB2     		uxtb	r3, r3
+  64              	.LVL4:
+  37:Core/Src/main.c ****             BtnEvent = 0U;
+  65              		.loc 1 37 13 is_stmt 1 view .LVU11
+  66              		.loc 1 37 22 is_stmt 0 view .LVU12
+  67 001e 0021     		movs	r1, #0
+  68 0020 1170     		strb	r1, [r2]
   38:Core/Src/main.c **** 
-  39:Core/Src/main.c ****         // 2) Работа 1-го канала (Кнопка PF1 -> PB0 на плате / внеш�
-  40:Core/Src/main.c ****         if (!ext1_active) // Режим работы от кнопки PF1
- 130              		.loc 1 40 9 is_stmt 1 view .LVU24
- 131              		.loc 1 40 12 is_stmt 0 view .LVU25
- 132 002e B1B9     		cbnz	r1, .L12
-  41:Core/Src/main.c ****         {
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 4
+  39:Core/Src/main.c ****             if (event == 1U)
+  69              		.loc 1 39 13 is_stmt 1 view .LVU13
+  70              		.loc 1 39 16 is_stmt 0 view .LVU14
+  71 0022 012B     		cmp	r3, #1
+  72 0024 05D0     		beq	.L19
+  40:Core/Src/main.c ****             {
+  41:Core/Src/main.c ****                 // 1-я функция: короткое нажатие -> включить сле�
+  42:Core/Src/main.c ****                 if (ActiveLeds < 6U)
+  43:Core/Src/main.c ****                 {
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 3
 
 
-  42:Core/Src/main.c ****             WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR7); // Гасим внешний светодиод 
- 133              		.loc 1 42 13 is_stmt 1 view .LVU26
- 134 0030 3649     		ldr	r1, .L31
- 135              	.LVL7:
- 136              		.loc 1 42 13 is_stmt 0 view .LVU27
- 137 0032 4FF40005 		mov	r5, #8388608
- 138 0036 8D61     		str	r5, [r1, #24]
-  43:Core/Src/main.c ****             if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID1) != 0U)
- 139              		.loc 1 43 13 is_stmt 1 view .LVU28
- 140              		.loc 1 43 17 is_stmt 0 view .LVU29
- 141 0038 0969     		ldr	r1, [r1, #16]
- 142              		.loc 1 43 16 view .LVU30
- 143 003a 11F0020F 		tst	r1, #2
- 144 003e 09D0     		beq	.L13
-  44:Core/Src/main.c ****             {
-  45:Core/Src/main.c ****                 WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BS0); // Зажигаем зеленый LED на 
- 145              		.loc 1 45 17 is_stmt 1 view .LVU31
- 146 0040 3349     		ldr	r1, .L31+4
- 147 0042 0125     		movs	r5, #1
- 148 0044 8D61     		str	r5, [r1, #24]
- 149 0046 12E0     		b	.L14
- 150              	.LVL8:
- 151              	.L24:
-  36:Core/Src/main.c ****         uint8_t ext3_active = (step == 3U || step == 5U) ? 1U : 0U;
- 152              		.loc 1 36 17 is_stmt 0 discriminator 3 view .LVU32
- 153 0048 0122     		movs	r2, #1
- 154 004a EDE7     		b	.L10
- 155              	.L29:
-  37:Core/Src/main.c **** 
- 156              		.loc 1 37 17 discriminator 3 view .LVU33
- 157 004c 0120     		movs	r0, #1
- 158 004e EEE7     		b	.L11
- 159              	.LVL9:
- 160              	.L28:
-  37:Core/Src/main.c **** 
- 161              		.loc 1 37 17 discriminator 3 view .LVU34
- 162 0050 0120     		movs	r0, #1
- 163 0052 ECE7     		b	.L11
- 164              	.LVL10:
- 165              	.L13:
-  46:Core/Src/main.c ****             }
-  47:Core/Src/main.c ****             else
-  48:Core/Src/main.c ****             {
-  49:Core/Src/main.c ****                 WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR0); // Гасим PB0
- 166              		.loc 1 49 17 is_stmt 1 view .LVU35
- 167 0054 2E49     		ldr	r1, .L31+4
- 168 0056 4FF48035 		mov	r5, #65536
- 169 005a 8D61     		str	r5, [r1, #24]
- 170 005c 07E0     		b	.L14
- 171              	.LVL11:
- 172              	.L12:
-  50:Core/Src/main.c ****             }
-  51:Core/Src/main.c ****         }
-  52:Core/Src/main.c ****         else // Режим свечения внешнего светодиода 1 (PF7)
-  53:Core/Src/main.c ****         {
-  54:Core/Src/main.c ****             WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR0); // Гасим светодиод на плате
- 173              		.loc 1 54 13 view .LVU36
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 5
-
-
- 174 005e 2C49     		ldr	r1, .L31+4
- 175              	.LVL12:
- 176              		.loc 1 54 13 is_stmt 0 view .LVU37
- 177 0060 4FF48035 		mov	r5, #65536
- 178 0064 8D61     		str	r5, [r1, #24]
-  55:Core/Src/main.c ****             WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BS7); // Зажигаем внешний светод�
- 179              		.loc 1 55 13 is_stmt 1 view .LVU38
- 180 0066 01F58051 		add	r1, r1, #4096
- 181 006a 8025     		movs	r5, #128
- 182 006c 8D61     		str	r5, [r1, #24]
- 183              	.L14:
-  56:Core/Src/main.c ****         }
-  57:Core/Src/main.c **** 
-  58:Core/Src/main.c ****         // 3) Работа 2-го канала (Кнопка PF2 -> PB7 на плате / внеш�
-  59:Core/Src/main.c ****         if (!ext2_active) // Режим работы от кнопки PF2
- 184              		.loc 1 59 9 view .LVU39
- 185              		.loc 1 59 12 is_stmt 0 view .LVU40
- 186 006e 82B9     		cbnz	r2, .L15
-  60:Core/Src/main.c ****         {
-  61:Core/Src/main.c ****             WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR8); // Гасим внешний светодиод 
- 187              		.loc 1 61 13 is_stmt 1 view .LVU41
- 188 0070 264A     		ldr	r2, .L31
- 189 0072 4FF08071 		mov	r1, #16777216
- 190 0076 9161     		str	r1, [r2, #24]
-  62:Core/Src/main.c ****             if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID2) != 0U)
- 191              		.loc 1 62 13 view .LVU42
- 192              		.loc 1 62 17 is_stmt 0 view .LVU43
- 193 0078 1269     		ldr	r2, [r2, #16]
- 194              		.loc 1 62 16 view .LVU44
- 195 007a 12F0040F 		tst	r2, #4
- 196 007e 03D0     		beq	.L16
-  63:Core/Src/main.c ****             {
-  64:Core/Src/main.c ****                 WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BS7); // Зажигаем синий LED на пл
- 197              		.loc 1 64 17 is_stmt 1 view .LVU45
- 198 0080 234A     		ldr	r2, .L31+4
- 199 0082 8021     		movs	r1, #128
- 200 0084 9161     		str	r1, [r2, #24]
- 201 0086 0DE0     		b	.L17
- 202              	.L16:
+  44:Core/Src/main.c ****                     uint8_t idx = ActiveLeds;
+  45:Core/Src/main.c ****                     ActiveLeds++;
+  46:Core/Src/main.c **** 
+  47:Core/Src/main.c ****                     // Новый светодиод стартует в режиме мерцан�
+  48:Core/Src/main.c ****                     LedMode[idx] = 1U;
+  49:Core/Src/main.c ****                     LedFreq[idx] = 0U;
+  50:Core/Src/main.c ****                     LedState[idx] = 1U;
+  51:Core/Src/main.c ****                     LedTick[idx] = 0U;
+  52:Core/Src/main.c ****                 }
+  53:Core/Src/main.c ****                 else
+  54:Core/Src/main.c ****                 {
+  55:Core/Src/main.c ****                     // После 6-го светодиода выключаем все и сбра
+  56:Core/Src/main.c ****                     ActiveLeds = 0U;
+  57:Core/Src/main.c ****                     for (uint8_t i = 0U; i < 6U; i++)
+  58:Core/Src/main.c ****                     {
+  59:Core/Src/main.c ****                         LedMode[i] = 1U;
+  60:Core/Src/main.c ****                         LedFreq[i] = 0U;
+  61:Core/Src/main.c ****                         LedState[i] = 1U;
+  62:Core/Src/main.c ****                         LedTick[i] = 0U;
+  63:Core/Src/main.c ****                     }
+  64:Core/Src/main.c ****                 }
   65:Core/Src/main.c ****             }
-  66:Core/Src/main.c ****             else
+  66:Core/Src/main.c ****             else if (event == 2U)
+  73              		.loc 1 66 18 is_stmt 1 view .LVU15
+  74              		.loc 1 66 21 is_stmt 0 view .LVU16
+  75 0026 022B     		cmp	r3, #2
+  76 0028 2FD0     		beq	.L20
   67:Core/Src/main.c ****             {
-  68:Core/Src/main.c ****                 WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR7); // Гасим PB7
- 203              		.loc 1 68 17 view .LVU46
- 204 0088 214A     		ldr	r2, .L31+4
- 205 008a 4FF40001 		mov	r1, #8388608
- 206 008e 9161     		str	r1, [r2, #24]
- 207 0090 08E0     		b	.L17
- 208              	.L15:
-  69:Core/Src/main.c ****             }
-  70:Core/Src/main.c ****         }
-  71:Core/Src/main.c ****         else // Режим свечения внешнего светодиода 2 (PF8)
-  72:Core/Src/main.c ****         {
-  73:Core/Src/main.c ****             WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR7); // Гасим синий LED на плате (PB
- 209              		.loc 1 73 13 view .LVU47
- 210 0092 1F4A     		ldr	r2, .L31+4
- 211 0094 4FF40001 		mov	r1, #8388608
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 6
-
-
- 212 0098 9161     		str	r1, [r2, #24]
-  74:Core/Src/main.c ****             WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BS8); // Зажигаем внешний светод�
- 213              		.loc 1 74 13 view .LVU48
- 214 009a 02F58052 		add	r2, r2, #4096
- 215 009e 4FF48071 		mov	r1, #256
- 216 00a2 9161     		str	r1, [r2, #24]
- 217              	.L17:
-  75:Core/Src/main.c ****         }
-  76:Core/Src/main.c **** 
-  77:Core/Src/main.c ****         // 4) Работа 3-го канала (Кнопка PF3 -> PB14 на плате / внеш
-  78:Core/Src/main.c ****         if (!ext3_active) // Режим работы от кнопки PF3
- 218              		.loc 1 78 9 view .LVU49
- 219              		.loc 1 78 12 is_stmt 0 view .LVU50
- 220 00a4 88B9     		cbnz	r0, .L18
-  79:Core/Src/main.c ****         {
-  80:Core/Src/main.c ****             WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR9); // Гасим внешний светодиод 
- 221              		.loc 1 80 13 is_stmt 1 view .LVU51
- 222 00a6 194A     		ldr	r2, .L31
- 223 00a8 4FF00071 		mov	r1, #33554432
- 224 00ac 9161     		str	r1, [r2, #24]
-  81:Core/Src/main.c ****             if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID3) != 0U)
- 225              		.loc 1 81 13 view .LVU52
- 226              		.loc 1 81 17 is_stmt 0 view .LVU53
- 227 00ae 1269     		ldr	r2, [r2, #16]
- 228              		.loc 1 81 16 view .LVU54
- 229 00b0 12F0080F 		tst	r2, #8
- 230 00b4 04D0     		beq	.L19
-  82:Core/Src/main.c ****             {
-  83:Core/Src/main.c ****                 WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BS14); // Зажигаем красный LED на
- 231              		.loc 1 83 17 is_stmt 1 view .LVU55
- 232 00b6 164A     		ldr	r2, .L31+4
- 233 00b8 4FF48041 		mov	r1, #16384
- 234 00bc 9161     		str	r1, [r2, #24]
- 235 00be 0DE0     		b	.L20
- 236              	.L19:
+  68:Core/Src/main.c ****                 // 2-я функция: удержание 2 сек -> смена частоты П
+  69:Core/Src/main.c ****                 // Работает ТОЛЬКО если этот светодиод находи�
+  70:Core/Src/main.c ****                 if (ActiveLeds > 0U)
+  71:Core/Src/main.c ****                 {
+  72:Core/Src/main.c ****                     uint8_t last = ActiveLeds - 1U;
+  73:Core/Src/main.c ****                     if (LedMode[last] == 1U)
+  74:Core/Src/main.c ****                     {
+  75:Core/Src/main.c ****                         LedFreq[last]++;
+  76:Core/Src/main.c ****                         if (LedFreq[last] >= 3U)
+  77:Core/Src/main.c ****                         {
+  78:Core/Src/main.c ****                             LedFreq[last] = 0U;
+  79:Core/Src/main.c ****                         }
+  80:Core/Src/main.c ****                         LedState[last] = 1U;
+  81:Core/Src/main.c ****                         LedTick[last] = 0U;
+  82:Core/Src/main.c ****                     }
+  83:Core/Src/main.c ****                 }
   84:Core/Src/main.c ****             }
-  85:Core/Src/main.c ****             else
+  85:Core/Src/main.c ****             else if (event == 3U)
+  77              		.loc 1 85 18 is_stmt 1 view .LVU17
+  78              		.loc 1 85 21 is_stmt 0 view .LVU18
+  79 002a 032B     		cmp	r3, #3
+  80 002c 4ED0     		beq	.L21
+  81              	.LVL5:
+  82              	.L2:
+  83              	.LBB3:
+  57:Core/Src/main.c ****                     {
+  84              		.loc 1 57 34 view .LVU19
+  85 002e 0024     		movs	r4, #0
+  86 0030 7DE0     		b	.L10
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 4
+
+
+  87              	.LVL6:
+  88              	.L19:
+  57:Core/Src/main.c ****                     {
+  89              		.loc 1 57 34 view .LVU20
+  90              	.LBE3:
+  42:Core/Src/main.c ****                 {
+  91              		.loc 1 42 17 is_stmt 1 view .LVU21
+  42:Core/Src/main.c ****                 {
+  92              		.loc 1 42 32 is_stmt 0 view .LVU22
+  93 0032 524B     		ldr	r3, .L26+4
+  94              	.LVL7:
+  42:Core/Src/main.c ****                 {
+  95              		.loc 1 42 32 view .LVU23
+  96 0034 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  97 0036 DBB2     		uxtb	r3, r3
+  42:Core/Src/main.c ****                 {
+  98              		.loc 1 42 20 view .LVU24
+  99 0038 052B     		cmp	r3, #5
+ 100 003a 12D8     		bhi	.L4
+ 101              	.LBB4:
+  44:Core/Src/main.c ****                     ActiveLeds++;
+ 102              		.loc 1 44 21 is_stmt 1 view .LVU25
+  44:Core/Src/main.c ****                     ActiveLeds++;
+ 103              		.loc 1 44 29 is_stmt 0 view .LVU26
+ 104 003c 4F49     		ldr	r1, .L26+4
+ 105 003e 0B78     		ldrb	r3, [r1]	@ zero_extendqisi2
+ 106 0040 DBB2     		uxtb	r3, r3
+ 107              	.LVL8:
+  45:Core/Src/main.c **** 
+ 108              		.loc 1 45 21 is_stmt 1 view .LVU27
+  45:Core/Src/main.c **** 
+ 109              		.loc 1 45 31 is_stmt 0 view .LVU28
+ 110 0042 0A78     		ldrb	r2, [r1]	@ zero_extendqisi2
+ 111 0044 0132     		adds	r2, r2, #1
+ 112 0046 D2B2     		uxtb	r2, r2
+ 113 0048 0A70     		strb	r2, [r1]
+  48:Core/Src/main.c ****                     LedFreq[idx] = 0U;
+ 114              		.loc 1 48 21 is_stmt 1 view .LVU29
+  48:Core/Src/main.c ****                     LedFreq[idx] = 0U;
+ 115              		.loc 1 48 34 is_stmt 0 view .LVU30
+ 116 004a 0121     		movs	r1, #1
+ 117 004c 4C4A     		ldr	r2, .L26+8
+ 118 004e D154     		strb	r1, [r2, r3]
+  49:Core/Src/main.c ****                     LedState[idx] = 1U;
+ 119              		.loc 1 49 21 is_stmt 1 view .LVU31
+  49:Core/Src/main.c ****                     LedState[idx] = 1U;
+ 120              		.loc 1 49 34 is_stmt 0 view .LVU32
+ 121 0050 0022     		movs	r2, #0
+ 122 0052 4C48     		ldr	r0, .L26+12
+ 123 0054 C254     		strb	r2, [r0, r3]
+  50:Core/Src/main.c ****                     LedTick[idx] = 0U;
+ 124              		.loc 1 50 21 is_stmt 1 view .LVU33
+  50:Core/Src/main.c ****                     LedTick[idx] = 0U;
+ 125              		.loc 1 50 35 is_stmt 0 view .LVU34
+ 126 0056 4C48     		ldr	r0, .L26+16
+ 127 0058 C154     		strb	r1, [r0, r3]
+  51:Core/Src/main.c ****                 }
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 5
+
+
+ 128              		.loc 1 51 21 is_stmt 1 view .LVU35
+  51:Core/Src/main.c ****                 }
+ 129              		.loc 1 51 34 is_stmt 0 view .LVU36
+ 130 005a 4C49     		ldr	r1, .L26+20
+ 131 005c 41F82320 		str	r2, [r1, r3, lsl #2]
+ 132              	.LBE4:
+ 133 0060 E5E7     		b	.L2
+ 134              	.LVL9:
+ 135              	.L4:
+  56:Core/Src/main.c ****                     for (uint8_t i = 0U; i < 6U; i++)
+ 136              		.loc 1 56 21 is_stmt 1 view .LVU37
+  56:Core/Src/main.c ****                     for (uint8_t i = 0U; i < 6U; i++)
+ 137              		.loc 1 56 32 is_stmt 0 view .LVU38
+ 138 0062 0023     		movs	r3, #0
+ 139 0064 454A     		ldr	r2, .L26+4
+ 140 0066 1370     		strb	r3, [r2]
+  57:Core/Src/main.c ****                     {
+ 141              		.loc 1 57 21 is_stmt 1 view .LVU39
+ 142              	.LBB5:
+  57:Core/Src/main.c ****                     {
+ 143              		.loc 1 57 26 view .LVU40
+ 144              	.LVL10:
+  57:Core/Src/main.c ****                     {
+ 145              		.loc 1 57 21 is_stmt 0 view .LVU41
+ 146 0068 0CE0     		b	.L5
+ 147              	.LVL11:
+ 148              	.L6:
+  59:Core/Src/main.c ****                         LedFreq[i] = 0U;
+ 149              		.loc 1 59 25 is_stmt 1 view .LVU42
+  59:Core/Src/main.c ****                         LedFreq[i] = 0U;
+ 150              		.loc 1 59 36 is_stmt 0 view .LVU43
+ 151 006a 0121     		movs	r1, #1
+ 152 006c 444A     		ldr	r2, .L26+8
+ 153 006e D154     		strb	r1, [r2, r3]
+  60:Core/Src/main.c ****                         LedState[i] = 1U;
+ 154              		.loc 1 60 25 is_stmt 1 view .LVU44
+  60:Core/Src/main.c ****                         LedState[i] = 1U;
+ 155              		.loc 1 60 36 is_stmt 0 view .LVU45
+ 156 0070 0022     		movs	r2, #0
+ 157 0072 4448     		ldr	r0, .L26+12
+ 158 0074 C254     		strb	r2, [r0, r3]
+  61:Core/Src/main.c ****                         LedTick[i] = 0U;
+ 159              		.loc 1 61 25 is_stmt 1 view .LVU46
+  61:Core/Src/main.c ****                         LedTick[i] = 0U;
+ 160              		.loc 1 61 37 is_stmt 0 view .LVU47
+ 161 0076 4448     		ldr	r0, .L26+16
+ 162 0078 C154     		strb	r1, [r0, r3]
+  62:Core/Src/main.c ****                     }
+ 163              		.loc 1 62 25 is_stmt 1 view .LVU48
+  62:Core/Src/main.c ****                     }
+ 164              		.loc 1 62 36 is_stmt 0 view .LVU49
+ 165 007a 4449     		ldr	r1, .L26+20
+ 166 007c 41F82320 		str	r2, [r1, r3, lsl #2]
+  57:Core/Src/main.c ****                     {
+ 167              		.loc 1 57 51 is_stmt 1 discriminator 3 view .LVU50
+ 168 0080 0133     		adds	r3, r3, #1
+ 169              	.LVL12:
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 6
+
+
+  57:Core/Src/main.c ****                     {
+ 170              		.loc 1 57 51 is_stmt 0 discriminator 3 view .LVU51
+ 171 0082 DBB2     		uxtb	r3, r3
+ 172              	.LVL13:
+ 173              	.L5:
+  57:Core/Src/main.c ****                     {
+ 174              		.loc 1 57 44 is_stmt 1 discriminator 1 view .LVU52
+ 175 0084 052B     		cmp	r3, #5
+ 176 0086 F0D9     		bls	.L6
+ 177 0088 D1E7     		b	.L2
+ 178              	.LVL14:
+ 179              	.L20:
+  57:Core/Src/main.c ****                     {
+ 180              		.loc 1 57 44 is_stmt 0 discriminator 1 view .LVU53
+ 181              	.LBE5:
+  70:Core/Src/main.c ****                 {
+ 182              		.loc 1 70 17 is_stmt 1 view .LVU54
+  70:Core/Src/main.c ****                 {
+ 183              		.loc 1 70 32 is_stmt 0 view .LVU55
+ 184 008a 3C4B     		ldr	r3, .L26+4
+ 185              	.LVL15:
+  70:Core/Src/main.c ****                 {
+ 186              		.loc 1 70 32 view .LVU56
+ 187 008c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  70:Core/Src/main.c ****                 {
+ 188              		.loc 1 70 20 view .LVU57
+ 189 008e 002B     		cmp	r3, #0
+ 190 0090 CDD0     		beq	.L2
+ 191              	.LBB6:
+  72:Core/Src/main.c ****                     if (LedMode[last] == 1U)
+ 192              		.loc 1 72 21 is_stmt 1 view .LVU58
+  72:Core/Src/main.c ****                     if (LedMode[last] == 1U)
+ 193              		.loc 1 72 47 is_stmt 0 view .LVU59
+ 194 0092 3A4B     		ldr	r3, .L26+4
+ 195 0094 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  72:Core/Src/main.c ****                     if (LedMode[last] == 1U)
+ 196              		.loc 1 72 29 view .LVU60
+ 197 0096 013B     		subs	r3, r3, #1
+ 198 0098 DBB2     		uxtb	r3, r3
+ 199              	.LVL16:
+  73:Core/Src/main.c ****                     {
+ 200              		.loc 1 73 21 is_stmt 1 view .LVU61
+  73:Core/Src/main.c ****                     {
+ 201              		.loc 1 73 32 is_stmt 0 view .LVU62
+ 202 009a 394A     		ldr	r2, .L26+8
+ 203 009c D25C     		ldrb	r2, [r2, r3]	@ zero_extendqisi2
+ 204 009e D2B2     		uxtb	r2, r2
+  73:Core/Src/main.c ****                     {
+ 205              		.loc 1 73 24 view .LVU63
+ 206 00a0 012A     		cmp	r2, #1
+ 207 00a2 C4D1     		bne	.L2
+  75:Core/Src/main.c ****                         if (LedFreq[last] >= 3U)
+ 208              		.loc 1 75 25 is_stmt 1 view .LVU64
+  75:Core/Src/main.c ****                         if (LedFreq[last] >= 3U)
+ 209              		.loc 1 75 32 is_stmt 0 view .LVU65
+ 210 00a4 3749     		ldr	r1, .L26+12
+ 211 00a6 CA5C     		ldrb	r2, [r1, r3]	@ zero_extendqisi2
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 7
+
+
+  75:Core/Src/main.c ****                         if (LedFreq[last] >= 3U)
+ 212              		.loc 1 75 38 view .LVU66
+ 213 00a8 0132     		adds	r2, r2, #1
+ 214 00aa D2B2     		uxtb	r2, r2
+ 215 00ac CA54     		strb	r2, [r1, r3]
+  76:Core/Src/main.c ****                         {
+ 216              		.loc 1 76 25 is_stmt 1 view .LVU67
+  76:Core/Src/main.c ****                         {
+ 217              		.loc 1 76 36 is_stmt 0 view .LVU68
+ 218 00ae CA5C     		ldrb	r2, [r1, r3]	@ zero_extendqisi2
+ 219 00b0 D2B2     		uxtb	r2, r2
+  76:Core/Src/main.c ****                         {
+ 220              		.loc 1 76 28 view .LVU69
+ 221 00b2 022A     		cmp	r2, #2
+ 222 00b4 02D9     		bls	.L8
+  78:Core/Src/main.c ****                         }
+ 223              		.loc 1 78 29 is_stmt 1 view .LVU70
+  78:Core/Src/main.c ****                         }
+ 224              		.loc 1 78 43 is_stmt 0 view .LVU71
+ 225 00b6 0A46     		mov	r2, r1
+ 226 00b8 0021     		movs	r1, #0
+ 227 00ba D154     		strb	r1, [r2, r3]
+ 228              	.L8:
+  80:Core/Src/main.c ****                         LedTick[last] = 0U;
+ 229              		.loc 1 80 25 is_stmt 1 view .LVU72
+  80:Core/Src/main.c ****                         LedTick[last] = 0U;
+ 230              		.loc 1 80 40 is_stmt 0 view .LVU73
+ 231 00bc 324A     		ldr	r2, .L26+16
+ 232 00be 0121     		movs	r1, #1
+ 233 00c0 D154     		strb	r1, [r2, r3]
+  81:Core/Src/main.c ****                     }
+ 234              		.loc 1 81 25 is_stmt 1 view .LVU74
+  81:Core/Src/main.c ****                     }
+ 235              		.loc 1 81 39 is_stmt 0 view .LVU75
+ 236 00c2 324A     		ldr	r2, .L26+20
+ 237 00c4 0021     		movs	r1, #0
+ 238 00c6 42F82310 		str	r1, [r2, r3, lsl #2]
+ 239 00ca B0E7     		b	.L2
+ 240              	.LVL17:
+ 241              	.L21:
+  81:Core/Src/main.c ****                     }
+ 242              		.loc 1 81 39 view .LVU76
+ 243              	.LBE6:
   86:Core/Src/main.c ****             {
-  87:Core/Src/main.c ****                 WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR14); // Гасим PB14
- 237              		.loc 1 87 17 view .LVU56
- 238 00c0 134A     		ldr	r2, .L31+4
- 239 00c2 4FF08041 		mov	r1, #1073741824
- 240 00c6 9161     		str	r1, [r2, #24]
- 241 00c8 08E0     		b	.L20
- 242              	.L18:
-  88:Core/Src/main.c ****             }
-  89:Core/Src/main.c ****         }
-  90:Core/Src/main.c ****         else // Режим свечения внешнего светодиода 3 (PF9)
-  91:Core/Src/main.c ****         {
-  92:Core/Src/main.c ****             WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR14); // Гасим красный LED на плат�
- 243              		.loc 1 92 13 view .LVU57
- 244 00ca 114A     		ldr	r2, .L31+4
- 245 00cc 4FF08041 		mov	r1, #1073741824
- 246 00d0 9161     		str	r1, [r2, #24]
-  93:Core/Src/main.c ****             WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BS9);  // Зажигаем внешний светод
- 247              		.loc 1 93 13 view .LVU58
- 248 00d2 02F58052 		add	r2, r2, #4096
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 7
+  87:Core/Src/main.c ****                 // 3-я функция: удержание 4 сек -> смена режима ПО
+  88:Core/Src/main.c ****                 if (ActiveLeds > 0U)
+ 244              		.loc 1 88 17 is_stmt 1 view .LVU77
+ 245              		.loc 1 88 32 is_stmt 0 view .LVU78
+ 246 00cc 2B4B     		ldr	r3, .L26+4
+ 247              	.LVL18:
+ 248              		.loc 1 88 32 view .LVU79
+ 249 00ce 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 250              		.loc 1 88 20 view .LVU80
+ 251 00d0 002B     		cmp	r3, #0
+ 252 00d2 ACD0     		beq	.L2
+ 253              	.LBB7:
+  89:Core/Src/main.c ****                 {
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 8
 
 
- 249 00d6 4FF40071 		mov	r1, #512
- 250 00da 9161     		str	r1, [r2, #24]
- 251              	.L20:
- 252              	.LBE2:
-  11:Core/Src/main.c ****     GPIO_Ini(); // Инициализация портов GPIO через CMSIS
- 253              		.loc 1 11 1 is_stmt 0 view .LVU59
- 254 00dc 2546     		mov	r5, r4
- 255              	.LVL13:
- 256              	.L5:
-  17:Core/Src/main.c ****     {
- 257              		.loc 1 17 5 is_stmt 1 view .LVU60
- 258              	.LBB3:
-  20:Core/Src/main.c **** 
- 259              		.loc 1 20 9 view .LVU61
-  20:Core/Src/main.c **** 
- 260              		.loc 1 20 29 is_stmt 0 view .LVU62
- 261 00de 0B4A     		ldr	r2, .L31
- 262 00e0 1469     		ldr	r4, [r2, #16]
- 263              	.LVL14:
-  23:Core/Src/main.c ****         {
- 264              		.loc 1 23 9 is_stmt 1 view .LVU63
-  23:Core/Src/main.c ****         {
- 265              		.loc 1 23 12 is_stmt 0 view .LVU64
- 266 00e2 14F00104 		ands	r4, r4, #1
- 267              	.LVL15:
-  23:Core/Src/main.c ****         {
- 268              		.loc 1 23 12 view .LVU65
- 269 00e6 09D0     		beq	.L6
-  23:Core/Src/main.c ****         {
- 270              		.loc 1 23 28 discriminator 1 view .LVU66
- 271 00e8 45B9     		cbnz	r5, .L6
-  25:Core/Src/main.c ****             if (step >= 6U)
- 272              		.loc 1 25 13 is_stmt 1 view .LVU67
-  25:Core/Src/main.c ****             if (step >= 6U)
- 273              		.loc 1 25 17 is_stmt 0 view .LVU68
- 274 00ea 0133     		adds	r3, r3, #1
- 275              	.LVL16:
-  25:Core/Src/main.c ****             if (step >= 6U)
- 276              		.loc 1 25 17 view .LVU69
- 277 00ec DBB2     		uxtb	r3, r3
- 278              	.LVL17:
-  26:Core/Src/main.c ****             {
- 279              		.loc 1 26 13 is_stmt 1 view .LVU70
-  26:Core/Src/main.c ****             {
- 280              		.loc 1 26 16 is_stmt 0 view .LVU71
- 281 00ee 052B     		cmp	r3, #5
- 282 00f0 00D8     		bhi	.L7
-  25:Core/Src/main.c ****             if (step >= 6U)
- 283              		.loc 1 25 17 view .LVU72
- 284 00f2 1D46     		mov	r5, r3
- 285              	.LVL18:
- 286              	.L7:
-  30:Core/Src/main.c ****         }
- 287              		.loc 1 30 13 is_stmt 1 view .LVU73
- 288 00f4 0748     		ldr	r0, .L31+8
- 289 00f6 FFF7FEFF 		bl	delay
- 290              	.LVL19:
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 8
-
-
- 291 00fa 2B46     		mov	r3, r5
+  90:Core/Src/main.c ****                     uint8_t last = ActiveLeds - 1U;
+ 254              		.loc 1 90 21 is_stmt 1 view .LVU81
+ 255              		.loc 1 90 47 is_stmt 0 view .LVU82
+ 256 00d4 294B     		ldr	r3, .L26+4
+ 257 00d6 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 258              		.loc 1 90 29 view .LVU83
+ 259 00d8 013B     		subs	r3, r3, #1
+ 260 00da DBB2     		uxtb	r3, r3
+ 261              	.LVL19:
+  91:Core/Src/main.c ****                     if (LedMode[last] == 1U)
+ 262              		.loc 1 91 21 is_stmt 1 view .LVU84
+ 263              		.loc 1 91 32 is_stmt 0 view .LVU85
+ 264 00dc 284A     		ldr	r2, .L26+8
+ 265 00de D25C     		ldrb	r2, [r2, r3]	@ zero_extendqisi2
+ 266 00e0 D2B2     		uxtb	r2, r2
+ 267              		.loc 1 91 24 view .LVU86
+ 268 00e2 012A     		cmp	r2, #1
+ 269 00e4 09D0     		beq	.L22
+  92:Core/Src/main.c ****                     {
+  93:Core/Src/main.c ****                         LedMode[last] = 0U; // Переход на простое свечение
+  94:Core/Src/main.c ****                     }
+  95:Core/Src/main.c ****                     else
+  96:Core/Src/main.c ****                     {
+  97:Core/Src/main.c ****                         LedMode[last] = 1U; // Возврат на мерцание
+ 270              		.loc 1 97 25 is_stmt 1 view .LVU87
+ 271              		.loc 1 97 39 is_stmt 0 view .LVU88
+ 272 00e6 0122     		movs	r2, #1
+ 273 00e8 2549     		ldr	r1, .L26+8
+ 274 00ea CA54     		strb	r2, [r1, r3]
+  98:Core/Src/main.c ****                         LedState[last] = 1U;
+ 275              		.loc 1 98 25 is_stmt 1 view .LVU89
+ 276              		.loc 1 98 40 is_stmt 0 view .LVU90
+ 277 00ec 2649     		ldr	r1, .L26+16
+ 278 00ee CA54     		strb	r2, [r1, r3]
+  99:Core/Src/main.c ****                         LedTick[last] = 0U;
+ 279              		.loc 1 99 25 is_stmt 1 view .LVU91
+ 280              		.loc 1 99 39 is_stmt 0 view .LVU92
+ 281 00f0 264A     		ldr	r2, .L26+20
+ 282 00f2 0021     		movs	r1, #0
+ 283 00f4 42F82310 		str	r1, [r2, r3, lsl #2]
+ 284 00f8 99E7     		b	.L2
+ 285              	.L22:
+  93:Core/Src/main.c ****                     }
+ 286              		.loc 1 93 25 is_stmt 1 view .LVU93
+  93:Core/Src/main.c ****                     }
+ 287              		.loc 1 93 39 is_stmt 0 view .LVU94
+ 288 00fa 214A     		ldr	r2, .L26+8
+ 289 00fc 0021     		movs	r1, #0
+ 290 00fe D154     		strb	r1, [r2, r3]
+ 291 0100 95E7     		b	.L2
  292              	.LVL20:
- 293              	.L6:
-  32:Core/Src/main.c **** 
- 294              		.loc 1 32 9 view .LVU74
-  35:Core/Src/main.c ****         uint8_t ext2_active = (step == 2U || step == 3U || step == 5U) ? 1U : 0U;
- 295              		.loc 1 35 9 view .LVU75
-  35:Core/Src/main.c ****         uint8_t ext2_active = (step == 2U || step == 3U || step == 5U) ? 1U : 0U;
- 296              		.loc 1 35 57 is_stmt 0 view .LVU76
- 297 00fc 5A1E     		subs	r2, r3, #1
- 298 00fe D2B2     		uxtb	r2, r2
-  35:Core/Src/main.c ****         uint8_t ext2_active = (step == 2U || step == 3U || step == 5U) ? 1U : 0U;
- 299              		.loc 1 35 17 view .LVU77
- 300 0100 022A     		cmp	r2, #2
- 301 0102 85D9     		bls	.L21
-  35:Core/Src/main.c ****         uint8_t ext2_active = (step == 2U || step == 3U || step == 5U) ? 1U : 0U;
- 302              		.loc 1 35 71 discriminator 2 view .LVU78
- 303 0104 052B     		cmp	r3, #5
- 304 0106 81D0     		beq	.L30
-  35:Core/Src/main.c ****         uint8_t ext2_active = (step == 2U || step == 3U || step == 5U) ? 1U : 0U;
- 305              		.loc 1 35 17 discriminator 4 view .LVU79
- 306 0108 0021     		movs	r1, #0
- 307 010a 82E7     		b	.L8
- 308              	.L32:
- 309              		.align	2
- 310              	.L31:
- 311 010c 00140240 		.word	1073878016
- 312 0110 00040240 		.word	1073873920
- 313 0114 E0930400 		.word	300000
- 314              	.LBE3:
- 315              		.cfi_endproc
- 316              	.LFE131:
- 318              		.text
- 319              	.Letext0:
- 320              		.file 2 "C:/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_types.
- 321              		.file 3 "C:/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
- 322              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
- 323              		.file 5 "Core/Inc/init.h"
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccSGqk9D.s 			page 9
+ 293              	.L23:
+  93:Core/Src/main.c ****                     }
+ 294              		.loc 1 93 39 view .LVU95
+ 295              	.LBE7:
+ 296              	.LBE2:
+ 297              	.LBB8:
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 9
+
+
+ 100:Core/Src/main.c ****                     }
+ 101:Core/Src/main.c ****                 }
+ 102:Core/Src/main.c ****             }
+ 103:Core/Src/main.c ****         }
+ 104:Core/Src/main.c **** 
+ 105:Core/Src/main.c ****         // 2. Независимое обновление каждого из 6 светодиод�
+ 106:Core/Src/main.c ****         for (uint8_t i = 0U; i < 6U; i++)
+ 107:Core/Src/main.c ****         {
+ 108:Core/Src/main.c ****             if (i >= ActiveLeds)
+ 109:Core/Src/main.c ****             {
+ 110:Core/Src/main.c ****                 // Светодиод не включен -> гасим
+ 111:Core/Src/main.c ****                 LED_Set(i + 1U, 0U);
+ 298              		.loc 1 111 17 is_stmt 1 view .LVU96
+ 299 0102 601C     		adds	r0, r4, #1
+ 300 0104 0021     		movs	r1, #0
+ 301 0106 C0B2     		uxtb	r0, r0
+ 302 0108 FFF7FEFF 		bl	LED_Set
+ 303              	.LVL21:
+ 304 010c 0DE0     		b	.L12
+ 305              	.L24:
+ 112:Core/Src/main.c ****             }
+ 113:Core/Src/main.c ****             else if (LedMode[i] == 0U)
+ 114:Core/Src/main.c ****             {
+ 115:Core/Src/main.c ****                 // Режим простого свечения -> горит постоянно
+ 116:Core/Src/main.c ****                 LED_Set(i + 1U, 1U);
+ 306              		.loc 1 116 17 view .LVU97
+ 307 010e 601C     		adds	r0, r4, #1
+ 308 0110 0121     		movs	r1, #1
+ 309 0112 C0B2     		uxtb	r0, r0
+ 310 0114 FFF7FEFF 		bl	LED_Set
+ 311              	.LVL22:
+ 312 0118 07E0     		b	.L12
+ 313              	.L25:
+ 117:Core/Src/main.c ****             }
+ 118:Core/Src/main.c ****             else
+ 119:Core/Src/main.c ****             {
+ 120:Core/Src/main.c ****                 // Режим мерцания со своей частотой
+ 121:Core/Src/main.c ****                 if (LedTick[i] >= HalfPeriods[LedFreq[i]])
+ 122:Core/Src/main.c ****                 {
+ 123:Core/Src/main.c ****                     LedTick[i] = 0U;
+ 124:Core/Src/main.c ****                     if (LedState[i] == 1U)
+ 125:Core/Src/main.c ****                     {
+ 126:Core/Src/main.c ****                         LedState[i] = 0U;
+ 314              		.loc 1 126 25 view .LVU98
+ 315              		.loc 1 126 37 is_stmt 0 view .LVU99
+ 316 011a 1B4A     		ldr	r2, .L26+16
+ 317 011c 1155     		strb	r1, [r2, r4]
+ 318              	.L14:
+ 127:Core/Src/main.c ****                     }
+ 128:Core/Src/main.c ****                     else
+ 129:Core/Src/main.c ****                     {
+ 130:Core/Src/main.c ****                         LedState[i] = 1U;
+ 131:Core/Src/main.c ****                     }
+ 132:Core/Src/main.c ****                 }
+ 133:Core/Src/main.c ****                 LED_Set(i + 1U, LedState[i]);
+ 319              		.loc 1 133 17 is_stmt 1 view .LVU100
+ 320              		.loc 1 133 41 is_stmt 0 view .LVU101
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 10
+
+
+ 321 011e 1A4A     		ldr	r2, .L26+16
+ 322 0120 D15C     		ldrb	r1, [r2, r3]	@ zero_extendqisi2
+ 323              		.loc 1 133 17 view .LVU102
+ 324 0122 601C     		adds	r0, r4, #1
+ 325 0124 C0B2     		uxtb	r0, r0
+ 326 0126 FFF7FEFF 		bl	LED_Set
+ 327              	.LVL23:
+ 328              	.L12:
+ 106:Core/Src/main.c ****         {
+ 329              		.loc 1 106 39 is_stmt 1 discriminator 2 view .LVU103
+ 330 012a 0134     		adds	r4, r4, #1
+ 331              	.LVL24:
+ 106:Core/Src/main.c ****         {
+ 332              		.loc 1 106 39 is_stmt 0 discriminator 2 view .LVU104
+ 333 012c E4B2     		uxtb	r4, r4
+ 334              	.LVL25:
+ 335              	.L10:
+ 106:Core/Src/main.c ****         {
+ 336              		.loc 1 106 32 is_stmt 1 discriminator 1 view .LVU105
+ 337 012e 052C     		cmp	r4, #5
+ 338 0130 3FF66FAF 		bhi	.L17
+ 108:Core/Src/main.c ****             {
+ 339              		.loc 1 108 13 view .LVU106
+ 108:Core/Src/main.c ****             {
+ 340              		.loc 1 108 19 is_stmt 0 view .LVU107
+ 341 0134 114B     		ldr	r3, .L26+4
+ 342 0136 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 343 0138 DBB2     		uxtb	r3, r3
+ 108:Core/Src/main.c ****             {
+ 344              		.loc 1 108 16 view .LVU108
+ 345 013a A342     		cmp	r3, r4
+ 346 013c E1D9     		bls	.L23
+ 113:Core/Src/main.c ****             {
+ 347              		.loc 1 113 18 is_stmt 1 view .LVU109
+ 113:Core/Src/main.c ****             {
+ 348              		.loc 1 113 29 is_stmt 0 view .LVU110
+ 349 013e 2346     		mov	r3, r4
+ 350 0140 0F4A     		ldr	r2, .L26+8
+ 351 0142 125D     		ldrb	r2, [r2, r4]	@ zero_extendqisi2
+ 113:Core/Src/main.c ****             {
+ 352              		.loc 1 113 21 view .LVU111
+ 353 0144 002A     		cmp	r2, #0
+ 354 0146 E2D0     		beq	.L24
+ 121:Core/Src/main.c ****                 {
+ 355              		.loc 1 121 17 is_stmt 1 view .LVU112
+ 121:Core/Src/main.c ****                 {
+ 356              		.loc 1 121 28 is_stmt 0 view .LVU113
+ 357 0148 104A     		ldr	r2, .L26+20
+ 358 014a 52F82410 		ldr	r1, [r2, r4, lsl #2]
+ 121:Core/Src/main.c ****                 {
+ 359              		.loc 1 121 54 view .LVU114
+ 360 014e 0D4A     		ldr	r2, .L26+12
+ 361 0150 105D     		ldrb	r0, [r2, r4]	@ zero_extendqisi2
+ 121:Core/Src/main.c ****                 {
+ 362              		.loc 1 121 46 view .LVU115
+ 363 0152 0F4A     		ldr	r2, .L26+24
+ 364 0154 32F81020 		ldrh	r2, [r2, r0, lsl #1]
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 11
+
+
+ 121:Core/Src/main.c ****                 {
+ 365              		.loc 1 121 20 view .LVU116
+ 366 0158 9142     		cmp	r1, r2
+ 367 015a E0D3     		bcc	.L14
+ 123:Core/Src/main.c ****                     if (LedState[i] == 1U)
+ 368              		.loc 1 123 21 is_stmt 1 view .LVU117
+ 123:Core/Src/main.c ****                     if (LedState[i] == 1U)
+ 369              		.loc 1 123 32 is_stmt 0 view .LVU118
+ 370 015c 0B4A     		ldr	r2, .L26+20
+ 371 015e 0021     		movs	r1, #0
+ 372 0160 42F82410 		str	r1, [r2, r4, lsl #2]
+ 124:Core/Src/main.c ****                     {
+ 373              		.loc 1 124 21 is_stmt 1 view .LVU119
+ 124:Core/Src/main.c ****                     {
+ 374              		.loc 1 124 33 is_stmt 0 view .LVU120
+ 375 0164 084A     		ldr	r2, .L26+16
+ 376 0166 125D     		ldrb	r2, [r2, r4]	@ zero_extendqisi2
+ 377 0168 D2B2     		uxtb	r2, r2
+ 124:Core/Src/main.c ****                     {
+ 378              		.loc 1 124 24 view .LVU121
+ 379 016a 012A     		cmp	r2, #1
+ 380 016c D5D0     		beq	.L25
+ 130:Core/Src/main.c ****                     }
+ 381              		.loc 1 130 25 is_stmt 1 view .LVU122
+ 130:Core/Src/main.c ****                     }
+ 382              		.loc 1 130 37 is_stmt 0 view .LVU123
+ 383 016e 064A     		ldr	r2, .L26+16
+ 384 0170 0121     		movs	r1, #1
+ 385 0172 1155     		strb	r1, [r2, r4]
+ 386 0174 D3E7     		b	.L14
+ 387              	.L27:
+ 388 0176 00BF     		.align	2
+ 389              	.L26:
+ 390 0178 00000000 		.word	BtnEvent
+ 391 017c 00000000 		.word	ActiveLeds
+ 392 0180 00000000 		.word	LedMode
+ 393 0184 00000000 		.word	LedFreq
+ 394 0188 00000000 		.word	LedState
+ 395 018c 00000000 		.word	LedTick
+ 396 0190 00000000 		.word	HalfPeriods
+ 397              	.LBE8:
+ 398              		.cfi_endproc
+ 399              	.LFE130:
+ 401              		.global	BtnEvent
+ 402              		.section	.bss.BtnEvent,"aw",%nobits
+ 405              	BtnEvent:
+ 406 0000 00       		.space	1
+ 407              		.global	BtnHoldTime
+ 408              		.section	.bss.BtnHoldTime,"aw",%nobits
+ 409              		.align	2
+ 412              	BtnHoldTime:
+ 413 0000 00000000 		.space	4
+ 414              		.global	BtnTracking
+ 415              		.section	.bss.BtnTracking,"aw",%nobits
+ 418              	BtnTracking:
+ 419 0000 00       		.space	1
+ 420              		.global	LedTick
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 12
+
+
+ 421              		.section	.bss.LedTick,"aw",%nobits
+ 422              		.align	2
+ 425              	LedTick:
+ 426 0000 00000000 		.space	24
+ 426      00000000 
+ 426      00000000 
+ 426      00000000 
+ 426      00000000 
+ 427              		.global	LedState
+ 428              		.section	.data.LedState,"aw"
+ 429              		.align	2
+ 432              	LedState:
+ 433 0000 01010101 		.ascii	"\001\001\001\001\001\001"
+ 433      0101
+ 434              		.global	LedFreq
+ 435              		.section	.bss.LedFreq,"aw",%nobits
+ 436              		.align	2
+ 439              	LedFreq:
+ 440 0000 00000000 		.space	6
+ 440      0000
+ 441              		.global	LedMode
+ 442              		.section	.data.LedMode,"aw"
+ 443              		.align	2
+ 446              	LedMode:
+ 447 0000 01010101 		.ascii	"\001\001\001\001\001\001"
+ 447      0101
+ 448              		.global	ActiveLeds
+ 449              		.section	.bss.ActiveLeds,"aw",%nobits
+ 452              	ActiveLeds:
+ 453 0000 00       		.space	1
+ 454              		.global	HalfPeriods
+ 455              		.section	.rodata.HalfPeriods,"a"
+ 456              		.align	2
+ 459              	HalfPeriods:
+ 460 0000 E204     		.short	1250
+ 461 0002 C701     		.short	455
+ 462 0004 0701     		.short	263
+ 463              		.text
+ 464              	.Letext0:
+ 465              		.file 2 "C:/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_types.
+ 466              		.file 3 "C:/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 467              		.file 4 "Core/Inc/init.h"
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccfI3fxz.s 			page 13
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 main.c
-C:\Users\user\AppData\Local\Temp\ccSGqk9D.s:21     .text.delay:00000000 $t
-C:\Users\user\AppData\Local\Temp\ccSGqk9D.s:27     .text.delay:00000000 delay
-C:\Users\user\AppData\Local\Temp\ccSGqk9D.s:60     .text.main:00000000 $t
-C:\Users\user\AppData\Local\Temp\ccSGqk9D.s:66     .text.main:00000000 main
-C:\Users\user\AppData\Local\Temp\ccSGqk9D.s:311    .text.main:0000010c $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:21     .text.main:00000000 $t
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:27     .text.main:00000000 main
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:390    .text.main:00000178 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:405    .bss.BtnEvent:00000000 BtnEvent
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:452    .bss.ActiveLeds:00000000 ActiveLeds
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:446    .data.LedMode:00000000 LedMode
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:439    .bss.LedFreq:00000000 LedFreq
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:432    .data.LedState:00000000 LedState
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:425    .bss.LedTick:00000000 LedTick
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:459    .rodata.HalfPeriods:00000000 HalfPeriods
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:406    .bss.BtnEvent:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:412    .bss.BtnHoldTime:00000000 BtnHoldTime
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:409    .bss.BtnHoldTime:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:418    .bss.BtnTracking:00000000 BtnTracking
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:419    .bss.BtnTracking:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:422    .bss.LedTick:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:429    .data.LedState:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:436    .bss.LedFreq:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:443    .data.LedMode:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:453    .bss.ActiveLeds:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccfI3fxz.s:456    .rodata.HalfPeriods:00000000 $d
 
 UNDEFINED SYMBOLS
+RCC_Ini
 GPIO_Ini
+EXTI_ITR_Ini
+SysTick_Init
+LED_Set

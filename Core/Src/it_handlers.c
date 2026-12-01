@@ -1,65 +1,87 @@
 #include "it_handlers.h"
 
-extern volatile uint32_t BlinkTickCount;
-extern volatile uint8_t BtnPressed;
+extern volatile uint32_t LedTick[6];
+extern volatile uint8_t BtnTracking;
 extern volatile uint32_t BtnHoldTime;
-extern volatile uint32_t BtnEventTime;
-extern volatile uint8_t BtnEventReady;
+extern volatile uint8_t BtnEvent;
 
-static uint16_t DebounceTickCount = DELAY_BUTTON_FILTER;
+static uint8_t BtnHold4sDone = 0U;
+static uint16_t ReleaseCount = 0U;
+static uint16_t CooldownCount = 0U;
 
-// Обработчик прерывания системного таймера SysTick (вызывается каждую 1 мс)
+// Обработчик системного таймера SysTick (вызывается каждую 1 мс)
 void SysTick_Handler(void)
 {
-    BlinkTickCount++;
-
-    // Отсчет времени для подавления дребезга контактов
-    if (DebounceTickCount < DELAY_BUTTON_FILTER)
+    // 1. Отсчитываем миллисекунды отдельно для каждого из 6 светодиодов
+    for (uint8_t i = 0U; i < 6U; i++)
     {
-        DebounceTickCount++;
+        LedTick[i]++;
     }
 
-    // Если кнопка сейчас нажата — считаем длительность удержания (в мс)
-    if (BtnPressed == 1U)
+    // 2. Пауза после отпускания кнопки, чтобы дребезг не вызвал повторное нажатие
+    if (CooldownCount > 0U)
     {
-        if (BtnHoldTime < 10000U)
-        {
-            BtnHoldTime++;
-        }
+        CooldownCount--;
+    }
 
-        // Защита от очень короткого клика (быстрее 50 мс), если спад пропустился фильтром дребезга
-        if (DebounceTickCount >= DELAY_BUTTON_FILTER &&
-            READ_BIT(GPIOC->IDR, GPIO_IDR_ID13) == 0U)
+    // 3. Контроль удержания и отпускания кнопки PF0
+    if (BtnTracking == 1U)
+    {
+        if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID0) != 0U)
         {
-            BtnPressed = 0U;
-            BtnEventTime = BtnHoldTime;
-            BtnEventReady = 1U;
+            // Кнопка всё ещё нажата — сбрасываем счетчик отпускания
+            ReleaseCount = 0U;
+
+            if (BtnHoldTime < 10000U)
+            {
+                BtnHoldTime++;
+            }
+
+            // 3-я функция срабатывает сразу при достижении 4 секунд (видно глазами)
+            if (BtnHoldTime >= HOLD_TIME_4S && BtnHold4sDone == 0U)
+            {
+                BtnHold4sDone = 1U;
+                BtnEvent = 3U;
+            }
+        }
+        else
+        {
+            // На пине 0 — ждём 120 мс подряд, чтобы не реагировать на кратковременный провал контакта
+            ReleaseCount++;
+
+            if (ReleaseCount >= BTN_RELEASE_MS)
+            {
+                BtnTracking = 0U;
+                CooldownCount = BTN_COOLDOWN_MS;
+
+                // Если 3-я функция (4 с) на этом удержании не срабатывала — проверяем 2-ю и 1-ю
+                if (BtnHold4sDone == 0U)
+                {
+                    if (BtnHoldTime >= HOLD_TIME_2S)
+                    {
+                        BtnEvent = 2U; // Удержание 2..4 сек -> 2-я функция
+                    }
+                    else if (BtnHoldTime >= BTN_MIN_PRESS_MS)
+                    {
+                        BtnEvent = 1U; // Короткое нажатие -> 1-я функция
+                    }
+                }
+            }
         }
     }
 }
 
-// Обработчик внешнего прерывания от кнопки PC13 (нажатие и отпускание)
-void EXTI15_10_IRQHandler(void)
+// Обработчик внешнего прерывания от кнопки PF0 (передний фронт — нажатие)
+void EXTI0_IRQHandler(void)
 {
-    SET_BIT(EXTI->PR, EXTI_PR_PR13); // Сброс флага прерывания
+    SET_BIT(EXTI->PR, EXTI_PR_PR0); // Сброс флага прерывания
 
-    // Обрабатываем фронт, только если прошло время подавления дребезга
-    if (DebounceTickCount >= DELAY_BUTTON_FILTER)
+    // Запускаем отслеживание, только если кнопка ещё не нажата и прошла защитная пауза
+    if (BtnTracking == 0U && CooldownCount == 0U)
     {
-        DebounceTickCount = 0U;
-
-        if (READ_BIT(GPIOC->IDR, GPIO_IDR_ID13) != 0U)
-        {
-            // Нарастающий фронт — кнопка нажата
-            BtnPressed = 1U;
-            BtnHoldTime = 0U;
-        }
-        else if (BtnPressed == 1U)
-        {
-            // Спадающий фронт — кнопка отпущена
-            BtnPressed = 0U;
-            BtnEventTime = BtnHoldTime;
-            BtnEventReady = 1U;
-        }
+        BtnTracking = 1U;
+        BtnHoldTime = 0U;
+        BtnHold4sDone = 0U;
+        ReleaseCount = 0U;
     }
 }
