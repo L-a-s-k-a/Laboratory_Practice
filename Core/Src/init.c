@@ -45,7 +45,7 @@ void RCC_Ini(void)
     }
 
     // 4. Настройка задержки Flash-памяти (5 циклов ожидания для 180 МГц)
-    // Выполняется ДО переключения системной частоты на PLL
+    // Выполняется до переключения системной частоты на PLL
     MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, FLASH_ACR_LATENCY_5WS);
 
     // 5. Настройка предделителей шин AHB, APB1, APB2 и выхода MCO2 (PC9)
@@ -83,10 +83,10 @@ void GPIO_Ini(void)
     CLEAR_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD7 | GPIO_PUPDR_PUPD8 | GPIO_PUPDR_PUPD9);
     WRITE_REG(GPIOF->BSRR, GPIO_BSRR_BR7 | GPIO_BSRR_BR8 | GPIO_BSRR_BR9); // Гасим при старте
 
-    // 4. Внешняя кнопка на макетке (PF0) -> вход с подтяжкой к земле (Pull-down)
-    CLEAR_BIT(GPIOF->MODER, GPIO_MODER_MODER0);
-    CLEAR_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD0);
-    SET_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD0_1);
+    // 4. Внешние кнопки на макетке (PF0 - основная, PF1 - выбор светодиода) -> вход Pull-down
+    CLEAR_BIT(GPIOF->MODER, GPIO_MODER_MODER0 | GPIO_MODER_MODER1);
+    CLEAR_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD0 | GPIO_PUPDR_PUPD1);
+    SET_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD0_1 | GPIO_PUPDR_PUPD1_1);
 
     // 5. Вывод тактовой частоты MCO2 на пин PC9 (для проверки осциллографом)
     CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODER9);
@@ -100,18 +100,23 @@ void EXTI_ITR_Ini(void)
     // Включение тактирования SYSCFG
     SET_BIT(RCC->APB2ENR, RCC_APB2ENR_SYSCFGEN);
 
-    // Подключение линии прерывания EXTI0 к порту PF0
-    MODIFY_REG(SYSCFG->EXTICR[0], SYSCFG_EXTICR1_EXTI0_Msk, SYSCFG_EXTICR1_EXTI0_PF);
+    // Подключение линий прерывания EXTI0 -> PF0 и EXTI1 -> PF1
+    MODIFY_REG(SYSCFG->EXTICR[0],
+               SYSCFG_EXTICR1_EXTI0_Msk | SYSCFG_EXTICR1_EXTI1_Msk,
+               SYSCFG_EXTICR1_EXTI0_PF | SYSCFG_EXTICR1_EXTI1_PF);
 
-    // Разрешение 0-й линии прерывания только по переднему фронту (нажатие)
+    // Разрешение 0-й и 1-й линий прерывания только по переднему фронту (нажатие)
     // Отпускание подтверждается в SysTick с фильтрацией пропадания контакта
-    SET_BIT(EXTI->IMR, EXTI_IMR_MR0);
-    SET_BIT(EXTI->RTSR, EXTI_RTSR_TR0);
-    CLEAR_BIT(EXTI->FTSR, EXTI_FTSR_TR0);
+    SET_BIT(EXTI->IMR, EXTI_IMR_MR0 | EXTI_IMR_MR1);
+    SET_BIT(EXTI->RTSR, EXTI_RTSR_TR0 | EXTI_RTSR_TR1);
+    CLEAR_BIT(EXTI->FTSR, EXTI_FTSR_TR0 | EXTI_FTSR_TR1);
 
-    // Установка приоритета и включение прерывания в NVIC
+    // Установка приоритетов и включение прерываний EXTI0 и EXTI1 в NVIC
     NVIC_SetPriority(EXTI0_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 0, 0));
     NVIC_EnableIRQ(EXTI0_IRQn);
+
+    NVIC_SetPriority(EXTI1_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 0, 1));
+    NVIC_EnableIRQ(EXTI1_IRQn);
 }
 
 void SysTick_Init(void)

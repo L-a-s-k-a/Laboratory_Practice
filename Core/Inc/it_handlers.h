@@ -11,6 +11,7 @@
 #define BTN_COOLDOWN_MS 150U // Защитная пауза после отпускания 150 мс (убирает двойные срабатывания)
 
 void EXTI0_IRQHandler(void);
+void EXTI1_IRQHandler(void);
 void SysTick_Handler(void);
 
 #endif

@@ -4,10 +4,18 @@ extern volatile uint32_t LedTick[6];
 extern volatile uint8_t BtnTracking;
 extern volatile uint32_t BtnHoldTime;
 extern volatile uint8_t BtnEvent;
+extern volatile uint8_t BtnSelectEvent;
 
+// Служебные переменные для 1-й кнопки (PF0)
 static uint8_t BtnHold4sDone = 0U;
 static uint16_t ReleaseCount = 0U;
 static uint16_t CooldownCount = 0U;
+
+// Служебные переменные для 2-й кнопки (PF1 - выбор светодиода)
+static uint8_t Btn2Tracking = 0U;
+static uint16_t Btn2PressTime = 0U;
+static uint16_t Btn2ReleaseCount = 0U;
+static uint16_t Btn2CooldownCount = 0U;
 
 // Обработчик системного таймера SysTick (вызывается каждую 1 мс)
 void SysTick_Handler(void)
@@ -18,13 +26,12 @@ void SysTick_Handler(void)
         LedTick[i]++;
     }
 
-    // 2. Пауза после отпускания кнопки, чтобы дребезг не вызвал повторное нажатие
+    // 2. Обработка 1-й кнопки (PF0: клик / 2 сек / 4 сек)
     if (CooldownCount > 0U)
     {
         CooldownCount--;
     }
 
-    // 3. Контроль удержания и отпускания кнопки PF0
     if (BtnTracking == 1U)
     {
         if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID0) != 0U)
@@ -46,7 +53,7 @@ void SysTick_Handler(void)
         }
         else
         {
-            // На пине 0 — ждём 120 мс подряд, чтобы не реагировать на кратковременный провал контакта
+            // На пине 0 — ждём 120 мс подряд, чтобы не реагировать на провал контакта
             ReleaseCount++;
 
             if (ReleaseCount >= BTN_RELEASE_MS)
@@ -54,7 +61,6 @@ void SysTick_Handler(void)
                 BtnTracking = 0U;
                 CooldownCount = BTN_COOLDOWN_MS;
 
-                // Если 3-я функция (4 с) на этом удержании не срабатывала — проверяем 2-ю и 1-ю
                 if (BtnHold4sDone == 0U)
                 {
                     if (BtnHoldTime >= HOLD_TIME_2S)
@@ -66,22 +72,68 @@ void SysTick_Handler(void)
                         BtnEvent = 1U; // Короткое нажатие -> 1-я функция
                     }
                 }
+
+                BtnHoldTime = 0U; // Сброс в 0 после отпускания для красивого графика
+            }
+        }
+    }
+
+    // 3. Обработка 2-й кнопки (PF1: выбор светодиода по кругу)
+    if (Btn2CooldownCount > 0U)
+    {
+        Btn2CooldownCount--;
+    }
+
+    if (Btn2Tracking == 1U)
+    {
+        if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID1) != 0U)
+        {
+            Btn2ReleaseCount = 0U;
+            if (Btn2PressTime < 1000U)
+            {
+                Btn2PressTime++;
+            }
+        }
+        else
+        {
+            Btn2ReleaseCount++;
+            if (Btn2ReleaseCount >= BTN_RELEASE_MS)
+            {
+                Btn2Tracking = 0U;
+                Btn2CooldownCount = BTN_COOLDOWN_MS;
+
+                if (Btn2PressTime >= BTN_MIN_PRESS_MS)
+                {
+                    BtnSelectEvent = 1U; // Подтверждённое нажатие 2-й кнопки
+                }
             }
         }
     }
 }
 
-// Обработчик внешнего прерывания от кнопки PF0 (передний фронт — нажатие)
+// Обработчик внешнего прерывания от 1-й кнопки PF0 (передний фронт — нажатие)
 void EXTI0_IRQHandler(void)
 {
-    SET_BIT(EXTI->PR, EXTI_PR_PR0); // Сброс флага прерывания
+    SET_BIT(EXTI->PR, EXTI_PR_PR0); // Сброс флага прерывания 0-й линии
 
-    // Запускаем отслеживание, только если кнопка ещё не нажата и прошла защитная пауза
     if (BtnTracking == 0U && CooldownCount == 0U)
     {
         BtnTracking = 1U;
         BtnHoldTime = 0U;
         BtnHold4sDone = 0U;
         ReleaseCount = 0U;
+    }
+}
+
+// Обработчик внешнего прерывания от 2-й кнопки PF1 (выбор светодиода по кругу)
+void EXTI1_IRQHandler(void)
+{
+    SET_BIT(EXTI->PR, EXTI_PR_PR1); // Сброс флага прерывания 1-й линии
+
+    if (Btn2Tracking == 0U && Btn2CooldownCount == 0U)
+    {
+        Btn2Tracking = 1U;
+        Btn2PressTime = 0U;
+        Btn2ReleaseCount = 0U;
     }
 }

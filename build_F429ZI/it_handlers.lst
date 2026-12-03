@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 1
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -34,428 +34,691 @@ ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 1
    4:Core/Src/it_handlers.c **** extern volatile uint8_t BtnTracking;
    5:Core/Src/it_handlers.c **** extern volatile uint32_t BtnHoldTime;
    6:Core/Src/it_handlers.c **** extern volatile uint8_t BtnEvent;
-   7:Core/Src/it_handlers.c **** 
-   8:Core/Src/it_handlers.c **** static uint8_t BtnHold4sDone = 0U;
-   9:Core/Src/it_handlers.c **** static uint16_t ReleaseCount = 0U;
-  10:Core/Src/it_handlers.c **** static uint16_t CooldownCount = 0U;
-  11:Core/Src/it_handlers.c **** 
-  12:Core/Src/it_handlers.c **** // Обработчик системного таймера SysTick (вызывается кажд�
-  13:Core/Src/it_handlers.c **** void SysTick_Handler(void)
-  14:Core/Src/it_handlers.c **** {
-  29              		.loc 1 14 1 view -0
+   7:Core/Src/it_handlers.c **** extern volatile uint8_t BtnSelectEvent;
+   8:Core/Src/it_handlers.c **** 
+   9:Core/Src/it_handlers.c **** // Служебные переменные для 1-й кнопки (PF0)
+  10:Core/Src/it_handlers.c **** static uint8_t BtnHold4sDone = 0U;
+  11:Core/Src/it_handlers.c **** static uint16_t ReleaseCount = 0U;
+  12:Core/Src/it_handlers.c **** static uint16_t CooldownCount = 0U;
+  13:Core/Src/it_handlers.c **** 
+  14:Core/Src/it_handlers.c **** // Служебные переменные для 2-й кнопки (PF1 - выбор светод�
+  15:Core/Src/it_handlers.c **** static uint8_t Btn2Tracking = 0U;
+  16:Core/Src/it_handlers.c **** static uint16_t Btn2PressTime = 0U;
+  17:Core/Src/it_handlers.c **** static uint16_t Btn2ReleaseCount = 0U;
+  18:Core/Src/it_handlers.c **** static uint16_t Btn2CooldownCount = 0U;
+  19:Core/Src/it_handlers.c **** 
+  20:Core/Src/it_handlers.c **** // Обработчик системного таймера SysTick (вызывается кажд�
+  21:Core/Src/it_handlers.c **** void SysTick_Handler(void)
+  22:Core/Src/it_handlers.c **** {
+  29              		.loc 1 22 1 view -0
   30              		.cfi_startproc
   31              		@ args = 0, pretend = 0, frame = 0
   32              		@ frame_needed = 0, uses_anonymous_args = 0
   33              		@ link register save eliminated.
-  15:Core/Src/it_handlers.c ****     // 1. Отсчитываем миллисекунды отдельно для каждого и
-  16:Core/Src/it_handlers.c ****     for (uint8_t i = 0U; i < 6U; i++)
-  34              		.loc 1 16 5 view .LVU1
+  23:Core/Src/it_handlers.c ****     // 1. Отсчитываем миллисекунды отдельно для каждого и
+  24:Core/Src/it_handlers.c ****     for (uint8_t i = 0U; i < 6U; i++)
+  34              		.loc 1 24 5 view .LVU1
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 2
+
+
   35              	.LBB2:
-  36              		.loc 1 16 10 view .LVU2
+  36              		.loc 1 24 10 view .LVU2
   37              	.LVL0:
-  38              		.loc 1 16 18 is_stmt 0 view .LVU3
+  38              		.loc 1 24 18 is_stmt 0 view .LVU3
   39 0000 0023     		movs	r3, #0
-  40              		.loc 1 16 5 view .LVU4
+  40              		.loc 1 24 5 view .LVU4
   41 0002 07E0     		b	.L2
   42              	.LVL1:
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 2
-
-
   43              	.L3:
-  17:Core/Src/it_handlers.c ****     {
-  18:Core/Src/it_handlers.c ****         LedTick[i]++;
-  44              		.loc 1 18 9 is_stmt 1 view .LVU5
-  45              		.loc 1 18 16 is_stmt 0 view .LVU6
-  46 0004 2C49     		ldr	r1, .L10
+  25:Core/Src/it_handlers.c ****     {
+  26:Core/Src/it_handlers.c ****         LedTick[i]++;
+  44              		.loc 1 26 9 is_stmt 1 view .LVU5
+  45              		.loc 1 26 16 is_stmt 0 view .LVU6
+  46 0004 4549     		ldr	r1, .L15
   47 0006 51F82320 		ldr	r2, [r1, r3, lsl #2]
-  48              		.loc 1 18 19 view .LVU7
+  48              		.loc 1 26 19 view .LVU7
   49 000a 0132     		adds	r2, r2, #1
   50 000c 41F82320 		str	r2, [r1, r3, lsl #2]
-  16:Core/Src/it_handlers.c ****     {
-  51              		.loc 1 16 35 is_stmt 1 discriminator 3 view .LVU8
+  24:Core/Src/it_handlers.c ****     {
+  51              		.loc 1 24 35 is_stmt 1 discriminator 3 view .LVU8
   52 0010 0133     		adds	r3, r3, #1
   53              	.LVL2:
-  16:Core/Src/it_handlers.c ****     {
-  54              		.loc 1 16 35 is_stmt 0 discriminator 3 view .LVU9
+  24:Core/Src/it_handlers.c ****     {
+  54              		.loc 1 24 35 is_stmt 0 discriminator 3 view .LVU9
   55 0012 DBB2     		uxtb	r3, r3
   56              	.LVL3:
   57              	.L2:
-  16:Core/Src/it_handlers.c ****     {
-  58              		.loc 1 16 28 is_stmt 1 discriminator 1 view .LVU10
+  24:Core/Src/it_handlers.c ****     {
+  58              		.loc 1 24 28 is_stmt 1 discriminator 1 view .LVU10
   59 0014 052B     		cmp	r3, #5
   60 0016 F5D9     		bls	.L3
   61              	.LBE2:
-  19:Core/Src/it_handlers.c ****     }
-  20:Core/Src/it_handlers.c **** 
-  21:Core/Src/it_handlers.c ****     // 2. Пауза после отпускания кнопки, чтобы дребезг не �
-  22:Core/Src/it_handlers.c ****     if (CooldownCount > 0U)
-  62              		.loc 1 22 5 view .LVU11
-  63              		.loc 1 22 23 is_stmt 0 view .LVU12
-  64 0018 284B     		ldr	r3, .L10+4
+  27:Core/Src/it_handlers.c ****     }
+  28:Core/Src/it_handlers.c **** 
+  29:Core/Src/it_handlers.c ****     // 2. Обработка 1-й кнопки (PF0: клик / 2 сек / 4 сек)
+  30:Core/Src/it_handlers.c ****     if (CooldownCount > 0U)
+  62              		.loc 1 30 5 view .LVU11
+  63              		.loc 1 30 23 is_stmt 0 view .LVU12
+  64 0018 414B     		ldr	r3, .L15+4
   65              	.LVL4:
-  66              		.loc 1 22 23 view .LVU13
+  66              		.loc 1 30 23 view .LVU13
   67 001a 1B88     		ldrh	r3, [r3]
-  68              		.loc 1 22 8 view .LVU14
+  68              		.loc 1 30 8 view .LVU14
   69 001c 13B1     		cbz	r3, .L4
-  23:Core/Src/it_handlers.c ****     {
-  24:Core/Src/it_handlers.c ****         CooldownCount--;
-  70              		.loc 1 24 9 is_stmt 1 view .LVU15
-  71              		.loc 1 24 22 is_stmt 0 view .LVU16
+  31:Core/Src/it_handlers.c ****     {
+  32:Core/Src/it_handlers.c ****         CooldownCount--;
+  70              		.loc 1 32 9 is_stmt 1 view .LVU15
+  71              		.loc 1 32 22 is_stmt 0 view .LVU16
   72 001e 013B     		subs	r3, r3, #1
-  73 0020 264A     		ldr	r2, .L10+4
+  73 0020 3F4A     		ldr	r2, .L15+4
   74 0022 1380     		strh	r3, [r2]	@ movhi
   75              	.L4:
-  25:Core/Src/it_handlers.c ****     }
-  26:Core/Src/it_handlers.c **** 
-  27:Core/Src/it_handlers.c ****     // 3. Контроль удержания и отпускания кнопки PF0
-  28:Core/Src/it_handlers.c ****     if (BtnTracking == 1U)
-  76              		.loc 1 28 5 is_stmt 1 view .LVU17
-  77              		.loc 1 28 21 is_stmt 0 view .LVU18
-  78 0024 264B     		ldr	r3, .L10+8
+  33:Core/Src/it_handlers.c ****     }
+  34:Core/Src/it_handlers.c **** 
+  35:Core/Src/it_handlers.c ****     if (BtnTracking == 1U)
+  76              		.loc 1 35 5 is_stmt 1 view .LVU17
+  77              		.loc 1 35 21 is_stmt 0 view .LVU18
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 3
+
+
+  78 0024 3F4B     		ldr	r3, .L15+8
   79 0026 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
   80 0028 DBB2     		uxtb	r3, r3
-  81              		.loc 1 28 8 view .LVU19
+  81              		.loc 1 35 8 view .LVU19
   82 002a 012B     		cmp	r3, #1
-  83 002c 00D0     		beq	.L9
-  84              	.L1:
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 3
-
-
-  29:Core/Src/it_handlers.c ****     {
-  30:Core/Src/it_handlers.c ****         if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID0) != 0U)
-  31:Core/Src/it_handlers.c ****         {
-  32:Core/Src/it_handlers.c ****             // Кнопка всё ещё нажата — сбрасываем счетчик от
-  33:Core/Src/it_handlers.c ****             ReleaseCount = 0U;
-  34:Core/Src/it_handlers.c **** 
-  35:Core/Src/it_handlers.c ****             if (BtnHoldTime < 10000U)
-  36:Core/Src/it_handlers.c ****             {
-  37:Core/Src/it_handlers.c ****                 BtnHoldTime++;
-  38:Core/Src/it_handlers.c ****             }
-  39:Core/Src/it_handlers.c **** 
-  40:Core/Src/it_handlers.c ****             // 3-я функция срабатывает сразу при достижении 4 
-  41:Core/Src/it_handlers.c ****             if (BtnHoldTime >= HOLD_TIME_4S && BtnHold4sDone == 0U)
-  42:Core/Src/it_handlers.c ****             {
-  43:Core/Src/it_handlers.c ****                 BtnHold4sDone = 1U;
-  44:Core/Src/it_handlers.c ****                 BtnEvent = 3U;
+  83 002c 0AD0     		beq	.L13
+  84              	.L5:
+  36:Core/Src/it_handlers.c ****     {
+  37:Core/Src/it_handlers.c ****         if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID0) != 0U)
+  38:Core/Src/it_handlers.c ****         {
+  39:Core/Src/it_handlers.c ****             // Кнопка всё ещё нажата — сбрасываем счетчик от
+  40:Core/Src/it_handlers.c ****             ReleaseCount = 0U;
+  41:Core/Src/it_handlers.c **** 
+  42:Core/Src/it_handlers.c ****             if (BtnHoldTime < 10000U)
+  43:Core/Src/it_handlers.c ****             {
+  44:Core/Src/it_handlers.c ****                 BtnHoldTime++;
   45:Core/Src/it_handlers.c ****             }
-  46:Core/Src/it_handlers.c ****         }
-  47:Core/Src/it_handlers.c ****         else
-  48:Core/Src/it_handlers.c ****         {
-  49:Core/Src/it_handlers.c ****             // На пине 0 — ждём 120 мс подряд, чтобы не реагиров
-  50:Core/Src/it_handlers.c ****             ReleaseCount++;
-  51:Core/Src/it_handlers.c **** 
-  52:Core/Src/it_handlers.c ****             if (ReleaseCount >= BTN_RELEASE_MS)
-  53:Core/Src/it_handlers.c ****             {
-  54:Core/Src/it_handlers.c ****                 BtnTracking = 0U;
-  55:Core/Src/it_handlers.c ****                 CooldownCount = BTN_COOLDOWN_MS;
-  56:Core/Src/it_handlers.c **** 
-  57:Core/Src/it_handlers.c ****                 // Если 3-я функция (4 с) на этом удержании не сра
-  58:Core/Src/it_handlers.c ****                 if (BtnHold4sDone == 0U)
-  59:Core/Src/it_handlers.c ****                 {
-  60:Core/Src/it_handlers.c ****                     if (BtnHoldTime >= HOLD_TIME_2S)
-  61:Core/Src/it_handlers.c ****                     {
-  62:Core/Src/it_handlers.c ****                         BtnEvent = 2U; // Удержание 2..4 сек -> 2-я функция
-  63:Core/Src/it_handlers.c ****                     }
-  64:Core/Src/it_handlers.c ****                     else if (BtnHoldTime >= BTN_MIN_PRESS_MS)
-  65:Core/Src/it_handlers.c ****                     {
-  66:Core/Src/it_handlers.c ****                         BtnEvent = 1U; // Короткое нажатие -> 1-я функция
-  67:Core/Src/it_handlers.c ****                     }
-  68:Core/Src/it_handlers.c ****                 }
-  69:Core/Src/it_handlers.c ****             }
-  70:Core/Src/it_handlers.c ****         }
-  71:Core/Src/it_handlers.c ****     }
-  72:Core/Src/it_handlers.c **** }
-  85              		.loc 1 72 1 view .LVU20
-  86 002e 7047     		bx	lr
-  87              	.L9:
-  30:Core/Src/it_handlers.c ****         {
-  88              		.loc 1 30 9 is_stmt 1 view .LVU21
-  30:Core/Src/it_handlers.c ****         {
-  89              		.loc 1 30 13 is_stmt 0 view .LVU22
-  90 0030 244B     		ldr	r3, .L10+12
-  91 0032 1B69     		ldr	r3, [r3, #16]
-  30:Core/Src/it_handlers.c ****         {
-  92              		.loc 1 30 12 view .LVU23
-  93 0034 13F0010F 		tst	r3, #1
-  94 0038 1CD0     		beq	.L6
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 4
+  46:Core/Src/it_handlers.c **** 
+  47:Core/Src/it_handlers.c ****             // 3-я функция срабатывает сразу при достижении 4 
+  48:Core/Src/it_handlers.c ****             if (BtnHoldTime >= HOLD_TIME_4S && BtnHold4sDone == 0U)
+  49:Core/Src/it_handlers.c ****             {
+  50:Core/Src/it_handlers.c ****                 BtnHold4sDone = 1U;
+  51:Core/Src/it_handlers.c ****                 BtnEvent = 3U;
+  52:Core/Src/it_handlers.c ****             }
+  53:Core/Src/it_handlers.c ****         }
+  54:Core/Src/it_handlers.c ****         else
+  55:Core/Src/it_handlers.c ****         {
+  56:Core/Src/it_handlers.c ****             // На пине 0 — ждём 120 мс подряд, чтобы не реагиров
+  57:Core/Src/it_handlers.c ****             ReleaseCount++;
+  58:Core/Src/it_handlers.c **** 
+  59:Core/Src/it_handlers.c ****             if (ReleaseCount >= BTN_RELEASE_MS)
+  60:Core/Src/it_handlers.c ****             {
+  61:Core/Src/it_handlers.c ****                 BtnTracking = 0U;
+  62:Core/Src/it_handlers.c ****                 CooldownCount = BTN_COOLDOWN_MS;
+  63:Core/Src/it_handlers.c **** 
+  64:Core/Src/it_handlers.c ****                 if (BtnHold4sDone == 0U)
+  65:Core/Src/it_handlers.c ****                 {
+  66:Core/Src/it_handlers.c ****                     if (BtnHoldTime >= HOLD_TIME_2S)
+  67:Core/Src/it_handlers.c ****                     {
+  68:Core/Src/it_handlers.c ****                         BtnEvent = 2U; // Удержание 2..4 сек -> 2-я функция
+  69:Core/Src/it_handlers.c ****                     }
+  70:Core/Src/it_handlers.c ****                     else if (BtnHoldTime >= BTN_MIN_PRESS_MS)
+  71:Core/Src/it_handlers.c ****                     {
+  72:Core/Src/it_handlers.c ****                         BtnEvent = 1U; // Короткое нажатие -> 1-я функция
+  73:Core/Src/it_handlers.c ****                     }
+  74:Core/Src/it_handlers.c ****                 }
+  75:Core/Src/it_handlers.c **** 
+  76:Core/Src/it_handlers.c ****                 BtnHoldTime = 0U; // Сброс в 0 после отпускания для кра�
+  77:Core/Src/it_handlers.c ****             }
+  78:Core/Src/it_handlers.c ****         }
+  79:Core/Src/it_handlers.c ****     }
+  80:Core/Src/it_handlers.c **** 
+  81:Core/Src/it_handlers.c ****     // 3. Обработка 2-й кнопки (PF1: выбор светодиода по круг�
+  82:Core/Src/it_handlers.c ****     if (Btn2CooldownCount > 0U)
+  85              		.loc 1 82 5 is_stmt 1 view .LVU20
+  86              		.loc 1 82 27 is_stmt 0 view .LVU21
+  87 002e 3E4B     		ldr	r3, .L15+12
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 4
 
 
-  33:Core/Src/it_handlers.c **** 
-  95              		.loc 1 33 13 is_stmt 1 view .LVU24
-  33:Core/Src/it_handlers.c **** 
-  96              		.loc 1 33 26 is_stmt 0 view .LVU25
-  97 003a 234B     		ldr	r3, .L10+16
-  98 003c 0022     		movs	r2, #0
-  99 003e 1A80     		strh	r2, [r3]	@ movhi
-  35:Core/Src/it_handlers.c ****             {
- 100              		.loc 1 35 13 is_stmt 1 view .LVU26
-  35:Core/Src/it_handlers.c ****             {
- 101              		.loc 1 35 29 is_stmt 0 view .LVU27
- 102 0040 224B     		ldr	r3, .L10+20
- 103 0042 1A68     		ldr	r2, [r3]
-  35:Core/Src/it_handlers.c ****             {
- 104              		.loc 1 35 16 view .LVU28
- 105 0044 42F20F73 		movw	r3, #9999
- 106 0048 9A42     		cmp	r2, r3
- 107 004a 03D8     		bhi	.L7
-  37:Core/Src/it_handlers.c ****             }
- 108              		.loc 1 37 17 is_stmt 1 view .LVU29
-  37:Core/Src/it_handlers.c ****             }
- 109              		.loc 1 37 28 is_stmt 0 view .LVU30
- 110 004c 1F4A     		ldr	r2, .L10+20
- 111 004e 1368     		ldr	r3, [r2]
- 112 0050 0133     		adds	r3, r3, #1
- 113 0052 1360     		str	r3, [r2]
- 114              	.L7:
-  41:Core/Src/it_handlers.c ****             {
- 115              		.loc 1 41 13 is_stmt 1 view .LVU31
-  41:Core/Src/it_handlers.c ****             {
- 116              		.loc 1 41 29 is_stmt 0 view .LVU32
- 117 0054 1D4B     		ldr	r3, .L10+20
- 118 0056 1B68     		ldr	r3, [r3]
-  41:Core/Src/it_handlers.c ****             {
- 119              		.loc 1 41 16 view .LVU33
- 120 0058 B3F57A6F 		cmp	r3, #4000
- 121 005c E7D3     		bcc	.L1
-  41:Core/Src/it_handlers.c ****             {
- 122              		.loc 1 41 62 discriminator 1 view .LVU34
- 123 005e 1C4B     		ldr	r3, .L10+24
- 124 0060 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
-  41:Core/Src/it_handlers.c ****             {
- 125              		.loc 1 41 45 discriminator 1 view .LVU35
- 126 0062 002B     		cmp	r3, #0
- 127 0064 E3D1     		bne	.L1
-  43:Core/Src/it_handlers.c ****                 BtnEvent = 3U;
- 128              		.loc 1 43 17 is_stmt 1 view .LVU36
-  43:Core/Src/it_handlers.c ****                 BtnEvent = 3U;
- 129              		.loc 1 43 31 is_stmt 0 view .LVU37
- 130 0066 1A4B     		ldr	r3, .L10+24
- 131 0068 0122     		movs	r2, #1
- 132 006a 1A70     		strb	r2, [r3]
+  88 0030 1B88     		ldrh	r3, [r3]
+  89              		.loc 1 82 8 view .LVU22
+  90 0032 13B1     		cbz	r3, .L10
+  83:Core/Src/it_handlers.c ****     {
+  84:Core/Src/it_handlers.c ****         Btn2CooldownCount--;
+  91              		.loc 1 84 9 is_stmt 1 view .LVU23
+  92              		.loc 1 84 26 is_stmt 0 view .LVU24
+  93 0034 013B     		subs	r3, r3, #1
+  94 0036 3C4A     		ldr	r2, .L15+12
+  95 0038 1380     		strh	r3, [r2]	@ movhi
+  96              	.L10:
+  85:Core/Src/it_handlers.c ****     }
+  86:Core/Src/it_handlers.c **** 
+  87:Core/Src/it_handlers.c ****     if (Btn2Tracking == 1U)
+  97              		.loc 1 87 5 is_stmt 1 view .LVU25
+  98              		.loc 1 87 22 is_stmt 0 view .LVU26
+  99 003a 3C4B     		ldr	r3, .L15+16
+ 100 003c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 101              		.loc 1 87 8 view .LVU27
+ 102 003e 012B     		cmp	r3, #1
+ 103 0040 46D0     		beq	.L14
+ 104              	.L1:
+  88:Core/Src/it_handlers.c ****     {
+  89:Core/Src/it_handlers.c ****         if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID1) != 0U)
+  90:Core/Src/it_handlers.c ****         {
+  91:Core/Src/it_handlers.c ****             Btn2ReleaseCount = 0U;
+  92:Core/Src/it_handlers.c ****             if (Btn2PressTime < 1000U)
+  93:Core/Src/it_handlers.c ****             {
+  94:Core/Src/it_handlers.c ****                 Btn2PressTime++;
+  95:Core/Src/it_handlers.c ****             }
+  96:Core/Src/it_handlers.c ****         }
+  97:Core/Src/it_handlers.c ****         else
+  98:Core/Src/it_handlers.c ****         {
+  99:Core/Src/it_handlers.c ****             Btn2ReleaseCount++;
+ 100:Core/Src/it_handlers.c ****             if (Btn2ReleaseCount >= BTN_RELEASE_MS)
+ 101:Core/Src/it_handlers.c ****             {
+ 102:Core/Src/it_handlers.c ****                 Btn2Tracking = 0U;
+ 103:Core/Src/it_handlers.c ****                 Btn2CooldownCount = BTN_COOLDOWN_MS;
+ 104:Core/Src/it_handlers.c **** 
+ 105:Core/Src/it_handlers.c ****                 if (Btn2PressTime >= BTN_MIN_PRESS_MS)
+ 106:Core/Src/it_handlers.c ****                 {
+ 107:Core/Src/it_handlers.c ****                     BtnSelectEvent = 1U; // Подтверждённое нажатие 2-й кно
+ 108:Core/Src/it_handlers.c ****                 }
+ 109:Core/Src/it_handlers.c ****             }
+ 110:Core/Src/it_handlers.c ****         }
+ 111:Core/Src/it_handlers.c ****     }
+ 112:Core/Src/it_handlers.c **** }
+ 105              		.loc 1 112 1 view .LVU28
+ 106 0042 7047     		bx	lr
+ 107              	.L13:
+  37:Core/Src/it_handlers.c ****         {
+ 108              		.loc 1 37 9 is_stmt 1 view .LVU29
+  37:Core/Src/it_handlers.c ****         {
+ 109              		.loc 1 37 13 is_stmt 0 view .LVU30
+ 110 0044 3A4B     		ldr	r3, .L15+20
+ 111 0046 1B69     		ldr	r3, [r3, #16]
+  37:Core/Src/it_handlers.c ****         {
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 5
+
+
+ 112              		.loc 1 37 12 view .LVU31
+ 113 0048 13F0010F 		tst	r3, #1
+ 114 004c 1CD0     		beq	.L6
+  40:Core/Src/it_handlers.c **** 
+ 115              		.loc 1 40 13 is_stmt 1 view .LVU32
+  40:Core/Src/it_handlers.c **** 
+ 116              		.loc 1 40 26 is_stmt 0 view .LVU33
+ 117 004e 394B     		ldr	r3, .L15+24
+ 118 0050 0022     		movs	r2, #0
+ 119 0052 1A80     		strh	r2, [r3]	@ movhi
+  42:Core/Src/it_handlers.c ****             {
+ 120              		.loc 1 42 13 is_stmt 1 view .LVU34
+  42:Core/Src/it_handlers.c ****             {
+ 121              		.loc 1 42 29 is_stmt 0 view .LVU35
+ 122 0054 384B     		ldr	r3, .L15+28
+ 123 0056 1A68     		ldr	r2, [r3]
+  42:Core/Src/it_handlers.c ****             {
+ 124              		.loc 1 42 16 view .LVU36
+ 125 0058 42F20F73 		movw	r3, #9999
+ 126 005c 9A42     		cmp	r2, r3
+ 127 005e 03D8     		bhi	.L7
   44:Core/Src/it_handlers.c ****             }
- 133              		.loc 1 44 17 is_stmt 1 view .LVU38
+ 128              		.loc 1 44 17 is_stmt 1 view .LVU37
   44:Core/Src/it_handlers.c ****             }
- 134              		.loc 1 44 26 is_stmt 0 view .LVU39
- 135 006c 194B     		ldr	r3, .L10+28
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 5
+ 129              		.loc 1 44 28 is_stmt 0 view .LVU38
+ 130 0060 354A     		ldr	r2, .L15+28
+ 131 0062 1368     		ldr	r3, [r2]
+ 132 0064 0133     		adds	r3, r3, #1
+ 133 0066 1360     		str	r3, [r2]
+ 134              	.L7:
+  48:Core/Src/it_handlers.c ****             {
+ 135              		.loc 1 48 13 is_stmt 1 view .LVU39
+  48:Core/Src/it_handlers.c ****             {
+ 136              		.loc 1 48 29 is_stmt 0 view .LVU40
+ 137 0068 334B     		ldr	r3, .L15+28
+ 138 006a 1B68     		ldr	r3, [r3]
+  48:Core/Src/it_handlers.c ****             {
+ 139              		.loc 1 48 16 view .LVU41
+ 140 006c B3F57A6F 		cmp	r3, #4000
+ 141 0070 DDD3     		bcc	.L5
+  48:Core/Src/it_handlers.c ****             {
+ 142              		.loc 1 48 62 discriminator 1 view .LVU42
+ 143 0072 324B     		ldr	r3, .L15+32
+ 144 0074 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  48:Core/Src/it_handlers.c ****             {
+ 145              		.loc 1 48 45 discriminator 1 view .LVU43
+ 146 0076 002B     		cmp	r3, #0
+ 147 0078 D9D1     		bne	.L5
+  50:Core/Src/it_handlers.c ****                 BtnEvent = 3U;
+ 148              		.loc 1 50 17 is_stmt 1 view .LVU44
+  50:Core/Src/it_handlers.c ****                 BtnEvent = 3U;
+ 149              		.loc 1 50 31 is_stmt 0 view .LVU45
+ 150 007a 304B     		ldr	r3, .L15+32
+ 151 007c 0122     		movs	r2, #1
+ 152 007e 1A70     		strb	r2, [r3]
+  51:Core/Src/it_handlers.c ****             }
+ 153              		.loc 1 51 17 is_stmt 1 view .LVU46
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 6
 
 
- 136 006e 0322     		movs	r2, #3
- 137 0070 1A70     		strb	r2, [r3]
- 138 0072 7047     		bx	lr
- 139              	.L6:
-  50:Core/Src/it_handlers.c **** 
- 140              		.loc 1 50 13 is_stmt 1 view .LVU40
-  50:Core/Src/it_handlers.c **** 
- 141              		.loc 1 50 25 is_stmt 0 view .LVU41
- 142 0074 144A     		ldr	r2, .L10+16
- 143 0076 1388     		ldrh	r3, [r2]
- 144 0078 0133     		adds	r3, r3, #1
- 145 007a 9BB2     		uxth	r3, r3
- 146 007c 1380     		strh	r3, [r2]	@ movhi
-  52:Core/Src/it_handlers.c ****             {
- 147              		.loc 1 52 13 is_stmt 1 view .LVU42
-  52:Core/Src/it_handlers.c ****             {
- 148              		.loc 1 52 16 is_stmt 0 view .LVU43
- 149 007e 772B     		cmp	r3, #119
- 150 0080 D5D9     		bls	.L1
-  54:Core/Src/it_handlers.c ****                 CooldownCount = BTN_COOLDOWN_MS;
- 151              		.loc 1 54 17 is_stmt 1 view .LVU44
-  54:Core/Src/it_handlers.c ****                 CooldownCount = BTN_COOLDOWN_MS;
- 152              		.loc 1 54 29 is_stmt 0 view .LVU45
- 153 0082 0F4B     		ldr	r3, .L10+8
- 154 0084 0022     		movs	r2, #0
- 155 0086 1A70     		strb	r2, [r3]
-  55:Core/Src/it_handlers.c **** 
- 156              		.loc 1 55 17 is_stmt 1 view .LVU46
-  55:Core/Src/it_handlers.c **** 
- 157              		.loc 1 55 31 is_stmt 0 view .LVU47
- 158 0088 0C4B     		ldr	r3, .L10+4
- 159 008a 9622     		movs	r2, #150
- 160 008c 1A80     		strh	r2, [r3]	@ movhi
-  58:Core/Src/it_handlers.c ****                 {
- 161              		.loc 1 58 17 is_stmt 1 view .LVU48
-  58:Core/Src/it_handlers.c ****                 {
- 162              		.loc 1 58 35 is_stmt 0 view .LVU49
- 163 008e 104B     		ldr	r3, .L10+24
- 164 0090 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
-  58:Core/Src/it_handlers.c ****                 {
- 165              		.loc 1 58 20 view .LVU50
- 166 0092 002B     		cmp	r3, #0
- 167 0094 CBD1     		bne	.L1
-  60:Core/Src/it_handlers.c ****                     {
- 168              		.loc 1 60 21 is_stmt 1 view .LVU51
-  60:Core/Src/it_handlers.c ****                     {
- 169              		.loc 1 60 37 is_stmt 0 view .LVU52
- 170 0096 0D4B     		ldr	r3, .L10+20
- 171 0098 1B68     		ldr	r3, [r3]
-  60:Core/Src/it_handlers.c ****                     {
- 172              		.loc 1 60 24 view .LVU53
- 173 009a B3F5FA6F 		cmp	r3, #2000
- 174 009e 03D3     		bcc	.L8
-  62:Core/Src/it_handlers.c ****                     }
- 175              		.loc 1 62 25 is_stmt 1 view .LVU54
-  62:Core/Src/it_handlers.c ****                     }
- 176              		.loc 1 62 34 is_stmt 0 view .LVU55
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 6
+  51:Core/Src/it_handlers.c ****             }
+ 154              		.loc 1 51 26 is_stmt 0 view .LVU47
+ 155 0080 2F4B     		ldr	r3, .L15+36
+ 156 0082 0322     		movs	r2, #3
+ 157 0084 1A70     		strb	r2, [r3]
+ 158 0086 D2E7     		b	.L5
+ 159              	.L6:
+  57:Core/Src/it_handlers.c **** 
+ 160              		.loc 1 57 13 is_stmt 1 view .LVU48
+  57:Core/Src/it_handlers.c **** 
+ 161              		.loc 1 57 25 is_stmt 0 view .LVU49
+ 162 0088 2A4A     		ldr	r2, .L15+24
+ 163 008a 1388     		ldrh	r3, [r2]
+ 164 008c 0133     		adds	r3, r3, #1
+ 165 008e 9BB2     		uxth	r3, r3
+ 166 0090 1380     		strh	r3, [r2]	@ movhi
+  59:Core/Src/it_handlers.c ****             {
+ 167              		.loc 1 59 13 is_stmt 1 view .LVU50
+  59:Core/Src/it_handlers.c ****             {
+ 168              		.loc 1 59 16 is_stmt 0 view .LVU51
+ 169 0092 772B     		cmp	r3, #119
+ 170 0094 CBD9     		bls	.L5
+  61:Core/Src/it_handlers.c ****                 CooldownCount = BTN_COOLDOWN_MS;
+ 171              		.loc 1 61 17 is_stmt 1 view .LVU52
+  61:Core/Src/it_handlers.c ****                 CooldownCount = BTN_COOLDOWN_MS;
+ 172              		.loc 1 61 29 is_stmt 0 view .LVU53
+ 173 0096 234B     		ldr	r3, .L15+8
+ 174 0098 0022     		movs	r2, #0
+ 175 009a 1A70     		strb	r2, [r3]
+  62:Core/Src/it_handlers.c **** 
+ 176              		.loc 1 62 17 is_stmt 1 view .LVU54
+  62:Core/Src/it_handlers.c **** 
+ 177              		.loc 1 62 31 is_stmt 0 view .LVU55
+ 178 009c 204B     		ldr	r3, .L15+4
+ 179 009e 9622     		movs	r2, #150
+ 180 00a0 1A80     		strh	r2, [r3]	@ movhi
+  64:Core/Src/it_handlers.c ****                 {
+ 181              		.loc 1 64 17 is_stmt 1 view .LVU56
+  64:Core/Src/it_handlers.c ****                 {
+ 182              		.loc 1 64 35 is_stmt 0 view .LVU57
+ 183 00a2 264B     		ldr	r3, .L15+32
+ 184 00a4 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  64:Core/Src/it_handlers.c ****                 {
+ 185              		.loc 1 64 20 view .LVU58
+ 186 00a6 3BB9     		cbnz	r3, .L8
+  66:Core/Src/it_handlers.c ****                     {
+ 187              		.loc 1 66 21 is_stmt 1 view .LVU59
+  66:Core/Src/it_handlers.c ****                     {
+ 188              		.loc 1 66 37 is_stmt 0 view .LVU60
+ 189 00a8 234B     		ldr	r3, .L15+28
+ 190 00aa 1B68     		ldr	r3, [r3]
+  66:Core/Src/it_handlers.c ****                     {
+ 191              		.loc 1 66 24 view .LVU61
+ 192 00ac B3F5FA6F 		cmp	r3, #2000
+ 193 00b0 06D3     		bcc	.L9
+  68:Core/Src/it_handlers.c ****                     }
+ 194              		.loc 1 68 25 is_stmt 1 view .LVU62
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 7
 
 
- 177 00a0 0C4B     		ldr	r3, .L10+28
- 178 00a2 0222     		movs	r2, #2
- 179 00a4 1A70     		strb	r2, [r3]
- 180 00a6 7047     		bx	lr
- 181              	.L8:
-  64:Core/Src/it_handlers.c ****                     {
- 182              		.loc 1 64 26 is_stmt 1 view .LVU56
-  64:Core/Src/it_handlers.c ****                     {
- 183              		.loc 1 64 42 is_stmt 0 view .LVU57
- 184 00a8 084B     		ldr	r3, .L10+20
- 185 00aa 1B68     		ldr	r3, [r3]
-  64:Core/Src/it_handlers.c ****                     {
- 186              		.loc 1 64 29 view .LVU58
- 187 00ac 1D2B     		cmp	r3, #29
- 188 00ae BED9     		bls	.L1
-  66:Core/Src/it_handlers.c ****                     }
- 189              		.loc 1 66 25 is_stmt 1 view .LVU59
-  66:Core/Src/it_handlers.c ****                     }
- 190              		.loc 1 66 34 is_stmt 0 view .LVU60
- 191 00b0 084B     		ldr	r3, .L10+28
- 192 00b2 0122     		movs	r2, #1
- 193 00b4 1A70     		strb	r2, [r3]
- 194              		.loc 1 72 1 view .LVU61
- 195 00b6 BAE7     		b	.L1
- 196              	.L11:
- 197              		.align	2
- 198              	.L10:
- 199 00b8 00000000 		.word	LedTick
- 200 00bc 00000000 		.word	CooldownCount
- 201 00c0 00000000 		.word	BtnTracking
- 202 00c4 00140240 		.word	1073878016
- 203 00c8 00000000 		.word	ReleaseCount
- 204 00cc 00000000 		.word	BtnHoldTime
- 205 00d0 00000000 		.word	BtnHold4sDone
- 206 00d4 00000000 		.word	BtnEvent
- 207              		.cfi_endproc
- 208              	.LFE130:
- 210              		.section	.text.EXTI0_IRQHandler,"ax",%progbits
- 211              		.align	1
- 212              		.global	EXTI0_IRQHandler
- 213              		.syntax unified
- 214              		.thumb
- 215              		.thumb_func
- 217              	EXTI0_IRQHandler:
- 218              	.LFB131:
-  73:Core/Src/it_handlers.c **** 
-  74:Core/Src/it_handlers.c **** // Обработчик внешнего прерывания от кнопки PF0 (передни
-  75:Core/Src/it_handlers.c **** void EXTI0_IRQHandler(void)
-  76:Core/Src/it_handlers.c **** {
- 219              		.loc 1 76 1 is_stmt 1 view -0
- 220              		.cfi_startproc
- 221              		@ args = 0, pretend = 0, frame = 0
- 222              		@ frame_needed = 0, uses_anonymous_args = 0
- 223              		@ link register save eliminated.
-  77:Core/Src/it_handlers.c ****     SET_BIT(EXTI->PR, EXTI_PR_PR0); // Сброс флага прерывания
- 224              		.loc 1 77 5 view .LVU63
- 225 0000 0A4A     		ldr	r2, .L14
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 7
+  68:Core/Src/it_handlers.c ****                     }
+ 195              		.loc 1 68 34 is_stmt 0 view .LVU63
+ 196 00b2 234B     		ldr	r3, .L15+36
+ 197 00b4 0222     		movs	r2, #2
+ 198 00b6 1A70     		strb	r2, [r3]
+ 199              	.L8:
+  76:Core/Src/it_handlers.c ****             }
+ 200              		.loc 1 76 17 is_stmt 1 view .LVU64
+  76:Core/Src/it_handlers.c ****             }
+ 201              		.loc 1 76 29 is_stmt 0 view .LVU65
+ 202 00b8 1F4B     		ldr	r3, .L15+28
+ 203 00ba 0022     		movs	r2, #0
+ 204 00bc 1A60     		str	r2, [r3]
+ 205 00be B6E7     		b	.L5
+ 206              	.L9:
+  70:Core/Src/it_handlers.c ****                     {
+ 207              		.loc 1 70 26 is_stmt 1 view .LVU66
+  70:Core/Src/it_handlers.c ****                     {
+ 208              		.loc 1 70 42 is_stmt 0 view .LVU67
+ 209 00c0 1D4B     		ldr	r3, .L15+28
+ 210 00c2 1B68     		ldr	r3, [r3]
+  70:Core/Src/it_handlers.c ****                     {
+ 211              		.loc 1 70 29 view .LVU68
+ 212 00c4 1D2B     		cmp	r3, #29
+ 213 00c6 F7D9     		bls	.L8
+  72:Core/Src/it_handlers.c ****                     }
+ 214              		.loc 1 72 25 is_stmt 1 view .LVU69
+  72:Core/Src/it_handlers.c ****                     }
+ 215              		.loc 1 72 34 is_stmt 0 view .LVU70
+ 216 00c8 1D4B     		ldr	r3, .L15+36
+ 217 00ca 0122     		movs	r2, #1
+ 218 00cc 1A70     		strb	r2, [r3]
+ 219 00ce F3E7     		b	.L8
+ 220              	.L14:
+  89:Core/Src/it_handlers.c ****         {
+ 221              		.loc 1 89 9 is_stmt 1 view .LVU71
+  89:Core/Src/it_handlers.c ****         {
+ 222              		.loc 1 89 13 is_stmt 0 view .LVU72
+ 223 00d0 174B     		ldr	r3, .L15+20
+ 224 00d2 1B69     		ldr	r3, [r3, #16]
+  89:Core/Src/it_handlers.c ****         {
+ 225              		.loc 1 89 12 view .LVU73
+ 226 00d4 13F0020F 		tst	r3, #2
+ 227 00d8 0BD0     		beq	.L12
+  91:Core/Src/it_handlers.c ****             if (Btn2PressTime < 1000U)
+ 228              		.loc 1 91 13 is_stmt 1 view .LVU74
+  91:Core/Src/it_handlers.c ****             if (Btn2PressTime < 1000U)
+ 229              		.loc 1 91 30 is_stmt 0 view .LVU75
+ 230 00da 1A4B     		ldr	r3, .L15+40
+ 231 00dc 0022     		movs	r2, #0
+ 232 00de 1A80     		strh	r2, [r3]	@ movhi
+  92:Core/Src/it_handlers.c ****             {
+ 233              		.loc 1 92 13 is_stmt 1 view .LVU76
+  92:Core/Src/it_handlers.c ****             {
+ 234              		.loc 1 92 31 is_stmt 0 view .LVU77
+ 235 00e0 194B     		ldr	r3, .L15+44
+ 236 00e2 1B88     		ldrh	r3, [r3]
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 8
 
 
- 226 0002 5369     		ldr	r3, [r2, #20]
- 227 0004 43F00103 		orr	r3, r3, #1
- 228 0008 5361     		str	r3, [r2, #20]
-  78:Core/Src/it_handlers.c **** 
-  79:Core/Src/it_handlers.c ****     // Запускаем отслеживание, только если кнопка ещё не 
-  80:Core/Src/it_handlers.c ****     if (BtnTracking == 0U && CooldownCount == 0U)
- 229              		.loc 1 80 5 view .LVU64
- 230              		.loc 1 80 21 is_stmt 0 view .LVU65
- 231 000a 094B     		ldr	r3, .L14+4
- 232 000c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
- 233              		.loc 1 80 8 view .LVU66
- 234 000e 63B9     		cbnz	r3, .L12
- 235              		.loc 1 80 44 discriminator 1 view .LVU67
- 236 0010 084B     		ldr	r3, .L14+8
- 237 0012 1B88     		ldrh	r3, [r3]
- 238              		.loc 1 80 27 discriminator 1 view .LVU68
- 239 0014 4BB9     		cbnz	r3, .L12
-  81:Core/Src/it_handlers.c ****     {
-  82:Core/Src/it_handlers.c ****         BtnTracking = 1U;
- 240              		.loc 1 82 9 is_stmt 1 view .LVU69
- 241              		.loc 1 82 21 is_stmt 0 view .LVU70
- 242 0016 064B     		ldr	r3, .L14+4
- 243 0018 0122     		movs	r2, #1
- 244 001a 1A70     		strb	r2, [r3]
-  83:Core/Src/it_handlers.c ****         BtnHoldTime = 0U;
- 245              		.loc 1 83 9 is_stmt 1 view .LVU71
- 246              		.loc 1 83 21 is_stmt 0 view .LVU72
- 247 001c 0023     		movs	r3, #0
- 248 001e 064A     		ldr	r2, .L14+12
- 249 0020 1360     		str	r3, [r2]
-  84:Core/Src/it_handlers.c ****         BtnHold4sDone = 0U;
- 250              		.loc 1 84 9 is_stmt 1 view .LVU73
- 251              		.loc 1 84 23 is_stmt 0 view .LVU74
- 252 0022 064A     		ldr	r2, .L14+16
- 253 0024 1370     		strb	r3, [r2]
-  85:Core/Src/it_handlers.c ****         ReleaseCount = 0U;
- 254              		.loc 1 85 9 is_stmt 1 view .LVU75
- 255              		.loc 1 85 22 is_stmt 0 view .LVU76
- 256 0026 064A     		ldr	r2, .L14+20
- 257 0028 1380     		strh	r3, [r2]	@ movhi
- 258              	.L12:
-  86:Core/Src/it_handlers.c ****     }
-  87:Core/Src/it_handlers.c **** }
- 259              		.loc 1 87 1 view .LVU77
- 260 002a 7047     		bx	lr
- 261              	.L15:
- 262              		.align	2
- 263              	.L14:
- 264 002c 003C0140 		.word	1073822720
- 265 0030 00000000 		.word	BtnTracking
- 266 0034 00000000 		.word	CooldownCount
- 267 0038 00000000 		.word	BtnHoldTime
- 268 003c 00000000 		.word	BtnHold4sDone
- 269 0040 00000000 		.word	ReleaseCount
- 270              		.cfi_endproc
- 271              	.LFE131:
- 273              		.section	.bss.CooldownCount,"aw",%nobits
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 8
+  92:Core/Src/it_handlers.c ****             {
+ 237              		.loc 1 92 16 view .LVU78
+ 238 00e4 B3F57A7F 		cmp	r3, #1000
+ 239 00e8 ABD2     		bcs	.L1
+  94:Core/Src/it_handlers.c ****             }
+ 240              		.loc 1 94 17 is_stmt 1 view .LVU79
+  94:Core/Src/it_handlers.c ****             }
+ 241              		.loc 1 94 30 is_stmt 0 view .LVU80
+ 242 00ea 0133     		adds	r3, r3, #1
+ 243 00ec 164A     		ldr	r2, .L15+44
+ 244 00ee 1380     		strh	r3, [r2]	@ movhi
+ 245 00f0 7047     		bx	lr
+ 246              	.L12:
+  99:Core/Src/it_handlers.c ****             if (Btn2ReleaseCount >= BTN_RELEASE_MS)
+ 247              		.loc 1 99 13 is_stmt 1 view .LVU81
+  99:Core/Src/it_handlers.c ****             if (Btn2ReleaseCount >= BTN_RELEASE_MS)
+ 248              		.loc 1 99 29 is_stmt 0 view .LVU82
+ 249 00f2 144A     		ldr	r2, .L15+40
+ 250 00f4 1388     		ldrh	r3, [r2]
+ 251 00f6 0133     		adds	r3, r3, #1
+ 252 00f8 9BB2     		uxth	r3, r3
+ 253 00fa 1380     		strh	r3, [r2]	@ movhi
+ 100:Core/Src/it_handlers.c ****             {
+ 254              		.loc 1 100 13 is_stmt 1 view .LVU83
+ 100:Core/Src/it_handlers.c ****             {
+ 255              		.loc 1 100 16 is_stmt 0 view .LVU84
+ 256 00fc 772B     		cmp	r3, #119
+ 257 00fe A0D9     		bls	.L1
+ 102:Core/Src/it_handlers.c ****                 Btn2CooldownCount = BTN_COOLDOWN_MS;
+ 258              		.loc 1 102 17 is_stmt 1 view .LVU85
+ 102:Core/Src/it_handlers.c ****                 Btn2CooldownCount = BTN_COOLDOWN_MS;
+ 259              		.loc 1 102 30 is_stmt 0 view .LVU86
+ 260 0100 0A4B     		ldr	r3, .L15+16
+ 261 0102 0022     		movs	r2, #0
+ 262 0104 1A70     		strb	r2, [r3]
+ 103:Core/Src/it_handlers.c **** 
+ 263              		.loc 1 103 17 is_stmt 1 view .LVU87
+ 103:Core/Src/it_handlers.c **** 
+ 264              		.loc 1 103 35 is_stmt 0 view .LVU88
+ 265 0106 084B     		ldr	r3, .L15+12
+ 266 0108 9622     		movs	r2, #150
+ 267 010a 1A80     		strh	r2, [r3]	@ movhi
+ 105:Core/Src/it_handlers.c ****                 {
+ 268              		.loc 1 105 17 is_stmt 1 view .LVU89
+ 105:Core/Src/it_handlers.c ****                 {
+ 269              		.loc 1 105 35 is_stmt 0 view .LVU90
+ 270 010c 0E4B     		ldr	r3, .L15+44
+ 271 010e 1B88     		ldrh	r3, [r3]
+ 105:Core/Src/it_handlers.c ****                 {
+ 272              		.loc 1 105 20 view .LVU91
+ 273 0110 1D2B     		cmp	r3, #29
+ 274 0112 96D9     		bls	.L1
+ 107:Core/Src/it_handlers.c ****                 }
+ 275              		.loc 1 107 21 is_stmt 1 view .LVU92
+ 107:Core/Src/it_handlers.c ****                 }
+ 276              		.loc 1 107 36 is_stmt 0 view .LVU93
+ 277 0114 0D4B     		ldr	r3, .L15+48
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 9
 
 
- 274              		.align	1
- 277              	CooldownCount:
- 278 0000 0000     		.space	2
- 279              		.section	.bss.ReleaseCount,"aw",%nobits
- 280              		.align	1
- 283              	ReleaseCount:
- 284 0000 0000     		.space	2
- 285              		.section	.bss.BtnHold4sDone,"aw",%nobits
- 288              	BtnHold4sDone:
- 289 0000 00       		.space	1
- 290              		.text
- 291              	.Letext0:
- 292              		.file 2 "C:/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_types.
- 293              		.file 3 "C:/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
- 294              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
-ARM GAS  C:\Users\user\AppData\Local\Temp\ccdt8YPU.s 			page 9
+ 278 0116 0122     		movs	r2, #1
+ 279 0118 1A70     		strb	r2, [r3]
+ 280              		.loc 1 112 1 view .LVU94
+ 281 011a 92E7     		b	.L1
+ 282              	.L16:
+ 283              		.align	2
+ 284              	.L15:
+ 285 011c 00000000 		.word	LedTick
+ 286 0120 00000000 		.word	CooldownCount
+ 287 0124 00000000 		.word	BtnTracking
+ 288 0128 00000000 		.word	Btn2CooldownCount
+ 289 012c 00000000 		.word	Btn2Tracking
+ 290 0130 00140240 		.word	1073878016
+ 291 0134 00000000 		.word	ReleaseCount
+ 292 0138 00000000 		.word	BtnHoldTime
+ 293 013c 00000000 		.word	BtnHold4sDone
+ 294 0140 00000000 		.word	BtnEvent
+ 295 0144 00000000 		.word	Btn2ReleaseCount
+ 296 0148 00000000 		.word	Btn2PressTime
+ 297 014c 00000000 		.word	BtnSelectEvent
+ 298              		.cfi_endproc
+ 299              	.LFE130:
+ 301              		.section	.text.EXTI0_IRQHandler,"ax",%progbits
+ 302              		.align	1
+ 303              		.global	EXTI0_IRQHandler
+ 304              		.syntax unified
+ 305              		.thumb
+ 306              		.thumb_func
+ 308              	EXTI0_IRQHandler:
+ 309              	.LFB131:
+ 113:Core/Src/it_handlers.c **** 
+ 114:Core/Src/it_handlers.c **** // Обработчик внешнего прерывания от 1-й кнопки PF0 (пере�
+ 115:Core/Src/it_handlers.c **** void EXTI0_IRQHandler(void)
+ 116:Core/Src/it_handlers.c **** {
+ 310              		.loc 1 116 1 is_stmt 1 view -0
+ 311              		.cfi_startproc
+ 312              		@ args = 0, pretend = 0, frame = 0
+ 313              		@ frame_needed = 0, uses_anonymous_args = 0
+ 314              		@ link register save eliminated.
+ 117:Core/Src/it_handlers.c ****     SET_BIT(EXTI->PR, EXTI_PR_PR0); // Сброс флага прерывания 0-й линии
+ 315              		.loc 1 117 5 view .LVU96
+ 316 0000 0A4A     		ldr	r2, .L19
+ 317 0002 5369     		ldr	r3, [r2, #20]
+ 318 0004 43F00103 		orr	r3, r3, #1
+ 319 0008 5361     		str	r3, [r2, #20]
+ 118:Core/Src/it_handlers.c **** 
+ 119:Core/Src/it_handlers.c ****     if (BtnTracking == 0U && CooldownCount == 0U)
+ 320              		.loc 1 119 5 view .LVU97
+ 321              		.loc 1 119 21 is_stmt 0 view .LVU98
+ 322 000a 094B     		ldr	r3, .L19+4
+ 323 000c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 324              		.loc 1 119 8 view .LVU99
+ 325 000e 63B9     		cbnz	r3, .L17
+ 326              		.loc 1 119 44 discriminator 1 view .LVU100
+ 327 0010 084B     		ldr	r3, .L19+8
+ 328 0012 1B88     		ldrh	r3, [r3]
+ 329              		.loc 1 119 27 discriminator 1 view .LVU101
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 10
+
+
+ 330 0014 4BB9     		cbnz	r3, .L17
+ 120:Core/Src/it_handlers.c ****     {
+ 121:Core/Src/it_handlers.c ****         BtnTracking = 1U;
+ 331              		.loc 1 121 9 is_stmt 1 view .LVU102
+ 332              		.loc 1 121 21 is_stmt 0 view .LVU103
+ 333 0016 064B     		ldr	r3, .L19+4
+ 334 0018 0122     		movs	r2, #1
+ 335 001a 1A70     		strb	r2, [r3]
+ 122:Core/Src/it_handlers.c ****         BtnHoldTime = 0U;
+ 336              		.loc 1 122 9 is_stmt 1 view .LVU104
+ 337              		.loc 1 122 21 is_stmt 0 view .LVU105
+ 338 001c 0023     		movs	r3, #0
+ 339 001e 064A     		ldr	r2, .L19+12
+ 340 0020 1360     		str	r3, [r2]
+ 123:Core/Src/it_handlers.c ****         BtnHold4sDone = 0U;
+ 341              		.loc 1 123 9 is_stmt 1 view .LVU106
+ 342              		.loc 1 123 23 is_stmt 0 view .LVU107
+ 343 0022 064A     		ldr	r2, .L19+16
+ 344 0024 1370     		strb	r3, [r2]
+ 124:Core/Src/it_handlers.c ****         ReleaseCount = 0U;
+ 345              		.loc 1 124 9 is_stmt 1 view .LVU108
+ 346              		.loc 1 124 22 is_stmt 0 view .LVU109
+ 347 0026 064A     		ldr	r2, .L19+20
+ 348 0028 1380     		strh	r3, [r2]	@ movhi
+ 349              	.L17:
+ 125:Core/Src/it_handlers.c ****     }
+ 126:Core/Src/it_handlers.c **** }
+ 350              		.loc 1 126 1 view .LVU110
+ 351 002a 7047     		bx	lr
+ 352              	.L20:
+ 353              		.align	2
+ 354              	.L19:
+ 355 002c 003C0140 		.word	1073822720
+ 356 0030 00000000 		.word	BtnTracking
+ 357 0034 00000000 		.word	CooldownCount
+ 358 0038 00000000 		.word	BtnHoldTime
+ 359 003c 00000000 		.word	BtnHold4sDone
+ 360 0040 00000000 		.word	ReleaseCount
+ 361              		.cfi_endproc
+ 362              	.LFE131:
+ 364              		.section	.text.EXTI1_IRQHandler,"ax",%progbits
+ 365              		.align	1
+ 366              		.global	EXTI1_IRQHandler
+ 367              		.syntax unified
+ 368              		.thumb
+ 369              		.thumb_func
+ 371              	EXTI1_IRQHandler:
+ 372              	.LFB132:
+ 127:Core/Src/it_handlers.c **** 
+ 128:Core/Src/it_handlers.c **** // Обработчик внешнего прерывания от 2-й кнопки PF1 (выбо�
+ 129:Core/Src/it_handlers.c **** void EXTI1_IRQHandler(void)
+ 130:Core/Src/it_handlers.c **** {
+ 373              		.loc 1 130 1 is_stmt 1 view -0
+ 374              		.cfi_startproc
+ 375              		@ args = 0, pretend = 0, frame = 0
+ 376              		@ frame_needed = 0, uses_anonymous_args = 0
+ 377              		@ link register save eliminated.
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 11
+
+
+ 131:Core/Src/it_handlers.c ****     SET_BIT(EXTI->PR, EXTI_PR_PR1); // Сброс флага прерывания 1-й линии
+ 378              		.loc 1 131 5 view .LVU112
+ 379 0000 094A     		ldr	r2, .L23
+ 380 0002 5369     		ldr	r3, [r2, #20]
+ 381 0004 43F00203 		orr	r3, r3, #2
+ 382 0008 5361     		str	r3, [r2, #20]
+ 132:Core/Src/it_handlers.c **** 
+ 133:Core/Src/it_handlers.c ****     if (Btn2Tracking == 0U && Btn2CooldownCount == 0U)
+ 383              		.loc 1 133 5 view .LVU113
+ 384              		.loc 1 133 22 is_stmt 0 view .LVU114
+ 385 000a 084B     		ldr	r3, .L23+4
+ 386 000c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 387              		.loc 1 133 8 view .LVU115
+ 388 000e 53B9     		cbnz	r3, .L21
+ 389              		.loc 1 133 49 discriminator 1 view .LVU116
+ 390 0010 074B     		ldr	r3, .L23+8
+ 391 0012 1B88     		ldrh	r3, [r3]
+ 392              		.loc 1 133 28 discriminator 1 view .LVU117
+ 393 0014 3BB9     		cbnz	r3, .L21
+ 134:Core/Src/it_handlers.c ****     {
+ 135:Core/Src/it_handlers.c ****         Btn2Tracking = 1U;
+ 394              		.loc 1 135 9 is_stmt 1 view .LVU118
+ 395              		.loc 1 135 22 is_stmt 0 view .LVU119
+ 396 0016 054B     		ldr	r3, .L23+4
+ 397 0018 0122     		movs	r2, #1
+ 398 001a 1A70     		strb	r2, [r3]
+ 136:Core/Src/it_handlers.c ****         Btn2PressTime = 0U;
+ 399              		.loc 1 136 9 is_stmt 1 view .LVU120
+ 400              		.loc 1 136 23 is_stmt 0 view .LVU121
+ 401 001c 0023     		movs	r3, #0
+ 402 001e 054A     		ldr	r2, .L23+12
+ 403 0020 1380     		strh	r3, [r2]	@ movhi
+ 137:Core/Src/it_handlers.c ****         Btn2ReleaseCount = 0U;
+ 404              		.loc 1 137 9 is_stmt 1 view .LVU122
+ 405              		.loc 1 137 26 is_stmt 0 view .LVU123
+ 406 0022 054A     		ldr	r2, .L23+16
+ 407 0024 1380     		strh	r3, [r2]	@ movhi
+ 408              	.L21:
+ 138:Core/Src/it_handlers.c ****     }
+ 139:Core/Src/it_handlers.c **** }
+ 409              		.loc 1 139 1 view .LVU124
+ 410 0026 7047     		bx	lr
+ 411              	.L24:
+ 412              		.align	2
+ 413              	.L23:
+ 414 0028 003C0140 		.word	1073822720
+ 415 002c 00000000 		.word	Btn2Tracking
+ 416 0030 00000000 		.word	Btn2CooldownCount
+ 417 0034 00000000 		.word	Btn2PressTime
+ 418 0038 00000000 		.word	Btn2ReleaseCount
+ 419              		.cfi_endproc
+ 420              	.LFE132:
+ 422              		.section	.bss.Btn2CooldownCount,"aw",%nobits
+ 423              		.align	1
+ 426              	Btn2CooldownCount:
+ 427 0000 0000     		.space	2
+ 428              		.section	.bss.Btn2ReleaseCount,"aw",%nobits
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 12
+
+
+ 429              		.align	1
+ 432              	Btn2ReleaseCount:
+ 433 0000 0000     		.space	2
+ 434              		.section	.bss.Btn2PressTime,"aw",%nobits
+ 435              		.align	1
+ 438              	Btn2PressTime:
+ 439 0000 0000     		.space	2
+ 440              		.section	.bss.Btn2Tracking,"aw",%nobits
+ 443              	Btn2Tracking:
+ 444 0000 00       		.space	1
+ 445              		.section	.bss.CooldownCount,"aw",%nobits
+ 446              		.align	1
+ 449              	CooldownCount:
+ 450 0000 0000     		.space	2
+ 451              		.section	.bss.ReleaseCount,"aw",%nobits
+ 452              		.align	1
+ 455              	ReleaseCount:
+ 456 0000 0000     		.space	2
+ 457              		.section	.bss.BtnHold4sDone,"aw",%nobits
+ 460              	BtnHold4sDone:
+ 461 0000 00       		.space	1
+ 462              		.text
+ 463              	.Letext0:
+ 464              		.file 2 "C:/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_types.
+ 465              		.file 3 "C:/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 466              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ARM GAS  C:\Users\user\AppData\Local\Temp\ccuGvUYR.s 			page 13
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 it_handlers.c
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:21     .text.SysTick_Handler:00000000 $t
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:27     .text.SysTick_Handler:00000000 SysTick_Handler
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:199    .text.SysTick_Handler:000000b8 $d
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:277    .bss.CooldownCount:00000000 CooldownCount
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:283    .bss.ReleaseCount:00000000 ReleaseCount
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:288    .bss.BtnHold4sDone:00000000 BtnHold4sDone
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:211    .text.EXTI0_IRQHandler:00000000 $t
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:217    .text.EXTI0_IRQHandler:00000000 EXTI0_IRQHandler
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:264    .text.EXTI0_IRQHandler:0000002c $d
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:274    .bss.CooldownCount:00000000 $d
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:280    .bss.ReleaseCount:00000000 $d
-C:\Users\user\AppData\Local\Temp\ccdt8YPU.s:289    .bss.BtnHold4sDone:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:21     .text.SysTick_Handler:00000000 $t
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:27     .text.SysTick_Handler:00000000 SysTick_Handler
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:285    .text.SysTick_Handler:0000011c $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:449    .bss.CooldownCount:00000000 CooldownCount
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:426    .bss.Btn2CooldownCount:00000000 Btn2CooldownCount
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:443    .bss.Btn2Tracking:00000000 Btn2Tracking
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:455    .bss.ReleaseCount:00000000 ReleaseCount
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:460    .bss.BtnHold4sDone:00000000 BtnHold4sDone
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:432    .bss.Btn2ReleaseCount:00000000 Btn2ReleaseCount
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:438    .bss.Btn2PressTime:00000000 Btn2PressTime
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:302    .text.EXTI0_IRQHandler:00000000 $t
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:308    .text.EXTI0_IRQHandler:00000000 EXTI0_IRQHandler
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:355    .text.EXTI0_IRQHandler:0000002c $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:365    .text.EXTI1_IRQHandler:00000000 $t
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:371    .text.EXTI1_IRQHandler:00000000 EXTI1_IRQHandler
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:414    .text.EXTI1_IRQHandler:00000028 $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:423    .bss.Btn2CooldownCount:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:429    .bss.Btn2ReleaseCount:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:435    .bss.Btn2PressTime:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:444    .bss.Btn2Tracking:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:446    .bss.CooldownCount:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:452    .bss.ReleaseCount:00000000 $d
+C:\Users\user\AppData\Local\Temp\ccuGvUYR.s:461    .bss.BtnHold4sDone:00000000 $d
 
 UNDEFINED SYMBOLS
 LedTick
 BtnTracking
 BtnHoldTime
 BtnEvent
+BtnSelectEvent
