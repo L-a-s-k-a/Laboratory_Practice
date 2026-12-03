@@ -1,0 +1,253 @@
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 6
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"it_handlers.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/it_handlers.c"
+  20              		.global	flag
+  21              		.section	.bss.flag,"aw",%nobits
+  24              	flag:
+  25 0000 00       		.space	1
+  26              		.section	.text.SysTick_Handler,"ax",%progbits
+  27              		.align	1
+  28              		.global	SysTick_Handler
+  29              		.syntax unified
+  30              		.thumb
+  31              		.thumb_func
+  33              	SysTick_Handler:
+  34              	.LFB130:
+   1:Core/Src/it_handlers.c **** #include "init.h"
+   2:Core/Src/it_handlers.c **** 
+   3:Core/Src/it_handlers.c **** // Объявляем глобальные переменные, которые будут испо
+   4:Core/Src/it_handlers.c **** extern uint32_t ms_counter; //таймер для кнопки
+   5:Core/Src/it_handlers.c **** extern uint32_t last_toggle_time; //таймер для частоты переключения (п
+   6:Core/Src/it_handlers.c **** extern uint8_t short_tap;
+   7:Core/Src/it_handlers.c **** extern uint8_t long_tap;
+   8:Core/Src/it_handlers.c **** 
+   9:Core/Src/it_handlers.c **** // Переменные для обработки кнопки
+  10:Core/Src/it_handlers.c **** uint8_t flag = 0;
+  11:Core/Src/it_handlers.c **** // Обработчик системного таймера (тикает 1000 раз в секун
+  12:Core/Src/it_handlers.c **** void SysTick_Handler(void) {
+  35              		.loc 1 12 28
+  36              		.cfi_startproc
+  37              		@ args = 0, pretend = 0, frame = 0
+  38              		@ frame_needed = 1, uses_anonymous_args = 0
+  39              		@ link register save eliminated.
+  40 0000 80B4     		push	{r7}
+  41              	.LCFI0:
+  42              		.cfi_def_cfa_offset 4
+  43              		.cfi_offset 7, -4
+  44 0002 00AF     		add	r7, sp, #0
+  45              	.LCFI1:
+  46              		.cfi_def_cfa_register 7
+  13:Core/Src/it_handlers.c ****     //для считывания времени нажатия кнопки
+  14:Core/Src/it_handlers.c ****     if (flag){
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s 			page 2
+
+
+  47              		.loc 1 14 9
+  48 0004 1B4B     		ldr	r3, .L6
+  49 0006 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  50              		.loc 1 14 8
+  51 0008 002B     		cmp	r3, #0
+  52 000a 20D0     		beq	.L2
+  15:Core/Src/it_handlers.c ****         ms_counter++;
+  53              		.loc 1 15 19
+  54 000c 1A4B     		ldr	r3, .L6+4
+  55 000e 1B68     		ldr	r3, [r3]
+  56 0010 0133     		adds	r3, r3, #1
+  57 0012 194A     		ldr	r2, .L6+4
+  58 0014 1360     		str	r3, [r2]
+  16:Core/Src/it_handlers.c ****         if (ms_counter >= 100){
+  59              		.loc 1 16 24
+  60 0016 184B     		ldr	r3, .L6+4
+  61 0018 1B68     		ldr	r3, [r3]
+  62              		.loc 1 16 12
+  63 001a 632B     		cmp	r3, #99
+  64 001c 17D9     		bls	.L2
+  17:Core/Src/it_handlers.c ****             if (!READ_BIT(GPIOC->IDR, GPIO_IDR_IDR_13)){
+  65              		.loc 1 17 18
+  66 001e 174B     		ldr	r3, .L6+8
+  67 0020 1B69     		ldr	r3, [r3, #16]
+  68 0022 03F40053 		and	r3, r3, #8192
+  69              		.loc 1 17 16
+  70 0026 002B     		cmp	r3, #0
+  71 0028 11D1     		bne	.L2
+  18:Core/Src/it_handlers.c ****                 flag = 0;
+  72              		.loc 1 18 22
+  73 002a 124B     		ldr	r3, .L6
+  74 002c 0022     		movs	r2, #0
+  75 002e 1A70     		strb	r2, [r3]
+  19:Core/Src/it_handlers.c ****                 if (ms_counter >= 2000){
+  76              		.loc 1 19 32
+  77 0030 114B     		ldr	r3, .L6+4
+  78 0032 1B68     		ldr	r3, [r3]
+  79              		.loc 1 19 20
+  80 0034 B3F5FA6F 		cmp	r3, #2000
+  81 0038 03D3     		bcc	.L3
+  20:Core/Src/it_handlers.c ****                     long_tap = 1;
+  82              		.loc 1 20 30
+  83 003a 114B     		ldr	r3, .L6+12
+  84 003c 0122     		movs	r2, #1
+  85 003e 1A70     		strb	r2, [r3]
+  86 0040 02E0     		b	.L4
+  87              	.L3:
+  21:Core/Src/it_handlers.c ****                 }
+  22:Core/Src/it_handlers.c ****                 else{
+  23:Core/Src/it_handlers.c ****                     short_tap = 1;
+  88              		.loc 1 23 31
+  89 0042 104B     		ldr	r3, .L6+16
+  90 0044 0122     		movs	r2, #1
+  91 0046 1A70     		strb	r2, [r3]
+  92              	.L4:
+  24:Core/Src/it_handlers.c ****                 }
+  25:Core/Src/it_handlers.c ****                 ms_counter = 0;
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s 			page 3
+
+
+  93              		.loc 1 25 28
+  94 0048 0B4B     		ldr	r3, .L6+4
+  95 004a 0022     		movs	r2, #0
+  96 004c 1A60     		str	r2, [r3]
+  97              	.L2:
+  26:Core/Src/it_handlers.c ****             }
+  27:Core/Src/it_handlers.c ****         }
+  28:Core/Src/it_handlers.c ****     }
+  29:Core/Src/it_handlers.c ****     if (READ_BIT(GPIOC->IDR, GPIO_IDR_IDR_13)){
+  98              		.loc 1 29 9
+  99 004e 0B4B     		ldr	r3, .L6+8
+ 100 0050 1B69     		ldr	r3, [r3, #16]
+ 101 0052 03F40053 		and	r3, r3, #8192
+ 102              		.loc 1 29 8
+ 103 0056 002B     		cmp	r3, #0
+ 104 0058 02D0     		beq	.L5
+  30:Core/Src/it_handlers.c ****         flag = 1;
+ 105              		.loc 1 30 14
+ 106 005a 064B     		ldr	r3, .L6
+ 107 005c 0122     		movs	r2, #1
+ 108 005e 1A70     		strb	r2, [r3]
+ 109              	.L5:
+  31:Core/Src/it_handlers.c ****     }
+  32:Core/Src/it_handlers.c **** 
+  33:Core/Src/it_handlers.c ****     //для переключения светодиодов
+  34:Core/Src/it_handlers.c ****     last_toggle_time++;
+ 110              		.loc 1 34 21
+ 111 0060 094B     		ldr	r3, .L6+20
+ 112 0062 1B68     		ldr	r3, [r3]
+ 113 0064 0133     		adds	r3, r3, #1
+ 114 0066 084A     		ldr	r2, .L6+20
+ 115 0068 1360     		str	r3, [r2]
+  35:Core/Src/it_handlers.c **** }
+ 116              		.loc 1 35 1
+ 117 006a 00BF     		nop
+ 118 006c BD46     		mov	sp, r7
+ 119              	.LCFI2:
+ 120              		.cfi_def_cfa_register 13
+ 121              		@ sp needed
+ 122 006e 5DF8047B 		ldr	r7, [sp], #4
+ 123              	.LCFI3:
+ 124              		.cfi_restore 7
+ 125              		.cfi_def_cfa_offset 0
+ 126 0072 7047     		bx	lr
+ 127              	.L7:
+ 128              		.align	2
+ 129              	.L6:
+ 130 0074 00000000 		.word	flag
+ 131 0078 00000000 		.word	ms_counter
+ 132 007c 00080240 		.word	1073874944
+ 133 0080 00000000 		.word	long_tap
+ 134 0084 00000000 		.word	short_tap
+ 135 0088 00000000 		.word	last_toggle_time
+ 136              		.cfi_endproc
+ 137              	.LFE130:
+ 139              		.section	.text.EXTI15_10_IRQHandler,"ax",%progbits
+ 140              		.align	1
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s 			page 4
+
+
+ 141              		.global	EXTI15_10_IRQHandler
+ 142              		.syntax unified
+ 143              		.thumb
+ 144              		.thumb_func
+ 146              	EXTI15_10_IRQHandler:
+ 147              	.LFB131:
+  36:Core/Src/it_handlers.c **** 
+  37:Core/Src/it_handlers.c **** // Обработчик кнопки (PC13)
+  38:Core/Src/it_handlers.c **** void EXTI15_10_IRQHandler(void) {
+ 148              		.loc 1 38 33
+ 149              		.cfi_startproc
+ 150              		@ args = 0, pretend = 0, frame = 0
+ 151              		@ frame_needed = 1, uses_anonymous_args = 0
+ 152              		@ link register save eliminated.
+ 153 0000 80B4     		push	{r7}
+ 154              	.LCFI4:
+ 155              		.cfi_def_cfa_offset 4
+ 156              		.cfi_offset 7, -4
+ 157 0002 00AF     		add	r7, sp, #0
+ 158              	.LCFI5:
+ 159              		.cfi_def_cfa_register 7
+  39:Core/Src/it_handlers.c ****     SET_BIT(EXTI->PR, EXTI_PR_PR13); // Сбрасываем флаг прерывания
+ 160              		.loc 1 39 5
+ 161 0004 054B     		ldr	r3, .L9
+ 162 0006 5B69     		ldr	r3, [r3, #20]
+ 163 0008 044A     		ldr	r2, .L9
+ 164 000a 43F40053 		orr	r3, r3, #8192
+ 165 000e 5361     		str	r3, [r2, #20]
+  40:Core/Src/it_handlers.c **** }...
+ 166              		.loc 1 40 1
+ 167 0010 00BF     		nop
+ 168 0012 BD46     		mov	sp, r7
+ 169              	.LCFI6:
+ 170              		.cfi_def_cfa_register 13
+ 171              		@ sp needed
+ 172 0014 5DF8047B 		ldr	r7, [sp], #4
+ 173              	.LCFI7:
+ 174              		.cfi_restore 7
+ 175              		.cfi_def_cfa_offset 0
+ 176 0018 7047     		bx	lr
+ 177              	.L10:
+ 178 001a 00BF     		.align	2
+ 179              	.L9:
+ 180 001c 003C0140 		.word	1073822720
+ 181              		.cfi_endproc
+ 182              	.LFE131:
+ 184              		.text
+ 185              	.Letext0:
+ 186              		.file 2 "C:/CMPT/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_t
+ 187              		.file 3 "C:/CMPT/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 188              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s 			page 5
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 it_handlers.c
+C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s:24     .bss.flag:00000000 flag
+C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s:25     .bss.flag:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s:27     .text.SysTick_Handler:00000000 $t
+C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s:33     .text.SysTick_Handler:00000000 SysTick_Handler
+C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s:130    .text.SysTick_Handler:00000074 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s:140    .text.EXTI15_10_IRQHandler:00000000 $t
+C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s:146    .text.EXTI15_10_IRQHandler:00000000 EXTI15_10_IRQHandler
+C:\Users\LaBuBa\AppData\Local\Temp\ccSI57pd.s:180    .text.EXTI15_10_IRQHandler:0000001c $d
+
+UNDEFINED SYMBOLS
+ms_counter
+long_tap
+short_tap
+last_toggle_time

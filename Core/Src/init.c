@@ -1,734 +1,96 @@
-#include "main.h"
-
-//Инициализация с CMSIS
-void GPIO_Init_CMSIS(void) {
-    //Тактирование портов A и B
-    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOAEN);
-    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOBEN);
-
-    // PA6, PA7, PB0 — выходы 
-    SET_BIT(GPIOA->MODER, GPIO_MODER_MODE6_0);   // PA6
-    SET_BIT(GPIOA->MODER, GPIO_MODER_MODE7_0);   // PA7
-    SET_BIT(GPIOB->MODER, GPIO_MODER_MODE0_0);   // PB0
-
-    // PA4 — вход с pull-up (по умолчанию)
-    CLEAR_BIT(GPIOA->MODER, GPIO_MODER_MODE4);
-    SET_BIT(GPIOA->PUPDR, GPIO_PUPDR_PUPD4_0);   // pull-up
-    CLEAR_BIT(GPIOA->PUPDR, GPIO_PUPDR_PUPD4_1);
-
-    // PA0 — вход с pull-up (вторая кнопка)
-    CLEAR_BIT(GPIOA->MODER, GPIO_MODER_MODE0);
-    SET_BIT(GPIOA->PUPDR, GPIO_PUPDR_PUPD0_0);   // pull-up
-    CLEAR_BIT(GPIOA->PUPDR, GPIO_PUPDR_PUPD0_1);
-
-    clear_all_leds_CMSIS();
-}
-
-void set_led_CMSIS(uint8_t led_num) {
-    if (led_num == 1){
-        SET_BIT(GPIOA->MODER, GPIO_MODER_MODE4_0);
-        CLEAR_BIT(GPIOA->MODER, GPIO_MODER_MODE4_1);
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BS4);   // PA4 = 1
-    }
-    if (led_num == 2){
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BS6);
-    }
-    if (led_num == 3){
-        SET_BIT(GPIOA->BSRR, GPIO_BSRR_BS7);
-    }
-    if (led_num == 4){
-        SET_BIT(GPIOB->BSRR, GPIO_BSRR_BS0);
-    }
-}
-
-void clear_led_CMSIS(uint8_t led_num) {
-    if (led_num == 1){
-        CLEAR_BIT(GPIOA->MODER, GPIO_MODER_MODE4);   // PA4 - вход
-        SET_BIT(GPIOA->PUPDR, GPIO_PUPDR_PUPD4_0);   // pull-up
-        CLEAR_BIT(GPIOA->PUPDR, GPIO_PUPDR_PUPD4_1);
-    }
-    if (led_num == 2){
-        GPIOA->BSRR = GPIO_BSRR_BR6;  //сброс
-    }
-    if (led_num == 3){
-        GPIOA->BSRR = GPIO_BSRR_BR7;  //сброс
-    }
-    if (led_num == 4){
-        GPIOB->BSRR = GPIO_BSRR_BR0;  //сброс
-    }
-}
-
-void clear_all_leds_CMSIS(void) {
-    clear_led_CMSIS(1);
-    clear_led_CMSIS(2);
-    clear_led_CMSIS(3);
-    clear_led_CMSIS(4);
-}
-void apply_leds_CMSIS(uint8_t led_a_on, uint8_t led_b_on, uint8_t led_c_on) {
-    if (led_a_on) set_led_CMSIS(2); else clear_led_CMSIS(2);
-    if (led_b_on) set_led_CMSIS(3); else clear_led_CMSIS(3);
-    if (led_c_on) set_led_CMSIS(4); else clear_led_CMSIS(4);
-}
-
-void update_leds_CMSIS(uint8_t count) {
-    clear_led_CMSIS(2);
-    clear_led_CMSIS(3);
-    clear_led_CMSIS(4);
-
-    if (count >= 1) set_led_CMSIS(2);  // PA6
-    if (count >= 2) set_led_CMSIS(3);  // PA7
-    if (count >= 3) set_led_CMSIS(4);  // PB0
-}
-
-uint8_t read_btn1_CMSIS(void) {
-    if ((GPIOA->MODER & GPIO_MODER_MODE4) == 0) {
-        if ((GPIOA->IDR & GPIO_IDR_ID4) == 0) {
-            return 1;  // нажата
-        }
-    }
-    return 0;
-}
-
-uint8_t read_btn2_CMSIS(void) {
-    if ((GPIOA->IDR & GPIO_IDR_ID0) == 0) {
-        return 1;  // нажата
-    }
-    return 0;
-}
-
-void delay_ms(uint32_t ms) {
-    uint32_t count = 0;
-    for (uint32_t i = 0; i < ms; i++) {
-        while(count < 18000){
-            count++;
-        }
-    }
-}
-
-void do_with_CMSIS(void){
-    uint8_t led_a_on = 0;
-    uint8_t led_b_on = 0;
-    uint8_t led_c_on = 0;
-
-    uint8_t saved_a = 0;    //состояние PA6
-    uint8_t saved_b = 0;    //состояние PA7
-    uint8_t saved_c = 0;    //состояние PB0
-
-    uint8_t btn2_pressed = 0;   // 0 - поочередное включение, 1 - PA4 горит
-    uint8_t btn1_released = 1;  //первая кнопка отпущена
-    apply_leds_CMSIS(led_a_on, led_b_on, led_c_on);
-
-    while (1) {
-        //вторая кнопка: первое нажатие
-        uint8_t btn2_now = read_btn2_CMSIS();
-        if (btn2_now == 1 && btn2_pressed == 0) {
-            delay_ms(20);
-
-            if (read_btn2_CMSIS() == 1) {
-                btn2_pressed = 1;
-                //запись состояния трёх светодиодов
-                saved_a = led_a_on;
-                saved_b = led_b_on;
-                saved_c = led_c_on;
-                //выключаем
-                led_a_on = 0;
-                led_b_on = 0;
-                led_c_on = 0;
-                apply_leds_CMSIS(led_a_on, led_b_on, led_c_on);
-
-
-                //включаем первый светодиод (PA4 = выход на 3.3 В)
-                set_led_CMSIS(1);
-
-                //ожидание отпускания
-                while (read_btn2_CMSIS() == 1) {
-                    delay_ms(1);
-                }
-            }
-        }
-        //второе нажатие
-        if (btn2_now == 1 && btn2_pressed == 1) {
-            delay_ms(20);
-            if (read_btn2_CMSIS() == 1) {
-                btn2_pressed = 0;
-                //выключаем первый светодиод (PA4 - вход, pull-up)
-                clear_led_CMSIS(1);
-
-                //возврат состояний
-                led_a_on = saved_a;
-                led_b_on = saved_b;
-                led_c_on = saved_c;
-                apply_leds_CMSIS(led_a_on, led_b_on, led_c_on);
-
-
-                //ожидание отпускания
-                while (read_btn2_CMSIS() == 1) {
-                    delay_ms(1);
-                }
-            }
-        }
-        //первая кнопка
-        if (btn2_pressed == 0) {
-            uint8_t btn1_now = read_btn1_CMSIS();
-            //ожидание отпускания
-            if (btn1_now == 0) {
-                if (btn1_released == 0) {
-                    delay_ms(20);
-                    if (read_btn1_CMSIS() == 0) {
-                        btn1_released = 1;
-                    }
-                }
-            }
-            //считывание нажатия
-            if (btn1_now == 1 && btn1_released == 1) {
-                delay_ms(20);
-
-                if (read_btn1_CMSIS() == 1) {
-                    btn1_released = 0;
-
-                    //поочерное включение
-                    if (!led_a_on && !led_b_on && !led_c_on) {
-                        led_a_on = 1;
-                    } else if (led_a_on && !led_b_on && !led_c_on) {
-                        led_b_on = 1;
-                    } else if (led_a_on && led_b_on && !led_c_on) {
-                        led_c_on = 1;
-                    } else if (led_a_on && led_b_on && led_c_on) {
-                        led_a_on = 0;
-                        led_b_on = 0;
-                        led_c_on = 0;
-                    }
-                    apply_leds_CMSIS(led_a_on, led_b_on, led_c_on);
-
-                }
-            }
-        }
-    }
-}
-
-
-
-
-//Без CMSIS и макросов
-
-void GPIO_Init_without_CMSIS_and_macros(void) {
-    //тактирование GPIOA (бит 0) и GPIOB (бит 1)
-    RCC_AHB1ENR |= (1u << 0);
-    RCC_AHB1ENR |= (1u << 1);
-
-    //PA6, PA7 - выход (01 в MODER[13:12] и [15:14])
-    GPIOA_MODER &= ~((3u << 12) | (3u << 14));
-    GPIOA_MODER |=  ((1u << 12) | (1u << 14));
-
-    //PB0 - выход
-    GPIOB_MODER &= ~(3u << 0);
-    GPIOB_MODER |=  (1u << 0);
-
-    //PA4 - вход (00) + pull-up (01 в PUPDR[9:8])
-    GPIOA_MODER &= ~(3u << 8);
-    GPIOA_PUPDR &= ~(3u << 8);
-    GPIOA_PUPDR |=  (1u << 8);
-
-    //PA0 - вход + pull-up
-    GPIOA_MODER &= ~(3u << 0);
-    GPIOA_PUPDR &= ~(3u << 0);
-    GPIOA_PUPDR |=  (1u << 0);
-
-    clear_all_leds_without();
-}
-
-void set_led_without(uint8_t led_num) {
-    if (led_num == 1) {
-        GPIOA_MODER &= ~(3u << 8);
-        GPIOA_MODER |=  (1u << 8);
-        GPIOA_BSRR = (1u << 4);
-    }
-    if (led_num == 2) GPIOA_BSRR = (1u << 6);
-    if (led_num == 3) GPIOA_BSRR = (1u << 7);
-    if (led_num == 4) GPIOB_BSRR = (1u << 0);
-}
-
-void clear_led_without(uint8_t led_num) {
-    if (led_num == 1) {
-        GPIOA_MODER &= ~(3u << 8);
-        GPIOA_PUPDR &= ~(3u << 8);
-        GPIOA_PUPDR |=  (1u << 8);
-    }
-    if (led_num == 2) GPIOA_BSRR = (1u << (6 + 16));
-    if (led_num == 3) GPIOA_BSRR = (1u << (7 + 16));
-    if (led_num == 4) GPIOB_BSRR = (1u << (0 + 16));
-}
-
-void clear_all_leds_without(void) {
-    clear_led_without(1);
-    clear_led_without(2);
-    clear_led_without(3);
-    clear_led_without(4);
-}
-
-uint8_t read_btn1_without(void) {
-    if ((GPIOA_MODER & (3u << 8)) == 0u) {
-        if ((GPIOA_IDR & (1u << 4)) == 0u) {
-            return 1u;
-        }
-    }
-    return 0u;
-}
-
-uint8_t read_btn2_without(void) {
-    if ((GPIOA_IDR & (1u << 0)) == 0u) {
-        return 1u;
-    }
-    return 0u;
-}
-
-
-void apply_leds_without(uint8_t led_a_on, uint8_t led_b_on, uint8_t led_c_on) {
-    if (led_a_on) set_led_without(2); else clear_led_without(2);
-    if (led_b_on) set_led_without(3); else clear_led_without(3);
-    if (led_c_on) set_led_without(4); else clear_led_without(4);
-}
-
-void do_without_CMSIS_and_macros(void){
-
-    uint8_t led_a_on = 0;   //PA6 
-    uint8_t led_b_on = 0;   //PA7
-    uint8_t led_c_on = 0;   //PB0
-    apply_leds_without(led_a_on, led_b_on, led_c_on);
-
-    uint8_t saved_a = 0;    //состояние PA6 
-    uint8_t saved_b = 0;    //состояние PA7
-    uint8_t saved_c = 0;    //состояние PB0
-
-    uint8_t btn2_pressed = 0;   // 0 - поочередное включение, 1 - PA4 горит
-    uint8_t btn1_released = 1;  //первая кнопка отпущена
-    
-    while (1) {
-        //вторая кнопка: первое нажатие
-        uint8_t btn2_now = read_btn2_without();
-        if (btn2_now == 1 && btn2_pressed == 0) {
-            delay_ms(20);
-
-            if (read_btn2_without() == 1) {
-                btn2_pressed = 1;
-                //запись состояния трёх светодиодов
-                saved_a = led_a_on;
-                saved_b = led_b_on;
-                saved_c = led_c_on;
-                //выключаем
-                led_a_on = 0;
-                led_b_on = 0;
-                led_c_on = 0;
-                apply_leds_without(led_a_on, led_b_on, led_c_on);
-
-                //включаем первый светодиод (PA4 = выход на 3.3 В)
-                set_led_without(1);
-
-                //ожидание отпускания
-                while (read_btn2_without() == 1) {
-                    delay_ms(1);
-                }
-            }
-        }
-        //второе нажатие
-        if (btn2_now == 1 && btn2_pressed == 1) {
-            delay_ms(20);
-            if (read_btn2_without() == 1) {
-                btn2_pressed = 0;
-                //выключаем первый светодиод (PA4 - вход, pull-up)
-                clear_led_without(1);
-
-                //возврат состояний
-                led_a_on = saved_a;
-                led_b_on = saved_b;
-                led_c_on = saved_c;
-                apply_leds_without(led_a_on, led_b_on, led_c_on);
-
-                //ожидание отпускания
-                while (read_btn2_without() == 1) {
-                    delay_ms(1);
-                }
-            }
-        }
-        //первая кнопка
-        if (btn2_pressed == 0) {
-            uint8_t btn1_now = read_btn1_without();
-            //ожидание отпускания
-            if (btn1_now == 0) {
-                if (btn1_released == 0) {
-                    delay_ms(20);
-                    if (read_btn1_without() == 0) {
-                        btn1_released = 1;
-                    }
-                }
-            }
-            //считывание нажатия
-            if (btn1_now == 1 && btn1_released == 1) {
-                delay_ms(20);
-
-                if (read_btn1_without() == 1) {
-                    btn1_released = 0;
-
-                    //поочерное включение
-                    if (!led_a_on && !led_b_on && !led_c_on) {
-                        led_a_on = 1;
-                    } else if (led_a_on && !led_b_on && !led_c_on) {
-                        led_b_on = 1;
-                    } else if (led_a_on && led_b_on && !led_c_on) {
-                        led_c_on = 1;
-                    } else if (led_a_on && led_b_on && led_c_on) {
-                        led_a_on = 0;
-                        led_b_on = 0;
-                        led_c_on = 0;
-                    }
-                    apply_leds_without(led_a_on, led_b_on, led_c_on);
-                }
-            }
-        }
-    }
-}
-
-
-//С макросами
-void GPIO_Init_macros(void) {
-    CLK_GPIOA_ON();
-    CLK_GPIOB_ON();
-
-    //PA6, PA7, PB0 — выходы
-    PIN_MODE_OUT(GPIOA, 6);
-    PIN_MODE_OUT(GPIOA, 7);
-    PIN_MODE_OUT(GPIOB, 0);
-
-    //PA4 — вход с pull-up
-    PIN_MODE_IN(GPIOA, 4);
-    PIN_PULLUP(GPIOA, 4);
-
-    //PA0 — вход с pull-up
-    PIN_MODE_IN(GPIOA, 0);
-    PIN_PULLUP(GPIOA, 0);
-
-    clear_all_leds_macros();
-}
-
-void set_led_macros(uint8_t led_num) {
-    if (led_num == 1) LED1_ON();
-    if (led_num == 2) LED2_ON();
-    if (led_num == 3) LED3_ON();
-    if (led_num == 4) LED4_ON();
-}
-
-void clear_led_macros(uint8_t led_num) {
-    if (led_num == 1) LED1_OFF();
-    if (led_num == 2) LED2_OFF();
-    if (led_num == 3) LED3_OFF();
-    if (led_num == 4) LED4_OFF();
-}
-
-void clear_all_leds_macros(void) {
-    clear_led_macros(1);
-    clear_led_macros(2);
-    clear_led_macros(3);
-    clear_led_macros(4);
-}
-
-void apply_leds_macros(uint8_t led_a_on, uint8_t led_b_on, uint8_t led_c_on) {
-    if (led_a_on) set_led_macros(2); else clear_led_macros(2);
-    if (led_b_on) set_led_macros(3); else clear_led_macros(3);
-    if (led_c_on) set_led_macros(4); else clear_led_macros(4);
-}
-
-uint8_t read_btn1_macros(void) {
-    return BTN1_PRESSED() ? 1u : 0u;
-}
-
-uint8_t read_btn2_macros(void) {
-    return BTN2_PRESSED() ? 1u : 0u;
-}
-
-void do_with_macros(){
-    uint8_t led_a_on = 0;   //PA6
-    uint8_t led_b_on = 0;   //PA7
-    uint8_t led_c_on = 0;   //PB0
-
-    uint8_t saved_a = 0;    //состояние PA6
-    uint8_t saved_b = 0;    //состояние PA7
-    uint8_t saved_c = 0;    //состояние PB0
-
-    uint8_t btn2_pressed = 0;   // 0 - поочередное включение, 1 - PA4 горит
-    uint8_t btn1_released = 1;  //первая кнопка отпущена
-
-    GPIO_Init_macros();
-    apply_leds_macros(led_a_on, led_b_on, led_c_on);
-
-    while (1) {
-        //вторая кнопка: первое нажатие
-        uint8_t btn2_now = read_btn2_macros();
-        if (btn2_now == 1 && btn2_pressed == 0) {
-            delay_ms(20);
-
-            if (read_btn2_macros() == 1) {
-                btn2_pressed = 1;
-                //запись состояния трёх светодиодов
-                saved_a = led_a_on;
-                saved_b = led_b_on;
-                saved_c = led_c_on;
-                //выключаем
-                led_a_on = 0;
-                led_b_on = 0;
-                led_c_on = 0;
-                apply_leds_macros(led_a_on, led_b_on, led_c_on);
-
-                //включаем первый светодиод (PA4 = выход на 3.3 В)
-                set_led_macros(1);
-
-                //ожидание отпускания
-                while (read_btn2_macros() == 1) {
-                    delay_ms(1);
-                }
-            }
-        }
-        //второе нажатие
-        if (btn2_now == 1 && btn2_pressed == 1) {
-            delay_ms(20);
-            if (read_btn2_macros() == 1) {
-                btn2_pressed = 0;
-                //выключаем первый светодиод (PA4 - вход, pull-up)
-                clear_led_macros(1);
-
-                //возврат состояний
-                led_a_on = saved_a;
-                led_b_on = saved_b;
-                led_c_on = saved_c;
-                apply_leds_macros(led_a_on, led_b_on, led_c_on);
-
-                //ожидание отпускания
-                while (read_btn2_macros() == 1) {
-                    delay_ms(1);
-                }
-            }
-        }
-        //первая кнопка
-        if (btn2_pressed == 0) {
-            uint8_t btn1_now = read_btn1_macros();
-            //ожидание отпускания
-            if (btn1_now == 0) {
-                if (btn1_released == 0) {
-                    delay_ms(20);
-                    if (read_btn1_macros() == 0) {
-                        btn1_released = 1;
-                    }
-                }
-            }
-            //считывание нажатия
-            if (btn1_now == 1 && btn1_released == 1) {
-                delay_ms(20);
-
-                if (read_btn1_macros() == 1) {
-                    btn1_released = 0;
-
-                    //поочерное включение
-                    if (!led_a_on && !led_b_on && !led_c_on) {
-                        led_a_on = 1;
-                    } else if (led_a_on && !led_b_on && !led_c_on) {
-                        led_b_on = 1;
-                    } else if (led_a_on && led_b_on && !led_c_on) {
-                        led_c_on = 1;
-                    } else if (led_a_on && led_b_on && led_c_on) {
-                        led_a_on = 0;
-                        led_b_on = 0;
-                        led_c_on = 0;
-                    }
-                    apply_leds_macros(led_a_on, led_b_on, led_c_on);
-                }
-            }
-        }
-    }
-}
-
-//Дополнительное задание
-void GPIO_Init_dop(void) {
-    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN | RCC_AHB1ENR_GPIOBEN;   //тактирование портов A и B
-
-    // Пины светодиодов  на выход (Output mode - 01)
-    // PA5, PA6, PA7
-    GPIOA->MODER &= ~(GPIO_MODER_MODER5 | GPIO_MODER_MODER6 | GPIO_MODER_MODER7);
-    GPIOA->MODER |= (GPIO_MODER_MODER5_0 | GPIO_MODER_MODER6_0 | GPIO_MODER_MODER7_0);
-    
-    // PB0, PB4
-    GPIOB->MODER &= ~(GPIO_MODER_MODER0 | GPIO_MODER_MODER4);
-    GPIOB->MODER |= (GPIO_MODER_MODER0_0 | GPIO_MODER_MODER4_0);
-
-    // Пины кнопок на вход (Input mode - 00)
-    // PA4 (BTN1) и PA0 (BTN2)
-    GPIOA->MODER &= ~(GPIO_MODER_MODER4 | GPIO_MODER_MODER0);
-
-    // Подтяжка к питанию (Pull-up - 01) для кнопок
-    GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR4 | GPIO_PUPDR_PUPDR0);
-    GPIOA->PUPDR |= (GPIO_PUPDR_PUPDR4_0 | GPIO_PUPDR_PUPDR0_0);
-}
-
-void light(uint8_t brightness, uint8_t led_count){
-    uint8_t on_time;
-    if (brightness == 1){
-        on_time = 5;
-    }
-    if (brightness == 2){
-        on_time = 70;
-    }
-    if (brightness == 3){
-        on_time = 200;
-    }
-    int16_t tmp = 255;
-    
-    if (led_count == 1){
-        while (tmp >= on_time){
-            GPIOA->BSRR &= ~GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BR5;
-            tmp--;
-            }
-        }
-        while ((tmp < on_time)&(tmp > 0)){
-            GPIOA->BSRR |= GPIO_BSRR_BS5;
-            tmp--;
-        }
+#include "init.h"
+
+void RCC_Init(void) {
+    // Код настройки RCC из методички (раздел 1.3.5)
+    // Настройка HSE, PLL, FLASH_ACR и т.д.
+ /* Предварительная очистка регистров RCC */ 
+    MODIFY_REG(RCC->CR, RCC_CR_HSITRIM, 0x80U); 
+    CLEAR_REG(RCC->CFGR); 
+    while(READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RESET); 
+    CLEAR_BIT(RCC->CR, RCC_CR_PLLON); 
+    while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) != RESET); 
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEON | RCC_CR_CSSON); 
+    while (READ_BIT(RCC->CR, RCC_CR_HSERDY) != RESET); 
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP); 
  
-    if (led_count == 2){
-        while (tmp >= on_time){
-            GPIOA->BSRR &= ~GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BR5;
-            GPIOA->BSRR &= ~GPIO_BSRR_BS6;
-            GPIOA->BSRR |= GPIO_BSRR_BR6;
-            tmp--;
-        }
-        while ((tmp < on_time)&(tmp > 0)){
-            GPIOA->BSRR |= GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BS6;
-            tmp--;
-        }
-    }
-    if (led_count == 3){
-        while (tmp >= on_time){
-            GPIOA->BSRR &= ~GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BR5;
-            GPIOA->BSRR &= ~GPIO_BSRR_BS6;
-            GPIOA->BSRR |= GPIO_BSRR_BR6;
-            GPIOB->BSRR &= ~GPIO_BSRR_BS0;
-            GPIOB->BSRR |= GPIO_BSRR_BR0;
-            tmp--;
-        }
-        while ((tmp < on_time)&(tmp > 0)){
-            GPIOA->BSRR |= GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BS6;
-            GPIOB->BSRR |= GPIO_BSRR_BS0;
-            tmp--;
-        }
-    }
-    if (led_count == 4){
-        while (tmp >= on_time){
-            GPIOA->BSRR &= ~GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BR5;
-            GPIOA->BSRR &= ~GPIO_BSRR_BS6;
-            GPIOA->BSRR |= GPIO_BSRR_BR6;
-            GPIOB->BSRR &= ~GPIO_BSRR_BS0;
-            GPIOB->BSRR |= GPIO_BSRR_BR0;
-            GPIOB->BSRR &= ~GPIO_BSRR_BS4;
-            GPIOB->BSRR |= GPIO_BSRR_BR4;
-            tmp--;
-        }
-        while ((tmp < on_time)&(tmp > 0)){
-            GPIOA->BSRR |= GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BS6;
-            GPIOB->BSRR |= GPIO_BSRR_BS0;
-            GPIOB->BSRR |= GPIO_BSRR_BS4;
-            tmp--;
-        }
-
-    }
-    if (led_count == 5){
-        while (tmp >= on_time){
-            GPIOA->BSRR &= ~GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BR5;
-            GPIOA->BSRR &= ~GPIO_BSRR_BS6;
-            GPIOA->BSRR |= GPIO_BSRR_BR6;
-            GPIOB->BSRR &= ~GPIO_BSRR_BS0;
-            GPIOB->BSRR |= GPIO_BSRR_BR0;
-            GPIOB->BSRR &= ~GPIO_BSRR_BS4;
-            GPIOB->BSRR |= GPIO_BSRR_BR4;
-            GPIOA->BSRR &= ~GPIO_BSRR_BS7;
-            GPIOA->BSRR |= GPIO_BSRR_BR7;
-            tmp--;
-        }
-        while ((tmp < on_time)&(tmp > 0)){
-            GPIOA->BSRR |= GPIO_BSRR_BS5;
-            GPIOA->BSRR |= GPIO_BSRR_BS6;
-            GPIOB->BSRR |= GPIO_BSRR_BS0;
-            GPIOB->BSRR |= GPIO_BSRR_BS4;
-            GPIOA->BSRR |= GPIO_BSRR_BS7;
-            tmp--;
-        }
-    }
-    if (led_count == 0){
-        GPIOA->BSRR &= ~GPIO_BSRR_BS5;
-        GPIOA->BSRR |= GPIO_BSRR_BR5;
-        GPIOA->BSRR &= ~GPIO_BSRR_BS6;
-        GPIOA->BSRR |= GPIO_BSRR_BR6;
-        GPIOB->BSRR &= ~GPIO_BSRR_BS0;
-        GPIOB->BSRR |= GPIO_BSRR_BR0;
-        GPIOB->BSRR &= ~GPIO_BSRR_BS4;
-        GPIOB->BSRR |= GPIO_BSRR_BR4;
-        GPIOA->BSRR &= ~GPIO_BSRR_BS7;
-        GPIOA->BSRR |= GPIO_BSRR_BR7;
-    }
+    /* Настройка главного регистра RCC */ 
+    SET_BIT(RCC->CR, RCC_CR_HSEON); //Запускаем внешний кварцевый резонатор 
+    while(READ_BIT(RCC->CR, RCC_CR_HSERDY) == RESET); //Ждём пока он запустится 
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP); //Сбросим бит байпаса в 0, если вдруг там что-то лежит 
+    SET_BIT(RCC->CR, RCC_CR_CSSON); //Запустим Clock detector 
+     
+    /* Настройка регистров PLL 
+     * Предварительная очистка регистра 
+     * В качестве источника тактирования для PLL выбирается HSE 
+     * Мы сначала делим входную частоту (HSE) на 4 (получаем 2 МГц), затем умножаем на 180 и снова делим на 2, таким образом получаем 180МГц 
+     * Включаем работу PLL 
+     */ 
+    CLEAR_REG(RCC->PLLCFGR); 
+    SET_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE); 
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLM, RCC_PLLCFGR_PLLM_2); //Выставляем предделитель входной частоты PLL на 4  
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLN_Msk, RCC_PLLCFGR_PLLN_2 | RCC_PLLCFGR_PLLN_4 | RCC_PLLCFGR_PLLN_5 | RCC_PLLCFGR_PLLN_7); 
+    CLEAR_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLP_Msk); //Настраиваем предделитель получившейся частоты после умножения. Иными словами, получаем итоговую частоту PLL 
+    SET_BIT(RCC->CR, RCC_CR_PLLON); //Запустим PLL 
+    while(READ_BIT(RCC->CR, RCC_CR_PLLRDY)); //Ждём запуска PLL 
+ 
+    /* Настройка основных конфигураций RCC 
+     * В качестве системных часов выбираем выход PLL 
+     * Настраиваем предделители шин AHB и APB 
+     * Настраиваем выходы MCO1 и MCO2 для внешней оценки настроенной системы тактирования 
+     */ 
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_PLL); //Выбираем PLL в качестве System Clock 
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_HPRE, RCC_CFGR_HPRE_DIV1); //Предделитель AHB, без делителя 
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE1, RCC_CFGR_PPRE1_DIV4); //Предделитель APВ1, делим на 4 
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE2, RCC_CFGR_PPRE2_DIV2); //Предделитель APВ2, делим на 2 
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_MCO2PRE, RCC_CFGR_MCO2PRE_Msk); //Предделитель на выходе MCO2 (PC9) = 5 
+    CLEAR_BIT(RCC->CFGR, RCC_CFGR_MCO2); //Настраиваем на выход MCO2 - System clock 
+    /* Настройка задержки внутренней памяти 
+     * Выставление битов LATENCY регистра FLASH_ACR в позицию 5SW (6 CPU cycles).  
+     * Данная настройка необходима при увеличении системной частоты тактирования свыше 20 МГц. Таблица 12 RM0090 
+     */ 
+    MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, FLASH_ACR_LATENCY_5WS);
 }
 
-void green_lights(){
-    uint8_t led_count = 0;
-    uint8_t brightness = 1;
-    GPIO_Init_dop();
-    while (1) {
-        light(brightness, led_count);
-        //первая кнопка
-        if ((GPIOA->IDR & GPIO_IDR_IDR_4) == 0) {
-            int32_t c = 300;
-            while(c){
-                c--;
-                light(brightness, led_count);
-            }
-            
-            led_count++;
-            if (led_count > 5){
-                led_count = 0; 
-            }
-            
-            while ((GPIOA->IDR & GPIO_IDR_IDR_4) == 0) {
-                light(brightness, led_count);
-            }
-        }
-        
-        //вторая кнопка
-        if ((GPIOA->IDR & GPIO_IDR_IDR_0) == 0){
-            int32_t c = 300;
-            int32_t counter = 0;
-            while(c){
-                c--;
-                light(brightness, led_count);
-            }
+void GPIO_Init(void) {
+    // Включаем тактирование портов B и C
+    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOBEN);
+    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOCEN);
 
-            while ((GPIOA->IDR & GPIO_IDR_IDR_0) == 0){
-                counter++;
-                light(brightness, led_count);
-            }
-            
-            if (counter < 300){
-                if (brightness < 3){
-                    brightness++;
-                }
-            }
-            else{
-                if (brightness > 1){
-                    brightness--;
-                }
-            }
-        }
-    }
+    //Пины светодиодов на выход
+    SET_BIT(GPIOB->MODER, GPIO_MODER_MODE0_0);   // PB0
+    SET_BIT(GPIOB->MODER, GPIO_MODER_MODE1_0);   // PB1
+    SET_BIT(GPIOB->MODER, GPIO_MODER_MODE2_0);   // PB2
+    SET_BIT(GPIOB->MODER, GPIO_MODER_MODE5_0);   // PB5
+    SET_BIT(GPIOB->MODER, GPIO_MODER_MODE6_0);   // PB6
+    SET_BIT(GPIOB->MODER, GPIO_MODER_MODE8_0);   // PB8
+
+    // Настройка кнопки (PC13) в режим Input
+    CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODE13_1 | GPIO_MODER_MODE13_0);
+    SET_BIT(GPIOC->PUPDR, GPIO_PUPDR_PUPD13_1);
+}
+//Внешний контроллер прерываний
+void EXTI_Init(void) {
+	SET_BIT(RCC->APB2ENR, RCC_APB2ENR_SYSCFGEN); //Включение тактирования периферии SYSCFG 
+	MODIFY_REG(SYSCFG->EXTICR[3], SYSCFG_EXTICR4_EXTI13_Msk, SYSCFG_EXTICR4_EXTI13_PC); //Настройка мультиплексора на вывод линии прерывания EXTI13 на PC13 
+	SET_BIT(EXTI->IMR, EXTI_IMR_MR13); //Настройка маскирования 13 линии 
+	SET_BIT(EXTI->RTSR, EXTI_RTSR_TR13); //Настройка детектирования нарастающего фронта 13 линии 
+	SET_BIT(EXTI->FTSR, EXTI_FTSR_TR13); //Настройка детектирования спадающего фронта 13 линии 
+	NVIC_SetPriority(EXTI15_10_IRQn, 
+	NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 0, 0)); 
+	//Установка 0 приоритета прерывания для вектора EXTI15_10 
+	NVIC_EnableIRQ(EXTI15_10_IRQn); //Включение прерывания по вектору EXTI15_10
+    // код из методички (раздел 2.4.4)
+    // Настройка SYSCFG, EXTI_IMR, EXTI_RTSR, EXTI_FTSR (на оба фронта)
+    // Настройка NVIC
+}
+
+void SysTick_Init(void) {
+	CLEAR_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk); //На всякий случай, предварительно, выключим счётчик 
+	SET_BIT(SysTick->CTRL, SysTick_CTRL_TICKINT_Msk); //Разрешаем прерывание по системному таймеру 
+	SET_BIT(SysTick->CTRL, SysTick_CTRL_CLKSOURCE_Msk); //Источник тактирования будет идти из AHB без деления 
+	MODIFY_REG(SysTick->LOAD, SysTick_LOAD_RELOAD_Msk, 179999 << SysTick_LOAD_RELOAD_Pos); //Значение с которого начинается счёт, эквивалентное 1 кГц 
+	MODIFY_REG(SysTick->VAL, SysTick_VAL_CURRENT_Msk, 179999 << SysTick_VAL_CURRENT_Pos); //Очистка поля 
+	SET_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk); //Включим счётчик 
+    // Код из методички (раздел 3.3)
+    // Настройка на прерывание каждые 1 мс (RELOAD = 179999)
 }

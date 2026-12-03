@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\cc4Dk7oB.s 			page 1
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -20,64 +20,664 @@ ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\cc4Dk7oB.s 			page 1
   17              	.Ltext0:
   18              		.cfi_sections	.debug_frame
   19              		.file 1 "Core/Src/main.c"
-  20              		.section	.text.main,"ax",%progbits
-  21              		.align	1
-  22              		.global	main
-  23              		.syntax unified
-  24              		.thumb
-  25              		.thumb_func
-  27              	main:
-  28              	.LFB130:
-   1:Core/Src/main.c **** #include "main.h"
+  20              		.global	short_tap
+  21              		.section	.bss.short_tap,"aw",%nobits
+  24              	short_tap:
+  25 0000 00       		.space	1
+  26              		.global	long_tap
+  27              		.section	.bss.long_tap,"aw",%nobits
+  30              	long_tap:
+  31 0000 00       		.space	1
+  32              		.global	ms_counter
+  33              		.section	.bss.ms_counter,"aw",%nobits
+  34              		.align	2
+  37              	ms_counter:
+  38 0000 00000000 		.space	4
+  39              		.global	led_mode
+  40              		.section	.data.led_mode,"aw"
+  43              	led_mode:
+  44 0000 01       		.byte	1
+  45              		.global	freq_index_1
+  46              		.section	.bss.freq_index_1,"aw",%nobits
+  49              	freq_index_1:
+  50 0000 00       		.space	1
+  51              		.global	freq_index_2
+  52              		.section	.bss.freq_index_2,"aw",%nobits
+  55              	freq_index_2:
+  56 0000 00       		.space	1
+  57              		.global	led_index
+  58              		.section	.bss.led_index,"aw",%nobits
+  61              	led_index:
+  62 0000 00       		.space	1
+  63              		.global	last_toggle_time
+  64              		.section	.bss.last_toggle_time,"aw",%nobits
+  65              		.align	2
+  68              	last_toggle_time:
+  69 0000 00000000 		.space	4
+  70              		.global	periods_mode1
+  71              		.section	.data.periods_mode1,"aw"
+  72              		.align	2
+  75              	periods_mode1:
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 2
+
+
+  76 0000 C4090000 		.word	2500
+  77 0004 0E020000 		.word	526
+  78 0008 81010000 		.word	385
+  79              		.global	periods_mode2
+  80              		.section	.data.periods_mode2,"aw"
+  81              		.align	2
+  84              	periods_mode2:
+  85 0000 050D0000 		.word	3333
+  86 0004 71020000 		.word	625
+  87 0008 B3010000 		.word	435
+  88              		.section	.text.turn_on_led,"ax",%progbits
+  89              		.align	1
+  90              		.global	turn_on_led
+  91              		.syntax unified
+  92              		.thumb
+  93              		.thumb_func
+  95              	turn_on_led:
+  96              	.LFB130:
+   1:Core/Src/main.c **** #include "init.h"
    2:Core/Src/main.c **** 
-   3:Core/Src/main.c **** int main(void) {
-  29              		.loc 1 3 16
-  30              		.cfi_startproc
-  31              		@ args = 0, pretend = 0, frame = 0
-  32              		@ frame_needed = 1, uses_anonymous_args = 0
-  33 0000 80B5     		push	{r7, lr}
-  34              	.LCFI0:
-  35              		.cfi_def_cfa_offset 8
-  36              		.cfi_offset 7, -8
-  37              		.cfi_offset 14, -4
-  38 0002 00AF     		add	r7, sp, #0
-  39              	.LCFI1:
-  40              		.cfi_def_cfa_register 7
-   4:Core/Src/main.c ****     //Версия через CMSIS
-   5:Core/Src/main.c ****     //GPIO_Init_CMSIS();
-   6:Core/Src/main.c ****     //do_with_CMSIS();
-   7:Core/Src/main.c **** 
-   8:Core/Src/main.c ****     //Версия через макрос
-   9:Core/Src/main.c ****     //GPIO_Init_without_CMSIS_and_macros();
-  10:Core/Src/main.c ****     //do_without_CMSIS_and_macros();
-  11:Core/Src/main.c ****     //Версия без CMSIS и макросов
-  12:Core/Src/main.c ****     GPIO_Init_macros();
-  41              		.loc 1 12 5
-  42 0004 FFF7FEFF 		bl	GPIO_Init_macros
-  13:Core/Src/main.c ****     do_with_macros();
-  43              		.loc 1 13 5
-  44 0008 FFF7FEFF 		bl	do_with_macros
-  45 000c 0023     		movs	r3, #0
-ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\cc4Dk7oB.s 			page 2
+   3:Core/Src/main.c **** //глобальные переменные
+   4:Core/Src/main.c **** uint8_t short_tap = 0; //флаг короткого нажатия
+   5:Core/Src/main.c **** uint8_t long_tap = 0;  //флаг долгого нажатия
+   6:Core/Src/main.c **** 
+   7:Core/Src/main.c **** uint32_t ms_counter = 0; //таймер для считывания кнопки 
+   8:Core/Src/main.c **** 
+   9:Core/Src/main.c **** uint8_t led_mode = 1;         //текущий режим светодиодов (1 или 2)
+  10:Core/Src/main.c **** uint8_t freq_index_1 = 0;     //индекс частоты для 1 режима (0, 1, 2)
+  11:Core/Src/main.c **** uint8_t freq_index_2 = 0;     //индекс частоты для 2 режима (0, 1, 2)
+  12:Core/Src/main.c **** uint8_t led_index = 0;        //текущий номер горящего светодиода (0.
+  13:Core/Src/main.c **** 
+  14:Core/Src/main.c **** uint32_t last_toggle_time = 0; //время последнего переключения свет�
+  15:Core/Src/main.c **** 
+  16:Core/Src/main.c **** // Массивы периодов в миллисекундах (1000 / Частота)
+  17:Core/Src/main.c **** // Режим 1: 0.4 Гц, 1.9 Гц, 2.6 Гц
+  18:Core/Src/main.c **** uint32_t periods_mode1[3] = {2500, 526, 385}; 
+  19:Core/Src/main.c **** 
+  20:Core/Src/main.c **** // Режим 2: 0.3 Гц, 1.6 Гц, 2.3 Гц
+  21:Core/Src/main.c **** uint32_t periods_mode2[3] = {3333, 625, 435}; 
+  22:Core/Src/main.c **** 
+  23:Core/Src/main.c **** //вспомогательные функции
+  24:Core/Src/main.c **** 
+  25:Core/Src/main.c **** //функция включения конкретного светодиода (0..5)
+  26:Core/Src/main.c **** void turn_on_led(uint8_t led_index) {
+  97              		.loc 1 26 37
+  98              		.cfi_startproc
+  99              		@ args = 0, pretend = 0, frame = 8
+ 100              		@ frame_needed = 1, uses_anonymous_args = 0
+ 101              		@ link register save eliminated.
+ 102 0000 80B4     		push	{r7}
+ 103              	.LCFI0:
+ 104              		.cfi_def_cfa_offset 4
+ 105              		.cfi_offset 7, -4
+ 106 0002 83B0     		sub	sp, sp, #12
+ 107              	.LCFI1:
+ 108              		.cfi_def_cfa_offset 16
+ 109 0004 00AF     		add	r7, sp, #0
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 3
 
 
-  14:Core/Src/main.c **** }...
-  46              		.loc 1 14 1
-  47 000e 1846     		mov	r0, r3
-  48 0010 80BD     		pop	{r7, pc}
-  49              		.cfi_endproc
-  50              	.LFE130:
-  52              		.text
-  53              	.Letext0:
-  54              		.file 2 "Core/Inc/main.h"
-ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\cc4Dk7oB.s 			page 3
+ 110              	.LCFI2:
+ 111              		.cfi_def_cfa_register 7
+ 112 0006 0346     		mov	r3, r0
+ 113 0008 FB71     		strb	r3, [r7, #7]
+  27:Core/Src/main.c ****     if (led_index <= 2){
+ 114              		.loc 1 27 8
+ 115 000a FB79     		ldrb	r3, [r7, #7]	@ zero_extendqisi2
+ 116 000c 022B     		cmp	r3, #2
+ 117 000e 0AD8     		bhi	.L2
+  28:Core/Src/main.c ****         SET_BIT(GPIOB->BSRR, (1 << led_index));          // Устанавливаем бит ус�
+ 118              		.loc 1 28 9
+ 119 0010 1B4B     		ldr	r3, .L6
+ 120 0012 9B69     		ldr	r3, [r3, #24]
+ 121 0014 FA79     		ldrb	r2, [r7, #7]	@ zero_extendqisi2
+ 122 0016 0121     		movs	r1, #1
+ 123 0018 01FA02F2 		lsl	r2, r1, r2
+ 124 001c 1146     		mov	r1, r2
+ 125 001e 184A     		ldr	r2, .L6
+ 126 0020 0B43     		orrs	r3, r3, r1
+ 127 0022 9361     		str	r3, [r2, #24]
+  29:Core/Src/main.c ****     }
+  30:Core/Src/main.c ****     else {
+  31:Core/Src/main.c ****         if ((led_index == 3) | (led_index == 4)){
+  32:Core/Src/main.c ****             SET_BIT(GPIOB->BSRR, (1 << led_index + 2));          // Устанавливаем би
+  33:Core/Src/main.c ****         }
+  34:Core/Src/main.c ****         else {
+  35:Core/Src/main.c ****             SET_BIT(GPIOB->BSRR, (1 << led_index + 3));          // Устанавливаем би
+  36:Core/Src/main.c ****         }
+  37:Core/Src/main.c ****         
+  38:Core/Src/main.c ****     }
+  39:Core/Src/main.c **** }
+ 128              		.loc 1 39 1
+ 129 0024 26E0     		b	.L5
+ 130              	.L2:
+  31:Core/Src/main.c ****             SET_BIT(GPIOB->BSRR, (1 << led_index + 2));          // Устанавливаем би
+ 131              		.loc 1 31 30
+ 132 0026 FB79     		ldrb	r3, [r7, #7]	@ zero_extendqisi2
+ 133 0028 032B     		cmp	r3, #3
+ 134 002a 0CBF     		ite	eq
+ 135 002c 0123     		moveq	r3, #1
+ 136 002e 0023     		movne	r3, #0
+ 137 0030 DAB2     		uxtb	r2, r3
+ 138 0032 FB79     		ldrb	r3, [r7, #7]	@ zero_extendqisi2
+ 139 0034 042B     		cmp	r3, #4
+ 140 0036 0CBF     		ite	eq
+ 141 0038 0123     		moveq	r3, #1
+ 142 003a 0023     		movne	r3, #0
+ 143 003c DBB2     		uxtb	r3, r3
+ 144 003e 1343     		orrs	r3, r3, r2
+ 145 0040 DBB2     		uxtb	r3, r3
+  31:Core/Src/main.c ****             SET_BIT(GPIOB->BSRR, (1 << led_index + 2));          // Устанавливаем би
+ 146              		.loc 1 31 12
+ 147 0042 002B     		cmp	r3, #0
+ 148 0044 0BD0     		beq	.L4
+  32:Core/Src/main.c ****         }
+ 149              		.loc 1 32 13
+ 150 0046 0E4B     		ldr	r3, .L6
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 4
+
+
+ 151 0048 9B69     		ldr	r3, [r3, #24]
+ 152 004a FA79     		ldrb	r2, [r7, #7]	@ zero_extendqisi2
+ 153 004c 0232     		adds	r2, r2, #2
+ 154 004e 0121     		movs	r1, #1
+ 155 0050 01FA02F2 		lsl	r2, r1, r2
+ 156 0054 1146     		mov	r1, r2
+ 157 0056 0A4A     		ldr	r2, .L6
+ 158 0058 0B43     		orrs	r3, r3, r1
+ 159 005a 9361     		str	r3, [r2, #24]
+ 160              		.loc 1 39 1
+ 161 005c 0AE0     		b	.L5
+ 162              	.L4:
+  35:Core/Src/main.c ****         }
+ 163              		.loc 1 35 13
+ 164 005e 084B     		ldr	r3, .L6
+ 165 0060 9B69     		ldr	r3, [r3, #24]
+ 166 0062 FA79     		ldrb	r2, [r7, #7]	@ zero_extendqisi2
+ 167 0064 0332     		adds	r2, r2, #3
+ 168 0066 0121     		movs	r1, #1
+ 169 0068 01FA02F2 		lsl	r2, r1, r2
+ 170 006c 1146     		mov	r1, r2
+ 171 006e 044A     		ldr	r2, .L6
+ 172 0070 0B43     		orrs	r3, r3, r1
+ 173 0072 9361     		str	r3, [r2, #24]
+ 174              	.L5:
+ 175              		.loc 1 39 1
+ 176 0074 00BF     		nop
+ 177 0076 0C37     		adds	r7, r7, #12
+ 178              	.LCFI3:
+ 179              		.cfi_def_cfa_offset 4
+ 180 0078 BD46     		mov	sp, r7
+ 181              	.LCFI4:
+ 182              		.cfi_def_cfa_register 13
+ 183              		@ sp needed
+ 184 007a 5DF8047B 		ldr	r7, [sp], #4
+ 185              	.LCFI5:
+ 186              		.cfi_restore 7
+ 187              		.cfi_def_cfa_offset 0
+ 188 007e 7047     		bx	lr
+ 189              	.L7:
+ 190              		.align	2
+ 191              	.L6:
+ 192 0080 00040240 		.word	1073873920
+ 193              		.cfi_endproc
+ 194              	.LFE130:
+ 196              		.section	.text.turn_off_all,"ax",%progbits
+ 197              		.align	1
+ 198              		.global	turn_off_all
+ 199              		.syntax unified
+ 200              		.thumb
+ 201              		.thumb_func
+ 203              	turn_off_all:
+ 204              	.LFB131:
+  40:Core/Src/main.c **** 
+  41:Core/Src/main.c **** void turn_off_all(void) {
+ 205              		.loc 1 41 25
+ 206              		.cfi_startproc
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 5
+
+
+ 207              		@ args = 0, pretend = 0, frame = 0
+ 208              		@ frame_needed = 1, uses_anonymous_args = 0
+ 209              		@ link register save eliminated.
+ 210 0000 80B4     		push	{r7}
+ 211              	.LCFI6:
+ 212              		.cfi_def_cfa_offset 4
+ 213              		.cfi_offset 7, -4
+ 214 0002 00AF     		add	r7, sp, #0
+ 215              	.LCFI7:
+ 216              		.cfi_def_cfa_register 7
+  42:Core/Src/main.c ****     SET_BIT(GPIOB->BSRR, (1 << 16));          //устанавливаем бит установк�
+ 217              		.loc 1 42 5
+ 218 0004 144B     		ldr	r3, .L9
+ 219 0006 9B69     		ldr	r3, [r3, #24]
+ 220 0008 134A     		ldr	r2, .L9
+ 221 000a 43F48033 		orr	r3, r3, #65536
+ 222 000e 9361     		str	r3, [r2, #24]
+  43:Core/Src/main.c ****     SET_BIT(GPIOB->BSRR, (1 << 17));
+ 223              		.loc 1 43 5
+ 224 0010 114B     		ldr	r3, .L9
+ 225 0012 9B69     		ldr	r3, [r3, #24]
+ 226 0014 104A     		ldr	r2, .L9
+ 227 0016 43F40033 		orr	r3, r3, #131072
+ 228 001a 9361     		str	r3, [r2, #24]
+  44:Core/Src/main.c ****     SET_BIT(GPIOB->BSRR, (1 << 18));
+ 229              		.loc 1 44 5
+ 230 001c 0E4B     		ldr	r3, .L9
+ 231 001e 9B69     		ldr	r3, [r3, #24]
+ 232 0020 0D4A     		ldr	r2, .L9
+ 233 0022 43F48023 		orr	r3, r3, #262144
+ 234 0026 9361     		str	r3, [r2, #24]
+  45:Core/Src/main.c ****     SET_BIT(GPIOB->BSRR, (1 << 21));
+ 235              		.loc 1 45 5
+ 236 0028 0B4B     		ldr	r3, .L9
+ 237 002a 9B69     		ldr	r3, [r3, #24]
+ 238 002c 0A4A     		ldr	r2, .L9
+ 239 002e 43F40013 		orr	r3, r3, #2097152
+ 240 0032 9361     		str	r3, [r2, #24]
+  46:Core/Src/main.c ****     SET_BIT(GPIOB->BSRR, (1 << 22));
+ 241              		.loc 1 46 5
+ 242 0034 084B     		ldr	r3, .L9
+ 243 0036 9B69     		ldr	r3, [r3, #24]
+ 244 0038 074A     		ldr	r2, .L9
+ 245 003a 43F48003 		orr	r3, r3, #4194304
+ 246 003e 9361     		str	r3, [r2, #24]
+  47:Core/Src/main.c ****     SET_BIT(GPIOB->BSRR, (1 << 24));
+ 247              		.loc 1 47 5
+ 248 0040 054B     		ldr	r3, .L9
+ 249 0042 9B69     		ldr	r3, [r3, #24]
+ 250 0044 044A     		ldr	r2, .L9
+ 251 0046 43F08073 		orr	r3, r3, #16777216
+ 252 004a 9361     		str	r3, [r2, #24]
+  48:Core/Src/main.c **** }
+ 253              		.loc 1 48 1
+ 254 004c 00BF     		nop
+ 255 004e BD46     		mov	sp, r7
+ 256              	.LCFI8:
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 6
+
+
+ 257              		.cfi_def_cfa_register 13
+ 258              		@ sp needed
+ 259 0050 5DF8047B 		ldr	r7, [sp], #4
+ 260              	.LCFI9:
+ 261              		.cfi_restore 7
+ 262              		.cfi_def_cfa_offset 0
+ 263 0054 7047     		bx	lr
+ 264              	.L10:
+ 265 0056 00BF     		.align	2
+ 266              	.L9:
+ 267 0058 00040240 		.word	1073873920
+ 268              		.cfi_endproc
+ 269              	.LFE131:
+ 271              		.section	.text.main,"ax",%progbits
+ 272              		.align	1
+ 273              		.global	main
+ 274              		.syntax unified
+ 275              		.thumb
+ 276              		.thumb_func
+ 278              	main:
+ 279              	.LFB132:
+  49:Core/Src/main.c **** 
+  50:Core/Src/main.c **** int main(void) {
+ 280              		.loc 1 50 16
+ 281              		.cfi_startproc
+ 282              		@ args = 0, pretend = 0, frame = 8
+ 283              		@ frame_needed = 1, uses_anonymous_args = 0
+ 284 0000 80B5     		push	{r7, lr}
+ 285              	.LCFI10:
+ 286              		.cfi_def_cfa_offset 8
+ 287              		.cfi_offset 7, -8
+ 288              		.cfi_offset 14, -4
+ 289 0002 82B0     		sub	sp, sp, #8
+ 290              	.LCFI11:
+ 291              		.cfi_def_cfa_offset 16
+ 292 0004 00AF     		add	r7, sp, #0
+ 293              	.LCFI12:
+ 294              		.cfi_def_cfa_register 7
+  51:Core/Src/main.c ****     //Инициализация всей периферии
+  52:Core/Src/main.c ****     RCC_Init();
+ 295              		.loc 1 52 5
+ 296 0006 FFF7FEFF 		bl	RCC_Init
+  53:Core/Src/main.c ****     GPIO_Init();
+ 297              		.loc 1 53 5
+ 298 000a FFF7FEFF 		bl	GPIO_Init
+  54:Core/Src/main.c ****     EXTI_Init();
+ 299              		.loc 1 54 5
+ 300 000e FFF7FEFF 		bl	EXTI_Init
+  55:Core/Src/main.c ****     SysTick_Init();
+ 301              		.loc 1 55 5
+ 302 0012 FFF7FEFF 		bl	SysTick_Init
+  56:Core/Src/main.c **** 
+  57:Core/Src/main.c ****     // Включаем первый светодиод для старта
+  58:Core/Src/main.c ****     turn_on_led(led_index); 
+ 303              		.loc 1 58 5
+ 304 0016 4E4B     		ldr	r3, .L23
+ 305 0018 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 7
+
+
+ 306 001a 1846     		mov	r0, r3
+ 307 001c FFF7FEFF 		bl	turn_on_led
+ 308              	.L22:
+ 309              	.LBB2:
+  59:Core/Src/main.c **** 
+  60:Core/Src/main.c ****     while (1) {
+  61:Core/Src/main.c ****         //обработка кнопки
+  62:Core/Src/main.c ****         if (short_tap) {
+ 310              		.loc 1 62 13
+ 311 0020 4C4B     		ldr	r3, .L23+4
+ 312 0022 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 313              		.loc 1 62 12
+ 314 0024 002B     		cmp	r3, #0
+ 315 0026 13D0     		beq	.L12
+  63:Core/Src/main.c ****             short_tap = 0; // Сбрасываем флаг
+ 316              		.loc 1 63 23
+ 317 0028 4A4B     		ldr	r3, .L23+4
+ 318 002a 0022     		movs	r2, #0
+ 319 002c 1A70     		strb	r2, [r3]
+  64:Core/Src/main.c ****             led_mode = (led_mode == 1) ? 2 : 1; // условие ? выражение_если_и�
+ 320              		.loc 1 64 34
+ 321 002e 4A4B     		ldr	r3, .L23+8
+ 322 0030 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 323              		.loc 1 64 22
+ 324 0032 012B     		cmp	r3, #1
+ 325 0034 01D1     		bne	.L13
+ 326              		.loc 1 64 22 is_stmt 0 discriminator 1
+ 327 0036 0222     		movs	r2, #2
+ 328 0038 00E0     		b	.L14
+ 329              	.L13:
+ 330              		.loc 1 64 22 discriminator 2
+ 331 003a 0122     		movs	r2, #1
+ 332              	.L14:
+ 333              		.loc 1 64 22 discriminator 4
+ 334 003c 464B     		ldr	r3, .L23+8
+ 335 003e 1A70     		strb	r2, [r3]
+  65:Core/Src/main.c ****             led_index = 0; // Сбрасываем индекс светодиода
+ 336              		.loc 1 65 23 is_stmt 1
+ 337 0040 434B     		ldr	r3, .L23
+ 338 0042 0022     		movs	r2, #0
+ 339 0044 1A70     		strb	r2, [r3]
+  66:Core/Src/main.c ****             last_toggle_time = 0; ; // Сбрасываем таймер, чтобы сразу п�
+ 340              		.loc 1 66 30
+ 341 0046 454B     		ldr	r3, .L23+12
+ 342 0048 0022     		movs	r2, #0
+ 343 004a 1A60     		str	r2, [r3]
+  67:Core/Src/main.c ****             turn_off_all();
+ 344              		.loc 1 67 13
+ 345 004c FFF7FEFF 		bl	turn_off_all
+ 346              	.L12:
+  68:Core/Src/main.c ****         }
+  69:Core/Src/main.c **** 
+  70:Core/Src/main.c ****         if (long_tap) {
+ 347              		.loc 1 70 13
+ 348 0050 434B     		ldr	r3, .L23+16
+ 349 0052 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 350              		.loc 1 70 12
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 8
+
+
+ 351 0054 002B     		cmp	r3, #0
+ 352 0056 28D0     		beq	.L15
+  71:Core/Src/main.c ****             long_tap = 0; // Сбрасываем флаг
+ 353              		.loc 1 71 22
+ 354 0058 414B     		ldr	r3, .L23+16
+ 355 005a 0022     		movs	r2, #0
+ 356 005c 1A70     		strb	r2, [r3]
+  72:Core/Src/main.c ****             if (led_mode == 1) {
+ 357              		.loc 1 72 26
+ 358 005e 3E4B     		ldr	r3, .L23+8
+ 359 0060 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 360              		.loc 1 72 16
+ 361 0062 012B     		cmp	r3, #1
+ 362 0064 0FD1     		bne	.L16
+  73:Core/Src/main.c ****                 freq_index_1 = (freq_index_1 + 1) % 3; // Для цикличности 0 -> 1 -> 2
+ 363              		.loc 1 73 46
+ 364 0066 3F4B     		ldr	r3, .L23+20
+ 365 0068 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 366 006a 5A1C     		adds	r2, r3, #1
+ 367              		.loc 1 73 51
+ 368 006c 3E4B     		ldr	r3, .L23+24
+ 369 006e 83FB0231 		smull	r3, r1, r3, r2
+ 370 0072 D317     		asrs	r3, r2, #31
+ 371 0074 C91A     		subs	r1, r1, r3
+ 372 0076 0B46     		mov	r3, r1
+ 373 0078 5B00     		lsls	r3, r3, #1
+ 374 007a 0B44     		add	r3, r3, r1
+ 375 007c D11A     		subs	r1, r2, r3
+ 376              		.loc 1 73 30
+ 377 007e CAB2     		uxtb	r2, r1
+ 378 0080 384B     		ldr	r3, .L23+20
+ 379 0082 1A70     		strb	r2, [r3]
+ 380 0084 0EE0     		b	.L17
+ 381              	.L16:
+  74:Core/Src/main.c ****             } else {
+  75:Core/Src/main.c ****                 freq_index_2 = (freq_index_2 + 1) % 3;
+ 382              		.loc 1 75 46
+ 383 0086 394B     		ldr	r3, .L23+28
+ 384 0088 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 385 008a 5A1C     		adds	r2, r3, #1
+ 386              		.loc 1 75 51
+ 387 008c 364B     		ldr	r3, .L23+24
+ 388 008e 83FB0231 		smull	r3, r1, r3, r2
+ 389 0092 D317     		asrs	r3, r2, #31
+ 390 0094 C91A     		subs	r1, r1, r3
+ 391 0096 0B46     		mov	r3, r1
+ 392 0098 5B00     		lsls	r3, r3, #1
+ 393 009a 0B44     		add	r3, r3, r1
+ 394 009c D11A     		subs	r1, r2, r3
+ 395              		.loc 1 75 30
+ 396 009e CAB2     		uxtb	r2, r1
+ 397 00a0 324B     		ldr	r3, .L23+28
+ 398 00a2 1A70     		strb	r2, [r3]
+ 399              	.L17:
+  76:Core/Src/main.c ****             }
+  77:Core/Src/main.c ****             last_toggle_time = 0; // Сбрасываем таймер
+ 400              		.loc 1 77 30
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 9
+
+
+ 401 00a4 2D4B     		ldr	r3, .L23+12
+ 402 00a6 0022     		movs	r2, #0
+ 403 00a8 1A60     		str	r2, [r3]
+ 404              	.L15:
+  78:Core/Src/main.c ****         }
+  79:Core/Src/main.c **** 
+  80:Core/Src/main.c ****         //мигание
+  81:Core/Src/main.c ****         // Определяем текущий период в зависимости от режи
+  82:Core/Src/main.c ****         uint32_t current_period;
+  83:Core/Src/main.c ****         if (led_mode == 1) {
+ 405              		.loc 1 83 22
+ 406 00aa 2B4B     		ldr	r3, .L23+8
+ 407 00ac 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 408              		.loc 1 83 12
+ 409 00ae 012B     		cmp	r3, #1
+ 410 00b0 07D1     		bne	.L18
+  84:Core/Src/main.c ****             current_period = periods_mode1[freq_index_1];
+ 411              		.loc 1 84 43
+ 412 00b2 2C4B     		ldr	r3, .L23+20
+ 413 00b4 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 414 00b6 1A46     		mov	r2, r3
+ 415              		.loc 1 84 28
+ 416 00b8 2D4B     		ldr	r3, .L23+32
+ 417 00ba 53F82230 		ldr	r3, [r3, r2, lsl #2]
+ 418 00be 7B60     		str	r3, [r7, #4]
+ 419 00c0 06E0     		b	.L19
+ 420              	.L18:
+  85:Core/Src/main.c ****         } else {
+  86:Core/Src/main.c ****             current_period = periods_mode2[freq_index_2];
+ 421              		.loc 1 86 43
+ 422 00c2 2A4B     		ldr	r3, .L23+28
+ 423 00c4 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 424 00c6 1A46     		mov	r2, r3
+ 425              		.loc 1 86 28
+ 426 00c8 2A4B     		ldr	r3, .L23+36
+ 427 00ca 53F82230 		ldr	r3, [r3, r2, lsl #2]
+ 428 00ce 7B60     		str	r3, [r7, #4]
+ 429              	.L19:
+  87:Core/Src/main.c ****         }
+  88:Core/Src/main.c **** 
+  89:Core/Src/main.c ****         // Проверяем, прошло ли нужное время
+  90:Core/Src/main.c ****         if (last_toggle_time >= current_period) {
+ 430              		.loc 1 90 30
+ 431 00d0 224B     		ldr	r3, .L23+12
+ 432 00d2 1B68     		ldr	r3, [r3]
+ 433              		.loc 1 90 12
+ 434 00d4 7A68     		ldr	r2, [r7, #4]
+ 435 00d6 9A42     		cmp	r2, r3
+ 436 00d8 A2D8     		bhi	.L22
+  91:Core/Src/main.c ****             last_toggle_time = 0; // Запоминаем время этого переключе�
+ 437              		.loc 1 91 30
+ 438 00da 204B     		ldr	r3, .L23+12
+ 439 00dc 0022     		movs	r2, #0
+ 440 00de 1A60     		str	r2, [r3]
+  92:Core/Src/main.c **** 
+  93:Core/Src/main.c ****             turn_off_all(); // Выключаем всё перед включением новых
+ 441              		.loc 1 93 13
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 10
+
+
+ 442 00e0 FFF7FEFF 		bl	turn_off_all
+  94:Core/Src/main.c **** 
+  95:Core/Src/main.c ****             if (led_mode == 1) {
+ 443              		.loc 1 95 26
+ 444 00e4 1C4B     		ldr	r3, .L23+8
+ 445 00e6 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 446              		.loc 1 95 16
+ 447 00e8 012B     		cmp	r3, #1
+ 448 00ea 15D1     		bne	.L21
+  96:Core/Src/main.c ****                 // 1 режим: горит один светодиод
+  97:Core/Src/main.c ****                 turn_on_led(led_index);
+ 449              		.loc 1 97 17
+ 450 00ec 184B     		ldr	r3, .L23
+ 451 00ee 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 452 00f0 1846     		mov	r0, r3
+ 453 00f2 FFF7FEFF 		bl	turn_on_led
+  98:Core/Src/main.c ****                 led_index = (led_index + 1) % 6; // 0, 1, 2, 3, 4, 5, 0...
+ 454              		.loc 1 98 40
+ 455 00f6 164B     		ldr	r3, .L23
+ 456 00f8 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 457 00fa 5A1C     		adds	r2, r3, #1
+ 458              		.loc 1 98 45
+ 459 00fc 1E4B     		ldr	r3, .L23+40
+ 460 00fe 83FB0231 		smull	r3, r1, r3, r2
+ 461 0102 D317     		asrs	r3, r2, #31
+ 462 0104 C91A     		subs	r1, r1, r3
+ 463 0106 0B46     		mov	r3, r1
+ 464 0108 5B00     		lsls	r3, r3, #1
+ 465 010a 0B44     		add	r3, r3, r1
+ 466 010c 5B00     		lsls	r3, r3, #1
+ 467 010e D11A     		subs	r1, r2, r3
+ 468              		.loc 1 98 27
+ 469 0110 CAB2     		uxtb	r2, r1
+ 470 0112 0F4B     		ldr	r3, .L23
+ 471 0114 1A70     		strb	r2, [r3]
+ 472 0116 83E7     		b	.L22
+ 473              	.L21:
+  99:Core/Src/main.c ****             } 
+ 100:Core/Src/main.c ****             else {
+ 101:Core/Src/main.c ****                 // 2 режим: горит пара
+ 102:Core/Src/main.c ****                 turn_on_led(led_index);
+ 474              		.loc 1 102 17
+ 475 0118 0D4B     		ldr	r3, .L23
+ 476 011a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 477 011c 1846     		mov	r0, r3
+ 478 011e FFF7FEFF 		bl	turn_on_led
+ 103:Core/Src/main.c ****                 turn_on_led(led_index + 3);
+ 479              		.loc 1 103 17
+ 480 0122 0B4B     		ldr	r3, .L23
+ 481 0124 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 482 0126 0333     		adds	r3, r3, #3
+ 483 0128 DBB2     		uxtb	r3, r3
+ 484 012a 1846     		mov	r0, r3
+ 485 012c FFF7FEFF 		bl	turn_on_led
+ 104:Core/Src/main.c ****                 led_index = (led_index + 1) % 3; // 0, 1, 2, 0...
+ 486              		.loc 1 104 40
+ 487 0130 074B     		ldr	r3, .L23
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 11
+
+
+ 488 0132 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 489 0134 5A1C     		adds	r2, r3, #1
+ 490              		.loc 1 104 45
+ 491 0136 0C4B     		ldr	r3, .L23+24
+ 492 0138 83FB0231 		smull	r3, r1, r3, r2
+ 493 013c D317     		asrs	r3, r2, #31
+ 494 013e C91A     		subs	r1, r1, r3
+ 495 0140 0B46     		mov	r3, r1
+ 496 0142 5B00     		lsls	r3, r3, #1
+ 497 0144 0B44     		add	r3, r3, r1
+ 498 0146 D11A     		subs	r1, r2, r3
+ 499              		.loc 1 104 27
+ 500 0148 CAB2     		uxtb	r2, r1
+ 501 014a 014B     		ldr	r3, .L23
+ 502 014c 1A70     		strb	r2, [r3]
+ 503              	.LBE2:
+  60:Core/Src/main.c ****         //обработка кнопки
+ 504              		.loc 1 60 15
+ 505 014e 67E7     		b	.L22
+ 506              	.L24:
+ 507              		.align	2
+ 508              	.L23:
+ 509 0150 00000000 		.word	led_index
+ 510 0154 00000000 		.word	short_tap
+ 511 0158 00000000 		.word	led_mode
+ 512 015c 00000000 		.word	last_toggle_time
+ 513 0160 00000000 		.word	long_tap
+ 514 0164 00000000 		.word	freq_index_1
+ 515 0168 56555555 		.word	1431655766
+ 516 016c 00000000 		.word	freq_index_2
+ 517 0170 00000000 		.word	periods_mode1
+ 518 0174 00000000 		.word	periods_mode2
+ 519 0178 ABAAAA2A 		.word	715827883
+ 520              		.cfi_endproc
+ 521              	.LFE132:
+ 523              		.text
+ 524              	.Letext0:
+ 525              		.file 2 "C:/CMPT/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_t
+ 526              		.file 3 "C:/CMPT/Tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 527              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ 528              		.file 5 "Core/Inc/init.h"
+ARM GAS  C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s 			page 12
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 main.c
-C:\Users\LaBuBa\AppData\Local\Temp\cc4Dk7oB.s:21     .text.main:00000000 $t
-C:\Users\LaBuBa\AppData\Local\Temp\cc4Dk7oB.s:27     .text.main:00000000 main
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:24     .bss.short_tap:00000000 short_tap
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:25     .bss.short_tap:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:30     .bss.long_tap:00000000 long_tap
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:31     .bss.long_tap:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:37     .bss.ms_counter:00000000 ms_counter
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:34     .bss.ms_counter:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:43     .data.led_mode:00000000 led_mode
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:49     .bss.freq_index_1:00000000 freq_index_1
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:50     .bss.freq_index_1:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:55     .bss.freq_index_2:00000000 freq_index_2
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:56     .bss.freq_index_2:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:61     .bss.led_index:00000000 led_index
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:62     .bss.led_index:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:68     .bss.last_toggle_time:00000000 last_toggle_time
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:65     .bss.last_toggle_time:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:75     .data.periods_mode1:00000000 periods_mode1
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:72     .data.periods_mode1:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:84     .data.periods_mode2:00000000 periods_mode2
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:81     .data.periods_mode2:00000000 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:89     .text.turn_on_led:00000000 $t
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:95     .text.turn_on_led:00000000 turn_on_led
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:192    .text.turn_on_led:00000080 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:197    .text.turn_off_all:00000000 $t
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:203    .text.turn_off_all:00000000 turn_off_all
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:267    .text.turn_off_all:00000058 $d
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:272    .text.main:00000000 $t
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:278    .text.main:00000000 main
+C:\Users\LaBuBa\AppData\Local\Temp\ccAHETpV.s:509    .text.main:00000150 $d
 
 UNDEFINED SYMBOLS
-GPIO_Init_macros
-do_with_macros
+RCC_Init
+GPIO_Init
+EXTI_Init
+SysTick_Init
