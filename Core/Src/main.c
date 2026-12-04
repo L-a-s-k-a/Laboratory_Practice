@@ -34,9 +34,7 @@
 //         Motor_Smooth_Stop_OB(TIM1,&TIM1->CCR4,1,1000,10);
 
 int main(void) {
-    if (RCC_Init() != 0) {
-        while (1) { } 
-    }
+    RCC_Init();
     
     DWT_Init();
     GPIO_Init();
@@ -45,7 +43,7 @@ int main(void) {
     INIT_UPRAVLENIE(GPIOE, 14, 1);   // TIM1_CH4
 
      INIT_TIM(&RCC->APB1ENR, RCC_APB1ENR_TIM2EN, TIM2, 2, 4);
-     INIT_TIM(&RCC->APB2ENR, RCC_APB2ENR_TIM1EN, TIM1, 2, 4);
+     INIT_TIM(&RCC->APB2ENR, RCC_APB2ENR_TIM1EN, TIM1, 2, 4); 
     
     
      Sync_Timer_Params(TIM2, 90000000U);
@@ -55,10 +53,11 @@ int main(void) {
 
      NVIC_EnableIRQ(TIM2_IRQn);      
     NVIC_EnableIRQ(TIM1_UP_TIM10_IRQn);      
+    SET_BIT
 
     
     while (1) { 
-        Rotation_OB(TIM1, &TIM1->CCR4, 2500, 500, 5);
+        Rotation_OB(TIM1, &TIM1->CCR4, 500, 500, 5);
         delay_ms(2000);
         Motor_Smooth_Stop_OB(TIM1,&TIM1->CCR4,1,500,10);
         delay_ms(1000);

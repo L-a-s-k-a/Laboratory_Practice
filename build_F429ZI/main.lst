@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
   49              		.cfi_endproc
   50              	.LFE130:
   52              		.section	.text.TIM1_UP_TIM10_IRQHandler,"ax",%progbits
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 2
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 2
 
 
   53              		.align	1
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
   24:Core/Src/main.c **** // Rotation_UGL_GC(TIM2,&TIM2->CCR4,10000,180.0f,50);
   25:Core/Src/main.c **** //         delay_ms(3000);
   26:Core/Src/main.c **** //на высоких оборотах ставить 2
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 3
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 3
 
 
   27:Core/Src/main.c **** // 
@@ -143,102 +143,342 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  103 0002 83B0     		sub	sp, sp, #12
  104              	.LCFI3:
  105              		.cfi_def_cfa_offset 16
-  37:Core/Src/main.c ****     if (RCC_Init() != 0) {
- 106              		.loc 1 37 5 view .LVU7
- 107              		.loc 1 37 9 is_stmt 0 view .LVU8
- 108 0004 FFF7FEFF 		bl	RCC_Init
- 109              	.LVL2:
- 110              		.loc 1 37 8 discriminator 1 view .LVU9
- 111 0008 00B1     		cbz	r0, .L10
- 112              	.L11:
-  38:Core/Src/main.c ****         while (1) { } 
- 113              		.loc 1 38 9 is_stmt 1 view .LVU10
- 114              		.loc 1 38 21 view .LVU11
- 115              		.loc 1 38 15 view .LVU12
- 116 000a FEE7     		b	.L11
- 117              	.L10:
-  39:Core/Src/main.c ****     }
-  40:Core/Src/main.c ****     
-  41:Core/Src/main.c ****     DWT_Init();
- 118              		.loc 1 41 5 view .LVU13
- 119 000c FFF7FEFF 		bl	DWT_Init
- 120              	.LVL3:
-  42:Core/Src/main.c ****     GPIO_Init();
- 121              		.loc 1 42 5 view .LVU14
- 122 0010 FFF7FEFF 		bl	GPIO_Init
- 123              	.LVL4:
-  43:Core/Src/main.c **** 
-  44:Core/Src/main.c ****     INIT_UPRAVLENIE(GPIOB, 11, 1);   // TIM2_CH4
- 124              		.loc 1 44 5 view .LVU15
- 125 0014 0122     		movs	r2, #1
- 126 0016 0B21     		movs	r1, #11
- 127 0018 2748     		ldr	r0, .L14
- 128 001a FFF7FEFF 		bl	INIT_UPRAVLENIE
- 129              	.LVL5:
-  45:Core/Src/main.c ****     INIT_UPRAVLENIE(GPIOE, 14, 1);   // TIM1_CH4
- 130              		.loc 1 45 5 view .LVU16
- 131 001e 0122     		movs	r2, #1
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 4
+  37:Core/Src/main.c ****      // Сбрасываем калибровку внутреннего генератора (HSI)
+  38:Core/Src/main.c ****     MODIFY_REG(RCC->CR, RCC_CR_HSITRIM, 0x80U);
+ 106              		.loc 1 38 5 view .LVU7
+ 107 0004 6D4A     		ldr	r2, .L18
+ 108 0006 1368     		ldr	r3, [r2]
+ 109 0008 23F0F803 		bic	r3, r3, #248
+ 110 000c 43F08003 		orr	r3, r3, #128
+ 111 0010 1360     		str	r3, [r2]
+  39:Core/Src/main.c ****     
+  40:Core/Src/main.c ****     // Полностью очищаем регистр конфигурации тактирова
+  41:Core/Src/main.c ****     // Это автоматически сбрасывает все делители шин (AHB, 
+  42:Core/Src/main.c ****     // и переключает системные часы на источник HSI.
+  43:Core/Src/main.c ****     CLEAR_REG(RCC->CFGR);
+ 112              		.loc 1 43 5 view .LVU8
+ 113 0012 0023     		movs	r3, #0
+ 114 0014 9360     		str	r3, [r2, #8]
+  44:Core/Src/main.c ****     
+  45:Core/Src/main.c ****     // Ждем аппаратного подтверждения, что мультиплексо�
+  46:Core/Src/main.c ****     // (Примечание: более надежная проверка: != RCC_CFGR_SWS_HSI, т
+  47:Core/Src/main.c ****     while(READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RESET);
+ 115              		.loc 1 47 5 view .LVU9
+ 116              	.L10:
+ 117              		.loc 1 47 45 discriminator 1 view .LVU10
+ 118              		.loc 1 47 11 is_stmt 0 discriminator 1 view .LVU11
+ 119 0016 694B     		ldr	r3, .L18
+ 120 0018 9B68     		ldr	r3, [r3, #8]
+ 121              		.loc 1 47 45 discriminator 1 view .LVU12
+ 122 001a 13F00C0F 		tst	r3, #12
+ 123 001e FAD1     		bne	.L10
+  48:Core/Src/main.c ****     
+  49:Core/Src/main.c ****     // Безопасно отключаем PLL перед его перенастройкой. Н
+  50:Core/Src/main.c ****     CLEAR_BIT(RCC->CR, RCC_CR_PLLON);
+ 124              		.loc 1 50 5 is_stmt 1 view .LVU13
+ 125 0020 664A     		ldr	r2, .L18
+ 126 0022 1368     		ldr	r3, [r2]
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 4
 
 
- 132 0020 0E21     		movs	r1, #14
- 133 0022 2648     		ldr	r0, .L14+4
- 134 0024 FFF7FEFF 		bl	INIT_UPRAVLENIE
- 135              	.LVL6:
-  46:Core/Src/main.c **** 
-  47:Core/Src/main.c ****      INIT_TIM(&RCC->APB1ENR, RCC_APB1ENR_TIM2EN, TIM2, 2, 4);
- 136              		.loc 1 47 6 view .LVU17
- 137 0028 0425     		movs	r5, #4
- 138 002a 0095     		str	r5, [sp]
- 139 002c 0223     		movs	r3, #2
- 140 002e 4FF08042 		mov	r2, #1073741824
- 141 0032 0121     		movs	r1, #1
- 142 0034 2248     		ldr	r0, .L14+8
- 143 0036 FFF7FEFF 		bl	INIT_TIM
- 144              	.LVL7:
-  48:Core/Src/main.c ****      INIT_TIM(&RCC->APB2ENR, RCC_APB2ENR_TIM1EN, TIM1, 2, 4);
- 145              		.loc 1 48 6 view .LVU18
- 146 003a 224C     		ldr	r4, .L14+12
- 147 003c 0095     		str	r5, [sp]
- 148 003e 0223     		movs	r3, #2
- 149 0040 2246     		mov	r2, r4
- 150 0042 0121     		movs	r1, #1
- 151 0044 2048     		ldr	r0, .L14+16
- 152 0046 FFF7FEFF 		bl	INIT_TIM
- 153              	.LVL8:
-  49:Core/Src/main.c ****     
-  50:Core/Src/main.c ****     
-  51:Core/Src/main.c ****      Sync_Timer_Params(TIM2, 90000000U);
- 154              		.loc 1 51 6 view .LVU19
- 155 004a 2049     		ldr	r1, .L14+20
- 156 004c 4FF08040 		mov	r0, #1073741824
- 157 0050 FFF7FEFF 		bl	Sync_Timer_Params
- 158              	.LVL9:
-  52:Core/Src/main.c ****     Sync_Timer_Params(TIM1, 180000000U);
- 159              		.loc 1 52 5 view .LVU20
- 160 0054 1E49     		ldr	r1, .L14+24
- 161 0056 2046     		mov	r0, r4
- 162 0058 FFF7FEFF 		bl	Sync_Timer_Params
- 163              	.LVL10:
-  53:Core/Src/main.c **** 
-  54:Core/Src/main.c ****     Motor_Init(10000, 0.036, 3000);
- 164              		.loc 1 54 5 view .LVU21
- 165 005c 40F6B831 		movw	r1, #3000
- 166 0060 9FED1C0A 		vldr.32	s0, .L14+28
- 167 0064 42F21070 		movw	r0, #10000
- 168 0068 FFF7FEFF 		bl	Motor_Init
- 169              	.LVL11:
-  55:Core/Src/main.c **** 
-  56:Core/Src/main.c ****      NVIC_EnableIRQ(TIM2_IRQn);      
- 170              		.loc 1 56 6 view .LVU22
- 171              	.LBB6:
- 172              	.LBI6:
- 173              		.file 2 "CMSIS/Include/../include/core_cm4.h"
+ 127 0024 23F08073 		bic	r3, r3, #16777216
+ 128 0028 1360     		str	r3, [r2]
+  51:Core/Src/main.c ****     while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) != RESET); // Ждем, пока флаг готовн�
+ 129              		.loc 1 51 5 view .LVU14
+ 130              	.L11:
+ 131              		.loc 1 51 45 discriminator 1 view .LVU15
+ 132              		.loc 1 51 12 is_stmt 0 discriminator 1 view .LVU16
+ 133 002a 644B     		ldr	r3, .L18
+ 134 002c 1B68     		ldr	r3, [r3]
+ 135              		.loc 1 51 45 discriminator 1 view .LVU17
+ 136 002e 13F0007F 		tst	r3, #33554432
+ 137 0032 FAD1     		bne	.L11
+  52:Core/Src/main.c ****     
+  53:Core/Src/main.c ****     // Отключаем внешний генератор (HSE) и систему безопас�
+  54:Core/Src/main.c ****     CLEAR_BIT(RCC->CR, RCC_CR_HSEON | RCC_CR_CSSON);
+ 138              		.loc 1 54 5 is_stmt 1 view .LVU18
+ 139 0034 614A     		ldr	r2, .L18
+ 140 0036 1368     		ldr	r3, [r2]
+ 141 0038 23F41023 		bic	r3, r3, #589824
+ 142 003c 1360     		str	r3, [r2]
+  55:Core/Src/main.c ****     while(READ_BIT(RCC->CR, RCC_CR_HSERDY) != RESET); // Ждем, пока флаг готовно
+ 143              		.loc 1 55 5 view .LVU19
+ 144              	.L12:
+ 145              		.loc 1 55 44 discriminator 1 view .LVU20
+ 146              		.loc 1 55 11 is_stmt 0 discriminator 1 view .LVU21
+ 147 003e 5F4B     		ldr	r3, .L18
+ 148 0040 1B68     		ldr	r3, [r3]
+ 149              		.loc 1 55 44 discriminator 1 view .LVU22
+ 150 0042 13F4003F 		tst	r3, #131072
+ 151 0046 FAD1     		bne	.L12
+  56:Core/Src/main.c ****     
+  57:Core/Src/main.c ****     // Гарантируем, что режим обхода (Bypass) выключен. 
+  58:Core/Src/main.c **** 
+  59:Core/Src/main.c ****     CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
+ 152              		.loc 1 59 5 is_stmt 1 view .LVU23
+ 153 0048 5C4B     		ldr	r3, .L18
+ 154 004a 1A68     		ldr	r2, [r3]
+ 155 004c 22F48022 		bic	r2, r2, #262144
+ 156 0050 1A60     		str	r2, [r3]
+  60:Core/Src/main.c **** 
+  61:Core/Src/main.c ****     SET_BIT(RCC->CR, RCC_CR_HSEON); // Подаем питание и разрешаем работ
+ 157              		.loc 1 61 5 view .LVU24
+ 158 0052 1A68     		ldr	r2, [r3]
+ 159 0054 42F48032 		orr	r2, r2, #65536
+ 160 0058 1A60     		str	r2, [r3]
+  62:Core/Src/main.c ****     while(READ_BIT(RCC->CR, RCC_CR_HSERDY) == RESET); // Блокируем выполнение, �
+ 161              		.loc 1 62 5 view .LVU25
+ 162              	.L13:
+ 163              		.loc 1 62 44 discriminator 1 view .LVU26
+ 164              		.loc 1 62 11 is_stmt 0 discriminator 1 view .LVU27
+ 165 005a 584B     		ldr	r3, .L18
+ 166 005c 1B68     		ldr	r3, [r3]
+ 167              		.loc 1 62 44 discriminator 1 view .LVU28
+ 168 005e 13F4003F 		tst	r3, #131072
+ 169 0062 FAD0     		beq	.L13
+  63:Core/Src/main.c ****     
+  64:Core/Src/main.c ****     // Дополнительная страховка: явно обнуляем бит байпа
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 5
+
+
+  65:Core/Src/main.c ****     CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP); 
+ 170              		.loc 1 65 5 is_stmt 1 view .LVU29
+ 171 0064 554B     		ldr	r3, .L18
+ 172 0066 1A68     		ldr	r2, [r3]
+ 173 0068 22F48022 		bic	r2, r2, #262144
+ 174 006c 1A60     		str	r2, [r3]
+  66:Core/Src/main.c ****     
+  67:Core/Src/main.c ****     // Включаем Clock Security System (CSS). 
+  68:Core/Src/main.c ****     // Если кварц вдруг перестанет генерировать сигнал, �
+  69:Core/Src/main.c ****     // и сгенерирует прерывание NMI, чтобы программа могла
+  70:Core/Src/main.c ****     SET_BIT(RCC->CR, RCC_CR_CSSON); 
+ 175              		.loc 1 70 5 view .LVU30
+ 176 006e 1A68     		ldr	r2, [r3]
+ 177 0070 42F40022 		orr	r2, r2, #524288
+ 178 0074 1A60     		str	r2, [r3]
+  71:Core/Src/main.c **** 
+  72:Core/Src/main.c **** 
+  73:Core/Src/main.c ****     
+  74:Core/Src/main.c ****     //  * Математика для кварца 8 МГц: 
+  75:Core/Src/main.c ****     //  * 1) Делим 8 МГц на M=4  -> получаем 2 МГц (допустимый вх�
+  76:Core/Src/main.c ****     //  * 2) Умножаем 2 МГц на N=180 -> получаем 360 МГц (допустим�
+  77:Core/Src/main.c ****     //  * 3) Делим 360 МГц на P=2 -> получаем итоговые 180 МГц для 
+  78:Core/Src/main.c ****     //  * 
+  79:Core/Src/main.c ****     
+  80:Core/Src/main.c ****     CLEAR_REG(RCC->PLLCFGR); // Очищаем регистр конфигурации PLL, что�
+ 179              		.loc 1 80 5 view .LVU31
+ 180 0076 0022     		movs	r2, #0
+ 181 0078 5A60     		str	r2, [r3, #4]
+  81:Core/Src/main.c ****     
+  82:Core/Src/main.c ****     // Выбираем источник тактирования для PLL: внешний ква
+  83:Core/Src/main.c ****     SET_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
+ 182              		.loc 1 83 5 view .LVU32
+ 183 007a 5A68     		ldr	r2, [r3, #4]
+ 184 007c 42F48002 		orr	r2, r2, #4194304
+ 185 0080 5A60     		str	r2, [r3, #4]
+  84:Core/Src/main.c ****     
+  85:Core/Src/main.c ****     // Настраиваем входной предделитель M. Макрос PLLM_2 уст
+  86:Core/Src/main.c ****     MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLM, RCC_PLLCFGR_PLLM_2); 
+ 186              		.loc 1 86 5 view .LVU33
+ 187 0082 5A68     		ldr	r2, [r3, #4]
+ 188 0084 22F03F02 		bic	r2, r2, #63
+ 189 0088 42F00402 		orr	r2, r2, #4
+ 190 008c 5A60     		str	r2, [r3, #4]
+  87:Core/Src/main.c ****     
+  88:Core/Src/main.c ****     // Настраиваем коэффициент умножения N = 180. 
+  89:Core/Src/main.c ****     // Сумма весов битов: 4 (бит 2) + 16 (бит 4) + 32 (бит 5) + 128 (бит
+  90:Core/Src/main.c ****     MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLN_Msk, RCC_PLLCFGR_PLLN_2 | RCC_PLLCFGR_PLLN_4 |
+ 191              		.loc 1 90 5 view .LVU34
+ 192 008e 5A68     		ldr	r2, [r3, #4]
+ 193 0090 6FF38E12 		bfc	r2, #6, #9
+ 194 0094 42F43452 		orr	r2, r2, #11520
+ 195 0098 5A60     		str	r2, [r3, #4]
+  91:Core/Src/main.c ****                RCC_PLLCFGR_PLLN_5 | RCC_PLLCFGR_PLLN_7);
+  92:Core/Src/main.c ****     
+  93:Core/Src/main.c ****     // Настраиваем главный выходной делитель P. 
+  94:Core/Src/main.c ****     // Очистка битов (значение 00) в STM32F4 аппаратно означае
+  95:Core/Src/main.c ****     CLEAR_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLP_Msk); 
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 6
+
+
+ 196              		.loc 1 95 5 view .LVU35
+ 197 009a 5A68     		ldr	r2, [r3, #4]
+ 198 009c 22F44032 		bic	r2, r2, #196608
+ 199 00a0 5A60     		str	r2, [r3, #4]
+  96:Core/Src/main.c ****     
+  97:Core/Src/main.c ****     SET_BIT(RCC->CR, RCC_CR_PLLON); // Запускаем блок PLL
+ 200              		.loc 1 97 5 view .LVU36
+ 201 00a2 1A68     		ldr	r2, [r3]
+ 202 00a4 42F08072 		orr	r2, r2, #16777216
+ 203 00a8 1A60     		str	r2, [r3]
+  98:Core/Src/main.c ****     while(READ_BIT(RCC->CR, RCC_CR_PLLRDY) == RESET); // Ждем, пока PLL не выйдет �
+ 204              		.loc 1 98 5 view .LVU37
+ 205              	.L14:
+ 206              		.loc 1 98 44 discriminator 1 view .LVU38
+ 207              		.loc 1 98 11 is_stmt 0 discriminator 1 view .LVU39
+ 208 00aa 444B     		ldr	r3, .L18
+ 209 00ac 1B68     		ldr	r3, [r3]
+ 210              		.loc 1 98 44 discriminator 1 view .LVU40
+ 211 00ae 13F0007F 		tst	r3, #33554432
+ 212 00b2 FAD0     		beq	.L14
+  99:Core/Src/main.c **** 
+ 100:Core/Src/main.c **** 
+ 101:Core/Src/main.c ****    
+ 102:Core/Src/main.c ****     
+ 103:Core/Src/main.c ****     // Переключаем главный мультиплексор системных часо
+ 104:Core/Src/main.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_PLL); 
+ 213              		.loc 1 104 5 is_stmt 1 view .LVU41
+ 214 00b4 414A     		ldr	r2, .L18
+ 215 00b6 9368     		ldr	r3, [r2, #8]
+ 216 00b8 23F00303 		bic	r3, r3, #3
+ 217 00bc 43F00203 		orr	r3, r3, #2
+ 218 00c0 9360     		str	r3, [r2, #8]
+ 105:Core/Src/main.c ****     //  Ждем аппаратного подтверждения (SWS), что переключе
+ 106:Core/Src/main.c ****     while(READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL); 
+ 219              		.loc 1 106 5 view .LVU42
+ 220              	.L15:
+ 221              		.loc 1 106 45 discriminator 1 view .LVU43
+ 222              		.loc 1 106 11 is_stmt 0 discriminator 1 view .LVU44
+ 223 00c2 3E4B     		ldr	r3, .L18
+ 224 00c4 9B68     		ldr	r3, [r3, #8]
+ 225 00c6 03F00C03 		and	r3, r3, #12
+ 226              		.loc 1 106 45 discriminator 1 view .LVU45
+ 227 00ca 082B     		cmp	r3, #8
+ 228 00cc F9D1     		bne	.L15
+ 107:Core/Src/main.c ****     
+ 108:Core/Src/main.c ****     // Настраиваем предделители шин периферии:
+ 109:Core/Src/main.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_HPRE, RCC_CFGR_HPRE_DIV1);  // Шина AHB (HCLK) = 180 МГц 
+ 229              		.loc 1 109 5 is_stmt 1 view .LVU46
+ 230 00ce 3B4B     		ldr	r3, .L18
+ 231 00d0 9A68     		ldr	r2, [r3, #8]
+ 232 00d2 22F0F002 		bic	r2, r2, #240
+ 233 00d6 9A60     		str	r2, [r3, #8]
+ 110:Core/Src/main.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE1, RCC_CFGR_PPRE1_DIV4); // Шина APB1 (PCLK1) = 180 МГ
+ 234              		.loc 1 110 5 view .LVU47
+ 235 00d8 9A68     		ldr	r2, [r3, #8]
+ 236 00da 22F4E052 		bic	r2, r2, #7168
+ 237 00de 42F4A052 		orr	r2, r2, #5120
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 7
+
+
+ 238 00e2 9A60     		str	r2, [r3, #8]
+ 111:Core/Src/main.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE2, RCC_CFGR_PPRE2_DIV2); // Шина APB2 (PCLK2) = 180 МГ
+ 239              		.loc 1 111 5 view .LVU48
+ 240 00e4 9A68     		ldr	r2, [r3, #8]
+ 241 00e6 22F46042 		bic	r2, r2, #57344
+ 242 00ea 42F40042 		orr	r2, r2, #32768
+ 243 00ee 9A60     		str	r2, [r3, #8]
+ 112:Core/Src/main.c ****     
+ 113:Core/Src/main.c ****     // Настройка вывода тактового сигнала на ножку микро
+ 114:Core/Src/main.c ****     // MCO2 находится на пине PC9.
+ 115:Core/Src/main.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_MCO2PRE, RCC_CFGR_MCO2PRE_Msk); // Предделитель MCO2
+ 244              		.loc 1 115 5 view .LVU49
+ 245 00f0 9A68     		ldr	r2, [r3, #8]
+ 246 00f2 42F06052 		orr	r2, r2, #939524096
+ 247 00f6 9A60     		str	r2, [r3, #8]
+ 116:Core/Src/main.c ****     CLEAR_BIT(RCC->CFGR, RCC_CFGR_MCO2); // Выбираем источник для MCO2: System C
+ 248              		.loc 1 116 5 view .LVU50
+ 249 00f8 9A68     		ldr	r2, [r3, #8]
+ 250 00fa 22F04042 		bic	r2, r2, #-1073741824
+ 251 00fe 9A60     		str	r2, [r3, #8]
+ 117:Core/Src/main.c **** 
+ 118:Core/Src/main.c **** 
+ 119:Core/Src/main.c ****     // При частоте ядра 180 МГц процессор работает быстрее
+ 120:Core/Src/main.c ****     // Добавление циклов ожидания
+ 121:Core/Src/main.c ****     MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, FLASH_ACR_LATENCY_5WS);
+ 252              		.loc 1 121 5 view .LVU51
+ 253 0100 2F4A     		ldr	r2, .L18+4
+ 254 0102 1368     		ldr	r3, [r2]
+ 255 0104 23F00F03 		bic	r3, r3, #15
+ 256 0108 43F00503 		orr	r3, r3, #5
+ 257 010c 1360     		str	r3, [r2]
+ 122:Core/Src/main.c ****     SystemCoreClock = 180000000U; 
+ 258              		.loc 1 122 5 view .LVU52
+ 259              		.loc 1 122 21 is_stmt 0 view .LVU53
+ 260 010e 2D4D     		ldr	r5, .L18+8
+ 261 0110 2D4B     		ldr	r3, .L18+12
+ 262 0112 1D60     		str	r5, [r3]
+ 123:Core/Src/main.c ****     
+ 124:Core/Src/main.c ****     DWT_Init();
+ 263              		.loc 1 124 5 is_stmt 1 view .LVU54
+ 264 0114 FFF7FEFF 		bl	DWT_Init
+ 265              	.LVL2:
+ 125:Core/Src/main.c ****     GPIO_Init();
+ 266              		.loc 1 125 5 view .LVU55
+ 267 0118 FFF7FEFF 		bl	GPIO_Init
+ 268              	.LVL3:
+ 126:Core/Src/main.c **** 
+ 127:Core/Src/main.c ****     INIT_UPRAVLENIE(GPIOB, 11, 1);   // TIM2_CH4
+ 269              		.loc 1 127 5 view .LVU56
+ 270 011c 0122     		movs	r2, #1
+ 271 011e 0B21     		movs	r1, #11
+ 272 0120 2A48     		ldr	r0, .L18+16
+ 273 0122 FFF7FEFF 		bl	INIT_UPRAVLENIE
+ 274              	.LVL4:
+ 128:Core/Src/main.c ****     INIT_UPRAVLENIE(GPIOE, 14, 1);   // TIM1_CH4
+ 275              		.loc 1 128 5 view .LVU57
+ 276 0126 0122     		movs	r2, #1
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 8
+
+
+ 277 0128 0E21     		movs	r1, #14
+ 278 012a 2948     		ldr	r0, .L18+20
+ 279 012c FFF7FEFF 		bl	INIT_UPRAVLENIE
+ 280              	.LVL5:
+ 129:Core/Src/main.c **** 
+ 130:Core/Src/main.c ****      INIT_TIM(&RCC->APB1ENR, RCC_APB1ENR_TIM2EN, TIM2, 2, 4);
+ 281              		.loc 1 130 6 view .LVU58
+ 282 0130 0426     		movs	r6, #4
+ 283 0132 0096     		str	r6, [sp]
+ 284 0134 0223     		movs	r3, #2
+ 285 0136 4FF08042 		mov	r2, #1073741824
+ 286 013a 0121     		movs	r1, #1
+ 287 013c 2548     		ldr	r0, .L18+24
+ 288 013e FFF7FEFF 		bl	INIT_TIM
+ 289              	.LVL6:
+ 131:Core/Src/main.c ****      INIT_TIM(&RCC->APB2ENR, RCC_APB2ENR_TIM1EN, TIM1, 2, 4);
+ 290              		.loc 1 131 6 view .LVU59
+ 291 0142 254C     		ldr	r4, .L18+28
+ 292 0144 0096     		str	r6, [sp]
+ 293 0146 0223     		movs	r3, #2
+ 294 0148 2246     		mov	r2, r4
+ 295 014a 0121     		movs	r1, #1
+ 296 014c 2348     		ldr	r0, .L18+32
+ 297 014e FFF7FEFF 		bl	INIT_TIM
+ 298              	.LVL7:
+ 132:Core/Src/main.c ****     
+ 133:Core/Src/main.c ****     
+ 134:Core/Src/main.c ****      Sync_Timer_Params(TIM2, 90000000U);
+ 299              		.loc 1 134 6 view .LVU60
+ 300 0152 2349     		ldr	r1, .L18+36
+ 301 0154 4FF08040 		mov	r0, #1073741824
+ 302 0158 FFF7FEFF 		bl	Sync_Timer_Params
+ 303              	.LVL8:
+ 135:Core/Src/main.c ****     Sync_Timer_Params(TIM1, 180000000U);
+ 304              		.loc 1 135 5 view .LVU61
+ 305 015c 2946     		mov	r1, r5
+ 306 015e 2046     		mov	r0, r4
+ 307 0160 FFF7FEFF 		bl	Sync_Timer_Params
+ 308              	.LVL9:
+ 136:Core/Src/main.c **** 
+ 137:Core/Src/main.c ****     Motor_Init(10000, 0.036, 3000);
+ 309              		.loc 1 137 5 view .LVU62
+ 310 0164 40F6B831 		movw	r1, #3000
+ 311 0168 9FED1E0A 		vldr.32	s0, .L18+40
+ 312 016c 42F21070 		movw	r0, #10000
+ 313 0170 FFF7FEFF 		bl	Motor_Init
+ 314              	.LVL10:
+ 138:Core/Src/main.c **** 
+ 139:Core/Src/main.c ****      NVIC_EnableIRQ(TIM2_IRQn);      
+ 315              		.loc 1 139 6 view .LVU63
+ 316              	.LBB6:
+ 317              	.LBI6:
+ 318              		.file 2 "CMSIS/Include/../include/core_cm4.h"
    1:CMSIS/Include/../include/core_cm4.h **** /**************************************************************************//**
    2:CMSIS/Include/../include/core_cm4.h ****  * @file     core_cm4.h
    3:CMSIS/Include/../include/core_cm4.h ****  * @brief    CMSIS Cortex-M4 Core Peripheral Access Layer Header File
    4:CMSIS/Include/../include/core_cm4.h ****  * @version  V5.0.8
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 5
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 9
 
 
    5:CMSIS/Include/../include/core_cm4.h ****  * @date     04. June 2018
@@ -298,7 +538,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
   59:CMSIS/Include/../include/core_cm4.h ****   \ingroup Cortex_M4
   60:CMSIS/Include/../include/core_cm4.h ****   @{
   61:CMSIS/Include/../include/core_cm4.h ****  */
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 6
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 10
 
 
   62:CMSIS/Include/../include/core_cm4.h **** 
@@ -358,7 +598,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  116:CMSIS/Include/../include/core_cm4.h ****     #else
  117:CMSIS/Include/../include/core_cm4.h ****       #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)
  118:CMSIS/Include/../include/core_cm4.h ****       #define __FPU_USED       0U
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 7
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 11
 
 
  119:CMSIS/Include/../include/core_cm4.h ****     #endif
@@ -418,7 +658,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  173:CMSIS/Include/../include/core_cm4.h **** #ifndef __CORE_CM4_H_DEPENDANT
  174:CMSIS/Include/../include/core_cm4.h **** #define __CORE_CM4_H_DEPENDANT
  175:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 8
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 12
 
 
  176:CMSIS/Include/../include/core_cm4.h **** #ifdef __cplusplus
@@ -478,7 +718,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  230:CMSIS/Include/../include/core_cm4.h **** 
  231:CMSIS/Include/../include/core_cm4.h **** 
  232:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 9
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 13
 
 
  233:CMSIS/Include/../include/core_cm4.h **** /*******************************************************************************
@@ -538,7 +778,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  287:CMSIS/Include/../include/core_cm4.h **** 
  288:CMSIS/Include/../include/core_cm4.h **** #define APSR_Q_Pos                         27U                                            /*!< APSR
  289:CMSIS/Include/../include/core_cm4.h **** #define APSR_Q_Msk                         (1UL << APSR_Q_Pos)                            /*!< APSR
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 10
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 14
 
 
  290:CMSIS/Include/../include/core_cm4.h **** 
@@ -598,7 +838,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  344:CMSIS/Include/../include/core_cm4.h **** #define xPSR_C_Msk                         (1UL << xPSR_C_Pos)                            /*!< xPSR
  345:CMSIS/Include/../include/core_cm4.h **** 
  346:CMSIS/Include/../include/core_cm4.h **** #define xPSR_V_Pos                         28U                                            /*!< xPSR
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 11
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 15
 
 
  347:CMSIS/Include/../include/core_cm4.h **** #define xPSR_V_Msk                         (1UL << xPSR_V_Pos)                            /*!< xPSR
@@ -658,7 +898,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  401:CMSIS/Include/../include/core_cm4.h ****  */
  402:CMSIS/Include/../include/core_cm4.h **** 
  403:CMSIS/Include/../include/core_cm4.h **** /**
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 12
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 16
 
 
  404:CMSIS/Include/../include/core_cm4.h ****   \brief  Structure type to access the Nested Vectored Interrupt Controller (NVIC).
@@ -718,7 +958,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  458:CMSIS/Include/../include/core_cm4.h ****   __IM  uint32_t ADR;                    /*!< Offset: 0x04C (R/ )  Auxiliary Feature Register */
  459:CMSIS/Include/../include/core_cm4.h ****   __IM  uint32_t MMFR[4U];               /*!< Offset: 0x050 (R/ )  Memory Model Feature Register */
  460:CMSIS/Include/../include/core_cm4.h ****   __IM  uint32_t ISAR[5U];               /*!< Offset: 0x060 (R/ )  Instruction Set Attributes Regis
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 13
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 17
 
 
  461:CMSIS/Include/../include/core_cm4.h ****         uint32_t RESERVED0[5U];
@@ -778,7 +1018,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  515:CMSIS/Include/../include/core_cm4.h **** 
  516:CMSIS/Include/../include/core_cm4.h **** /* SCB Application Interrupt and Reset Control Register Definitions */
  517:CMSIS/Include/../include/core_cm4.h **** #define SCB_AIRCR_VECTKEY_Pos              16U                                            /*!< SCB 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 14
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 18
 
 
  518:CMSIS/Include/../include/core_cm4.h **** #define SCB_AIRCR_VECTKEY_Msk              (0xFFFFUL << SCB_AIRCR_VECTKEY_Pos)            /*!< SCB 
@@ -838,7 +1078,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  572:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_BUSFAULTENA_Msk          (1UL << SCB_SHCSR_BUSFAULTENA_Pos)             /*!< SCB 
  573:CMSIS/Include/../include/core_cm4.h **** 
  574:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_MEMFAULTENA_Pos          16U                                            /*!< SCB 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 15
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 19
 
 
  575:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_MEMFAULTENA_Msk          (1UL << SCB_SHCSR_MEMFAULTENA_Pos)             /*!< SCB 
@@ -898,7 +1138,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  629:CMSIS/Include/../include/core_cm4.h **** 
  630:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_MUNSTKERR_Pos             (SCB_SHCSR_MEMFAULTACT_Pos + 3U)               /*!< SCB 
  631:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_MUNSTKERR_Msk             (1UL << SCB_CFSR_MUNSTKERR_Pos)                /*!< SCB 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 16
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 20
 
 
  632:CMSIS/Include/../include/core_cm4.h **** 
@@ -958,7 +1198,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  686:CMSIS/Include/../include/core_cm4.h **** 
  687:CMSIS/Include/../include/core_cm4.h **** #define SCB_HFSR_VECTTBL_Pos                1U                                            /*!< SCB 
  688:CMSIS/Include/../include/core_cm4.h **** #define SCB_HFSR_VECTTBL_Msk               (1UL << SCB_HFSR_VECTTBL_Pos)                  /*!< SCB 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 17
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 21
 
 
  689:CMSIS/Include/../include/core_cm4.h **** 
@@ -1018,7 +1258,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  743:CMSIS/Include/../include/core_cm4.h **** #define SCnSCB_ACTLR_DISMCYCINT_Pos         0U                                         /*!< ACTLR: 
  744:CMSIS/Include/../include/core_cm4.h **** #define SCnSCB_ACTLR_DISMCYCINT_Msk        (1UL /*<< SCnSCB_ACTLR_DISMCYCINT_Pos*/)    /*!< ACTLR: 
  745:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 18
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 22
 
 
  746:CMSIS/Include/../include/core_cm4.h **** /*@} end of group CMSIS_SCnotSCB */
@@ -1078,7 +1318,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  800:CMSIS/Include/../include/core_cm4.h **** 
  801:CMSIS/Include/../include/core_cm4.h **** /**
  802:CMSIS/Include/../include/core_cm4.h ****   \ingroup  CMSIS_core_register
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 19
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 23
 
 
  803:CMSIS/Include/../include/core_cm4.h ****   \defgroup CMSIS_ITM     Instrumentation Trace Macrocell (ITM)
@@ -1138,7 +1378,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  857:CMSIS/Include/../include/core_cm4.h **** 
  858:CMSIS/Include/../include/core_cm4.h **** #define ITM_TCR_GTSFREQ_Pos                10U                                            /*!< ITM 
  859:CMSIS/Include/../include/core_cm4.h **** #define ITM_TCR_GTSFREQ_Msk                (3UL << ITM_TCR_GTSFREQ_Pos)                   /*!< ITM 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 20
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 24
 
 
  860:CMSIS/Include/../include/core_cm4.h **** 
@@ -1198,7 +1438,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  914:CMSIS/Include/../include/core_cm4.h **** typedef struct
  915:CMSIS/Include/../include/core_cm4.h **** {
  916:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t CTRL;                   /*!< Offset: 0x000 (R/W)  Control Register */
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 21
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 25
 
 
  917:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t CYCCNT;                 /*!< Offset: 0x004 (R/W)  Cycle Count Register */
@@ -1258,7 +1498,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
  971:CMSIS/Include/../include/core_cm4.h **** 
  972:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_CPIEVTENA_Pos             17U                                         /*!< DWT CTR
  973:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_CPIEVTENA_Msk             (0x1UL << DWT_CTRL_CPIEVTENA_Pos)           /*!< DWT CTR
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 22
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 26
 
 
  974:CMSIS/Include/../include/core_cm4.h **** 
@@ -1318,7 +1558,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1028:CMSIS/Include/../include/core_cm4.h **** #define DWT_FUNCTION_DATAVADDR0_Msk        (0xFUL << DWT_FUNCTION_DATAVADDR0_Pos)      /*!< DWT FUN
 1029:CMSIS/Include/../include/core_cm4.h **** 
 1030:CMSIS/Include/../include/core_cm4.h **** #define DWT_FUNCTION_DATAVSIZE_Pos         10U                                         /*!< DWT FUN
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 23
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 27
 
 
 1031:CMSIS/Include/../include/core_cm4.h **** #define DWT_FUNCTION_DATAVSIZE_Msk         (0x3UL << DWT_FUNCTION_DATAVSIZE_Pos)       /*!< DWT FUN
@@ -1378,7 +1618,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1085:CMSIS/Include/../include/core_cm4.h ****   __IM  uint32_t DEVID;                  /*!< Offset: 0xFC8 (R/ )  TPIU_DEVID */
 1086:CMSIS/Include/../include/core_cm4.h ****   __IM  uint32_t DEVTYPE;                /*!< Offset: 0xFCC (R/ )  TPIU_DEVTYPE */
 1087:CMSIS/Include/../include/core_cm4.h **** } TPI_Type;
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 24
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 28
 
 
 1088:CMSIS/Include/../include/core_cm4.h **** 
@@ -1438,7 +1678,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1142:CMSIS/Include/../include/core_cm4.h **** 
 1143:CMSIS/Include/../include/core_cm4.h **** /* TPI ITATBCTR2 Register Definitions */
 1144:CMSIS/Include/../include/core_cm4.h **** #define TPI_ITATBCTR2_ATREADY2_Pos          0U                                         /*!< TPI ITA
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 25
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 29
 
 
 1145:CMSIS/Include/../include/core_cm4.h **** #define TPI_ITATBCTR2_ATREADY2_Msk         (0x1UL /*<< TPI_ITATBCTR2_ATREADY2_Pos*/)   /*!< TPI ITA
@@ -1498,7 +1738,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1199:CMSIS/Include/../include/core_cm4.h **** #define TPI_DEVID_NrTraceInput_Pos          0U                                         /*!< TPI DEV
 1200:CMSIS/Include/../include/core_cm4.h **** #define TPI_DEVID_NrTraceInput_Msk         (0x1FUL /*<< TPI_DEVID_NrTraceInput_Pos*/)  /*!< TPI DEV
 1201:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 26
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 30
 
 
 1202:CMSIS/Include/../include/core_cm4.h **** /* TPI DEVTYPE Register Definitions */
@@ -1558,7 +1798,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1256:CMSIS/Include/../include/core_cm4.h **** 
 1257:CMSIS/Include/../include/core_cm4.h **** #define MPU_CTRL_ENABLE_Pos                 0U                                            /*!< MPU 
 1258:CMSIS/Include/../include/core_cm4.h **** #define MPU_CTRL_ENABLE_Msk                (1UL /*<< MPU_CTRL_ENABLE_Pos*/)               /*!< MPU 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 27
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 31
 
 
 1259:CMSIS/Include/../include/core_cm4.h **** 
@@ -1618,7 +1858,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1313:CMSIS/Include/../include/core_cm4.h ****   @{
 1314:CMSIS/Include/../include/core_cm4.h ****  */
 1315:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 28
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 32
 
 
 1316:CMSIS/Include/../include/core_cm4.h **** /**
@@ -1678,7 +1918,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1370:CMSIS/Include/../include/core_cm4.h **** 
 1371:CMSIS/Include/../include/core_cm4.h **** #define FPU_FPDSCR_RMode_Pos               22U                                            /*!< FPDS
 1372:CMSIS/Include/../include/core_cm4.h **** #define FPU_FPDSCR_RMode_Msk               (3UL << FPU_FPDSCR_RMode_Pos)                  /*!< FPDS
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 29
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 33
 
 
 1373:CMSIS/Include/../include/core_cm4.h **** 
@@ -1738,7 +1978,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1427:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t DHCSR;                  /*!< Offset: 0x000 (R/W)  Debug Halting Control and Status
 1428:CMSIS/Include/../include/core_cm4.h ****   __OM  uint32_t DCRSR;                  /*!< Offset: 0x004 ( /W)  Debug Core Register Selector Reg
 1429:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t DCRDR;                  /*!< Offset: 0x008 (R/W)  Debug Core Register Data Registe
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 30
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 34
 
 
 1430:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t DEMCR;                  /*!< Offset: 0x00C (R/W)  Debug Exception and Monitor Cont
@@ -1798,7 +2038,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1484:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_MON_STEP_Pos       18U                                            /*!< Core
 1485:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_MON_STEP_Msk       (1UL << CoreDebug_DEMCR_MON_STEP_Pos)          /*!< Core
 1486:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 31
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 35
 
 
 1487:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_MON_PEND_Pos       17U                                            /*!< Core
@@ -1858,7 +2098,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1541:CMSIS/Include/../include/core_cm4.h **** #define _FLD2VAL(field, value)    (((uint32_t)(value) & field ## _Msk) >> field ## _Pos)
 1542:CMSIS/Include/../include/core_cm4.h **** 
 1543:CMSIS/Include/../include/core_cm4.h **** /*@} end of group CMSIS_core_bitfield */
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 32
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 36
 
 
 1544:CMSIS/Include/../include/core_cm4.h **** 
@@ -1918,7 +2158,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1598:CMSIS/Include/../include/core_cm4.h **** /* ##########################   NVIC functions  #################################### */
 1599:CMSIS/Include/../include/core_cm4.h **** /**
 1600:CMSIS/Include/../include/core_cm4.h ****   \ingroup  CMSIS_Core_FunctionInterface
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 33
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 37
 
 
 1601:CMSIS/Include/../include/core_cm4.h ****   \defgroup CMSIS_Core_NVICFunctions NVIC Functions
@@ -1978,7 +2218,7 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1655:CMSIS/Include/../include/core_cm4.h ****   \param [in]      PriorityGroup  Priority grouping field.
 1656:CMSIS/Include/../include/core_cm4.h ****  */
 1657:CMSIS/Include/../include/core_cm4.h **** __STATIC_INLINE void __NVIC_SetPriorityGrouping(uint32_t PriorityGroup)
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 34
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 38
 
 
 1658:CMSIS/Include/../include/core_cm4.h **** {
@@ -2012,125 +2252,130 @@ ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 1
 1686:CMSIS/Include/../include/core_cm4.h ****   \note    IRQn must not be negative.
 1687:CMSIS/Include/../include/core_cm4.h ****  */
 1688:CMSIS/Include/../include/core_cm4.h **** __STATIC_INLINE void __NVIC_EnableIRQ(IRQn_Type IRQn)
- 174              		.loc 2 1688 22 view .LVU23
- 175              	.LBB7:
+ 319              		.loc 2 1688 22 view .LVU64
+ 320              	.LBB7:
 1689:CMSIS/Include/../include/core_cm4.h **** {
 1690:CMSIS/Include/../include/core_cm4.h ****   if ((int32_t)(IRQn) >= 0)
- 176              		.loc 2 1690 3 view .LVU24
+ 321              		.loc 2 1690 3 view .LVU65
 1691:CMSIS/Include/../include/core_cm4.h ****   {
 1692:CMSIS/Include/../include/core_cm4.h ****     NVIC->ISER[(((uint32_t)IRQn) >> 5UL)] = (uint32_t)(1UL << (((uint32_t)IRQn) & 0x1FUL));
- 177              		.loc 2 1692 5 view .LVU25
- 178              		.loc 2 1692 43 is_stmt 0 view .LVU26
- 179 006c 1A4B     		ldr	r3, .L14+32
- 180 006e 4FF08052 		mov	r2, #268435456
- 181 0072 1A60     		str	r2, [r3]
- 182              	.LVL12:
- 183              		.loc 2 1692 43 view .LVU27
- 184              	.LBE7:
- 185              	.LBE6:
-  57:Core/Src/main.c ****     NVIC_EnableIRQ(TIM1_UP_TIM10_IRQn);      
- 186              		.loc 1 57 5 is_stmt 1 view .LVU28
- 187              	.LBB8:
- 188              	.LBI8:
+ 322              		.loc 2 1692 5 view .LVU66
+ 323              		.loc 2 1692 43 is_stmt 0 view .LVU67
+ 324 0174 1C4B     		ldr	r3, .L18+44
+ 325 0176 4FF08052 		mov	r2, #268435456
+ 326 017a 1A60     		str	r2, [r3]
+ 327              	.LVL11:
+ 328              		.loc 2 1692 43 view .LVU68
+ 329              	.LBE7:
+ 330              	.LBE6:
+ 140:Core/Src/main.c ****     NVIC_EnableIRQ(TIM1_UP_TIM10_IRQn);      
+ 331              		.loc 1 140 5 is_stmt 1 view .LVU69
+ 332              	.LBB8:
+ 333              	.LBI8:
 1688:CMSIS/Include/../include/core_cm4.h **** {
- 189              		.loc 2 1688 22 view .LVU29
- 190              	.LBB9:
+ 334              		.loc 2 1688 22 view .LVU70
+ 335              	.LBB9:
 1690:CMSIS/Include/../include/core_cm4.h ****   {
- 191              		.loc 2 1690 3 view .LVU30
- 192              		.loc 2 1692 5 view .LVU31
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 35
+ 336              		.loc 2 1690 3 view .LVU71
+ 337              		.loc 2 1692 5 view .LVU72
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 39
 
 
- 193              		.loc 2 1692 43 is_stmt 0 view .LVU32
- 194 0074 4FF00072 		mov	r2, #33554432
- 195 0078 1A60     		str	r2, [r3]
- 196              	.LVL13:
- 197              	.L12:
- 198              		.loc 2 1692 43 view .LVU33
- 199              	.LBE9:
- 200              	.LBE8:
-  58:Core/Src/main.c **** 
-  59:Core/Src/main.c ****     
-  60:Core/Src/main.c ****     while (1) { 
- 201              		.loc 1 60 5 is_stmt 1 view .LVU34
-  61:Core/Src/main.c ****         Rotation_OB(TIM1, &TIM1->CCR4, 2500, 500, 5);
- 202              		.loc 1 61 9 view .LVU35
- 203 007a 184D     		ldr	r5, .L14+36
- 204 007c 114C     		ldr	r4, .L14+12
- 205 007e 0523     		movs	r3, #5
- 206 0080 0093     		str	r3, [sp]
- 207 0082 4FF4FA73 		mov	r3, #500
- 208 0086 40F6C412 		movw	r2, #2500
- 209 008a 2946     		mov	r1, r5
- 210 008c 2046     		mov	r0, r4
- 211 008e FFF7FEFF 		bl	Rotation_OB
- 212              	.LVL14:
-  62:Core/Src/main.c ****         delay_ms(2000);
- 213              		.loc 1 62 9 view .LVU36
- 214 0092 4FF4FA60 		mov	r0, #2000
- 215 0096 FFF7FEFF 		bl	delay_ms
- 216              	.LVL15:
-  63:Core/Src/main.c ****         Motor_Smooth_Stop_OB(TIM1,&TIM1->CCR4,1,500,10);
- 217              		.loc 1 63 9 view .LVU37
- 218 009a 0A23     		movs	r3, #10
- 219 009c 0093     		str	r3, [sp]
- 220 009e 4FF4FA73 		mov	r3, #500
- 221 00a2 0122     		movs	r2, #1
- 222 00a4 2946     		mov	r1, r5
- 223 00a6 2046     		mov	r0, r4
- 224 00a8 FFF7FEFF 		bl	Motor_Smooth_Stop_OB
- 225              	.LVL16:
-  64:Core/Src/main.c ****         delay_ms(1000);
- 226              		.loc 1 64 9 discriminator 1 view .LVU38
- 227 00ac 4FF47A70 		mov	r0, #1000
- 228 00b0 FFF7FEFF 		bl	delay_ms
- 229              	.LVL17:
-  60:Core/Src/main.c ****         Rotation_OB(TIM1, &TIM1->CCR4, 2500, 500, 5);
- 230              		.loc 1 60 11 view .LVU39
- 231 00b4 E1E7     		b	.L12
- 232              	.L15:
- 233 00b6 00BF     		.align	2
- 234              	.L14:
- 235 00b8 00040240 		.word	1073873920
- 236 00bc 00100240 		.word	1073876992
- 237 00c0 40380240 		.word	1073887296
- 238 00c4 00000140 		.word	1073807360
- 239 00c8 44380240 		.word	1073887300
- 240 00cc 804A5D05 		.word	90000000
- 241 00d0 0095BA0A 		.word	180000000
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 36
+ 338              		.loc 2 1692 43 is_stmt 0 view .LVU73
+ 339 017c 4FF00072 		mov	r2, #33554432
+ 340 0180 1A60     		str	r2, [r3]
+ 341              	.LVL12:
+ 342              	.L16:
+ 343              		.loc 2 1692 43 view .LVU74
+ 344              	.LBE9:
+ 345              	.LBE8:
+ 141:Core/Src/main.c **** 
+ 142:Core/Src/main.c ****     
+ 143:Core/Src/main.c ****     while (1) { 
+ 346              		.loc 1 143 5 is_stmt 1 view .LVU75
+ 144:Core/Src/main.c ****         Rotation_OB(TIM1, &TIM1->CCR4, 500, 500, 5);
+ 347              		.loc 1 144 9 view .LVU76
+ 348 0182 1A4D     		ldr	r5, .L18+48
+ 349 0184 144C     		ldr	r4, .L18+28
+ 350 0186 0523     		movs	r3, #5
+ 351 0188 0093     		str	r3, [sp]
+ 352 018a 4FF4FA73 		mov	r3, #500
+ 353 018e 1A46     		mov	r2, r3
+ 354 0190 2946     		mov	r1, r5
+ 355 0192 2046     		mov	r0, r4
+ 356 0194 FFF7FEFF 		bl	Rotation_OB
+ 357              	.LVL13:
+ 145:Core/Src/main.c ****         delay_ms(2000);
+ 358              		.loc 1 145 9 view .LVU77
+ 359 0198 4FF4FA60 		mov	r0, #2000
+ 360 019c FFF7FEFF 		bl	delay_ms
+ 361              	.LVL14:
+ 146:Core/Src/main.c ****         Motor_Smooth_Stop_OB(TIM1,&TIM1->CCR4,1,500,10);
+ 362              		.loc 1 146 9 view .LVU78
+ 363 01a0 0A23     		movs	r3, #10
+ 364 01a2 0093     		str	r3, [sp]
+ 365 01a4 4FF4FA73 		mov	r3, #500
+ 366 01a8 0122     		movs	r2, #1
+ 367 01aa 2946     		mov	r1, r5
+ 368 01ac 2046     		mov	r0, r4
+ 369 01ae FFF7FEFF 		bl	Motor_Smooth_Stop_OB
+ 370              	.LVL15:
+ 147:Core/Src/main.c ****         delay_ms(1000);
+ 371              		.loc 1 147 9 discriminator 1 view .LVU79
+ 372 01b2 4FF47A70 		mov	r0, #1000
+ 373 01b6 FFF7FEFF 		bl	delay_ms
+ 374              	.LVL16:
+ 143:Core/Src/main.c ****         Rotation_OB(TIM1, &TIM1->CCR4, 500, 500, 5);
+ 375              		.loc 1 143 11 view .LVU80
+ 376 01ba E2E7     		b	.L16
+ 377              	.L19:
+ 378              		.align	2
+ 379              	.L18:
+ 380 01bc 00380240 		.word	1073887232
+ 381 01c0 003C0240 		.word	1073888256
+ 382 01c4 0095BA0A 		.word	180000000
+ 383 01c8 00000000 		.word	SystemCoreClock
+ 384 01cc 00040240 		.word	1073873920
+ 385 01d0 00100240 		.word	1073876992
+ 386 01d4 40380240 		.word	1073887296
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 40
 
 
- 242 00d4 BC74133D 		.word	1024685244
- 243 00d8 00E100E0 		.word	-536813312
- 244 00dc 40000140 		.word	1073807424
- 245              		.cfi_endproc
- 246              	.LFE132:
- 248              		.text
- 249              	.Letext0:
- 250              		.file 3 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
- 251              		.file 4 "C:/Users/adminasus/Desktop/Tools/GCC/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-a
- 252              		.file 5 "C:/Users/adminasus/Desktop/Tools/GCC/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-a
- 253              		.file 6 "Core/Inc/Driver.h"
- 254              		.file 7 "Core/Inc/init.h"
-ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s 			page 37
+ 387 01d8 00000140 		.word	1073807360
+ 388 01dc 44380240 		.word	1073887300
+ 389 01e0 804A5D05 		.word	90000000
+ 390 01e4 BC74133D 		.word	1024685244
+ 391 01e8 00E100E0 		.word	-536813312
+ 392 01ec 40000140 		.word	1073807424
+ 393              		.cfi_endproc
+ 394              	.LFE132:
+ 396              		.weak	delay_ms
+ 397              		.text
+ 398              	.Letext0:
+ 399              		.file 3 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ 400              		.file 4 "C:/Users/adminasus/Desktop/Tools/GCC/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-a
+ 401              		.file 5 "C:/Users/adminasus/Desktop/Tools/GCC/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-a
+ 402              		.file 6 "CMSIS/Devices/STM32F4xx/Inc/stm32f4xx.h"
+ 403              		.file 7 "Core/Inc/Driver.h"
+ 404              		.file 8 "Core/Inc/init.h"
+ 405              		.file 9 "CMSIS/Devices/STM32F4xx/Inc/system_stm32f4xx.h"
+ARM GAS  C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s 			page 41
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 main.c
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:21     .text.TIM2_IRQHandler:00000000 $t
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:27     .text.TIM2_IRQHandler:00000000 TIM2_IRQHandler
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:48     .text.TIM2_IRQHandler:00000010 $d
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:53     .text.TIM1_UP_TIM10_IRQHandler:00000000 $t
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:59     .text.TIM1_UP_TIM10_IRQHandler:00000000 TIM1_UP_TIM10_IRQHandler
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:80     .text.TIM1_UP_TIM10_IRQHandler:0000000c $d
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:86     .text.main:00000000 $t
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:92     .text.main:00000000 main
-C:\Users\ADMINA~1\AppData\Local\Temp\ccTjg02r.s:235    .text.main:000000b8 $d
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:21     .text.TIM2_IRQHandler:00000000 $t
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:27     .text.TIM2_IRQHandler:00000000 TIM2_IRQHandler
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:48     .text.TIM2_IRQHandler:00000010 $d
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:53     .text.TIM1_UP_TIM10_IRQHandler:00000000 $t
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:59     .text.TIM1_UP_TIM10_IRQHandler:00000000 TIM1_UP_TIM10_IRQHandler
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:80     .text.TIM1_UP_TIM10_IRQHandler:0000000c $d
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:86     .text.main:00000000 $t
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:92     .text.main:00000000 main
+C:\Users\ADMINA~1\AppData\Local\Temp\cc4SbGjE.s:380    .text.main:000001bc $d
 
 UNDEFINED SYMBOLS
 Rotation_UGL_IRQHandler
-RCC_Init
 DWT_Init
 GPIO_Init
 INIT_UPRAVLENIE
@@ -2140,3 +2385,4 @@ Motor_Init
 Rotation_OB
 delay_ms
 Motor_Smooth_Stop_OB
+SystemCoreClock
