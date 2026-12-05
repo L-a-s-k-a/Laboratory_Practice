@@ -1,0 +1,532 @@
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"it_handlers.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/it_handlers.c"
+  20              		.section	.text.EXTI15_10_IRQHandler,"ax",%progbits
+  21              		.align	1
+  22              		.global	EXTI15_10_IRQHandler
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	EXTI15_10_IRQHandler:
+  28              	.LFB130:
+   1:Core/Src/it_handlers.c **** #include "it_handlers.h"
+   2:Core/Src/it_handlers.c **** 
+   3:Core/Src/it_handlers.c **** volatile uint32_t SysTickMs = 0;
+   4:Core/Src/it_handlers.c **** volatile uint8_t  BtnEvent[BTN_COUNT] = {BTN_EVENT_NONE, BTN_EVENT_NONE};
+   5:Core/Src/it_handlers.c **** volatile uint8_t  BtnState[BTN_COUNT] = {0, 0};   // 0 - отпущена, 1 - нажата
+   6:Core/Src/it_handlers.c **** 
+   7:Core/Src/it_handlers.c **** /* Описание кнопок: порт и номер пина (номер пина = номер
+   8:Core/Src/it_handlers.c **** static GPIO_TypeDef * const BtnPort[BTN_COUNT] = {GPIOC, GPIOF};
+   9:Core/Src/it_handlers.c **** static const uint8_t        BtnPin [BTN_COUNT] = {13U,   15U};
+  10:Core/Src/it_handlers.c **** 
+  11:Core/Src/it_handlers.c **** static volatile uint8_t  BtnEdgeFlag[BTN_COUNT];   // Был фронт на линии кнопк�
+  12:Core/Src/it_handlers.c **** static volatile uint32_t BtnEdgeTime[BTN_COUNT];   // Время последнего фронта
+  13:Core/Src/it_handlers.c **** static uint32_t          BtnPressTime[BTN_COUNT];  // Момент нажатия
+  14:Core/Src/it_handlers.c **** 
+  15:Core/Src/it_handlers.c **** /* ======================================================================
+  16:Core/Src/it_handlers.c ****  * ОТЛАДОЧНАЯ ПЕРЕМЕННАЯ ДЛЯ STMVIEWER
+  17:Core/Src/it_handlers.c ****  * ====================================================================== */
+  18:Core/Src/it_handlers.c **** volatile uint32_t Debug_Btn1_HoldDuration = 0;  // Сколько мс держали кнопку 
+  19:Core/Src/it_handlers.c **** volatile uint32_t Debug_Btn2_HoldDuration = 0;  // Сколько мс держали кнопку 
+  20:Core/Src/it_handlers.c **** /* ====================================================================== */
+  21:Core/Src/it_handlers.c **** 
+  22:Core/Src/it_handlers.c **** /*
+  23:Core/Src/it_handlers.c ****  * Общий вектор для линий EXTI10..EXTI15: здесь обе кнопки (лин
+  24:Core/Src/it_handlers.c ****  * По флагам EXTI_PR определяем, какая кнопка вызвала прер�
+  25:Core/Src/it_handlers.c ****  * Внутри только запоминаем время фронта - никаких цикл
+  26:Core/Src/it_handlers.c ****  */
+  27:Core/Src/it_handlers.c **** void EXTI15_10_IRQHandler(void)
+  28:Core/Src/it_handlers.c **** {
+  29              		.loc 1 28 1 view -0
+  30              		.cfi_startproc
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 2
+
+
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  29:Core/Src/it_handlers.c ****     for (uint8_t b = 0; b < BTN_COUNT; b++) {
+  34              		.loc 1 29 5 view .LVU1
+  35              	.LBB2:
+  36              		.loc 1 29 10 view .LVU2
+  37              	.LVL0:
+  38              		.loc 1 29 18 is_stmt 0 view .LVU3
+  39 0000 0023     		movs	r3, #0
+  40              		.loc 1 29 5 view .LVU4
+  41 0002 01E0     		b	.L2
+  42              	.LVL1:
+  43              	.L3:
+  44              		.loc 1 29 41 is_stmt 1 discriminator 2 view .LVU5
+  45 0004 0133     		adds	r3, r3, #1
+  46              	.LVL2:
+  47              		.loc 1 29 41 is_stmt 0 discriminator 2 view .LVU6
+  48 0006 DBB2     		uxtb	r3, r3
+  49              	.LVL3:
+  50              	.L2:
+  51              		.loc 1 29 27 is_stmt 1 discriminator 1 view .LVU7
+  52 0008 012B     		cmp	r3, #1
+  53 000a 12D8     		bhi	.L5
+  54              	.LBB3:
+  30:Core/Src/it_handlers.c ****         uint32_t mask = 1UL << BtnPin[b];
+  55              		.loc 1 30 9 view .LVU8
+  56              		.loc 1 30 38 is_stmt 0 view .LVU9
+  57 000c 094A     		ldr	r2, .L6
+  58 000e D15C     		ldrb	r1, [r2, r3]	@ zero_extendqisi2
+  59              		.loc 1 30 18 view .LVU10
+  60 0010 0122     		movs	r2, #1
+  61 0012 8A40     		lsls	r2, r2, r1
+  62              	.LVL4:
+  31:Core/Src/it_handlers.c ****         if (READ_BIT(EXTI->PR, mask)) {
+  63              		.loc 1 31 9 is_stmt 1 view .LVU11
+  64              		.loc 1 31 13 is_stmt 0 view .LVU12
+  65 0014 0849     		ldr	r1, .L6+4
+  66 0016 4969     		ldr	r1, [r1, #20]
+  67              		.loc 1 31 12 view .LVU13
+  68 0018 1142     		tst	r1, r2
+  69 001a F3D0     		beq	.L3
+  32:Core/Src/it_handlers.c ****             WRITE_REG(EXTI->PR, mask);     // Сброс флага записью 1 (rc_w1)
+  70              		.loc 1 32 13 is_stmt 1 view .LVU14
+  71 001c 0649     		ldr	r1, .L6+4
+  72 001e 4A61     		str	r2, [r1, #20]
+  33:Core/Src/it_handlers.c ****             BtnEdgeTime[b] = SysTickMs;
+  73              		.loc 1 33 13 view .LVU15
+  74              		.loc 1 33 28 is_stmt 0 view .LVU16
+  75 0020 064A     		ldr	r2, .L6+8
+  76              	.LVL5:
+  77              		.loc 1 33 28 view .LVU17
+  78 0022 1168     		ldr	r1, [r2]
+  79              	.LVL6:
+  80              		.loc 1 33 28 view .LVU18
+  81 0024 064A     		ldr	r2, .L6+12
+  82 0026 42F82310 		str	r1, [r2, r3, lsl #2]
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 3
+
+
+  83              	.LVL7:
+  34:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 1;
+  84              		.loc 1 34 13 is_stmt 1 view .LVU19
+  85              		.loc 1 34 28 is_stmt 0 view .LVU20
+  86 002a 064A     		ldr	r2, .L6+16
+  87 002c 0121     		movs	r1, #1
+  88              	.LVL8:
+  89              		.loc 1 34 28 view .LVU21
+  90 002e D154     		strb	r1, [r2, r3]
+  91 0030 E8E7     		b	.L3
+  92              	.LVL9:
+  93              	.L5:
+  94              		.loc 1 34 28 view .LVU22
+  95              	.LBE3:
+  96              	.LBE2:
+  35:Core/Src/it_handlers.c ****         }
+  36:Core/Src/it_handlers.c ****     }
+  37:Core/Src/it_handlers.c **** }
+  97              		.loc 1 37 1 view .LVU23
+  98 0032 7047     		bx	lr
+  99              	.L7:
+ 100              		.align	2
+ 101              	.L6:
+ 102 0034 00000000 		.word	BtnPin
+ 103 0038 003C0140 		.word	1073822720
+ 104 003c 00000000 		.word	SysTickMs
+ 105 0040 00000000 		.word	BtnEdgeTime
+ 106 0044 00000000 		.word	BtnEdgeFlag
+ 107              		.cfi_endproc
+ 108              	.LFE130:
+ 110              		.section	.text.SysTick_Handler,"ax",%progbits
+ 111              		.align	1
+ 112              		.global	SysTick_Handler
+ 113              		.syntax unified
+ 114              		.thumb
+ 115              		.thumb_func
+ 117              	SysTick_Handler:
+ 118              	.LFB131:
+  38:Core/Src/it_handlers.c **** 
+  39:Core/Src/it_handlers.c **** /*
+  40:Core/Src/it_handlers.c ****  * Системный таймер, 1 мс.
+  41:Core/Src/it_handlers.c ****  * Если с последнего фронта прошло DEBOUNCE_MS без новых фро�
+  42:Core/Src/it_handlers.c ****  * закончился, читаем устойчивый уровень. При отпускан�
+  43:Core/Src/it_handlers.c ****  * нажатия формируем событие: короткое нажатие или уде�
+  44:Core/Src/it_handlers.c ****  */
+  45:Core/Src/it_handlers.c **** void SysTick_Handler(void)
+  46:Core/Src/it_handlers.c **** {
+ 119              		.loc 1 46 1 is_stmt 1 view -0
+ 120              		.cfi_startproc
+ 121              		@ args = 0, pretend = 0, frame = 0
+ 122              		@ frame_needed = 0, uses_anonymous_args = 0
+ 123              		@ link register save eliminated.
+  47:Core/Src/it_handlers.c ****     SysTickMs++;
+ 124              		.loc 1 47 5 view .LVU25
+ 125              		.loc 1 47 14 is_stmt 0 view .LVU26
+ 126 0000 274A     		ldr	r2, .L20
+ 127 0002 1368     		ldr	r3, [r2]
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 4
+
+
+ 128 0004 0133     		adds	r3, r3, #1
+ 129 0006 1360     		str	r3, [r2]
+  48:Core/Src/it_handlers.c **** 
+  49:Core/Src/it_handlers.c ****     for (uint8_t b = 0; b < BTN_COUNT; b++) {
+ 130              		.loc 1 49 5 is_stmt 1 view .LVU27
+ 131              	.LBB4:
+ 132              		.loc 1 49 10 view .LVU28
+ 133              	.LVL10:
+ 134              		.loc 1 49 18 is_stmt 0 view .LVU29
+ 135 0008 0023     		movs	r3, #0
+ 136              		.loc 1 49 5 view .LVU30
+ 137 000a 14E0     		b	.L9
+ 138              	.LVL11:
+ 139              	.L19:
+ 140              	.LBB5:
+  50:Core/Src/it_handlers.c ****         if (BtnEdgeFlag[b] && (SysTickMs - BtnEdgeTime[b] >= DEBOUNCE_MS)) {
+  51:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 0;
+  52:Core/Src/it_handlers.c ****             uint8_t level = (BtnPort[b]->IDR & (1UL << BtnPin[b])) ? 1U : 0U;
+  53:Core/Src/it_handlers.c ****             if (b == BTN_2) level = !level;
+ 141              		.loc 1 53 29 is_stmt 1 discriminator 1 view .LVU31
+ 142              		.loc 1 53 37 is_stmt 0 discriminator 1 view .LVU32
+ 143 000c 81F00101 		eor	r1, r1, #1
+ 144              	.LVL12:
+ 145              		.loc 1 53 37 discriminator 1 view .LVU33
+ 146 0010 2EE0     		b	.L11
+ 147              	.L12:
+ 148              	.LBB6:
+  54:Core/Src/it_handlers.c **** 
+  55:Core/Src/it_handlers.c ****             if (level != BtnState[b]) {
+  56:Core/Src/it_handlers.c ****                 BtnState[b] = level;
+  57:Core/Src/it_handlers.c ****                 if (level) {                                   // Нажата
+  58:Core/Src/it_handlers.c ****                     BtnPressTime[b] = SysTickMs;
+  59:Core/Src/it_handlers.c ****                 } else {                                       // Отпущена
+  60:Core/Src/it_handlers.c ****                     uint32_t duration = SysTickMs - BtnPressTime[b];
+ 149              		.loc 1 60 21 is_stmt 1 view .LVU34
+ 150              		.loc 1 60 51 is_stmt 0 view .LVU35
+ 151 0012 2349     		ldr	r1, .L20
+ 152              	.LVL13:
+ 153              		.loc 1 60 51 view .LVU36
+ 154 0014 0968     		ldr	r1, [r1]
+ 155              		.loc 1 60 65 view .LVU37
+ 156 0016 2348     		ldr	r0, .L20+4
+ 157              	.LVL14:
+ 158              		.loc 1 60 65 view .LVU38
+ 159 0018 50F82200 		ldr	r0, [r0, r2, lsl #2]
+ 160              		.loc 1 60 30 view .LVU39
+ 161 001c 091A     		subs	r1, r1, r0
+ 162              	.LVL15:
+  61:Core/Src/it_handlers.c ****                     
+  62:Core/Src/it_handlers.c ****                     // ДОБАВЛЕНО ДЛЯ ОТЛАДКИ: сохраняем длитель�
+  63:Core/Src/it_handlers.c ****                     if (b == BTN_1) Debug_Btn1_HoldDuration = duration;
+ 163              		.loc 1 63 21 is_stmt 1 view .LVU40
+ 164              		.loc 1 63 24 is_stmt 0 view .LVU41
+ 165 001e 002B     		cmp	r3, #0
+ 166 0020 35D0     		beq	.L17
+  64:Core/Src/it_handlers.c ****                     else
+  65:Core/Src/it_handlers.c ****                         Debug_Btn2_HoldDuration = duration;
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 5
+
+
+ 167              		.loc 1 65 25 is_stmt 1 view .LVU42
+ 168              		.loc 1 65 49 is_stmt 0 view .LVU43
+ 169 0022 2148     		ldr	r0, .L20+8
+ 170 0024 0160     		str	r1, [r0]
+ 171              	.LVL16:
+ 172              	.L14:
+  66:Core/Src/it_handlers.c ****                     
+  67:Core/Src/it_handlers.c ****                     if (duration >= HOLD_MS) {
+ 173              		.loc 1 67 21 is_stmt 1 view .LVU44
+ 174              		.loc 1 67 24 is_stmt 0 view .LVU45
+ 175 0026 B1F5FA6F 		cmp	r1, #2000
+ 176 002a 33D3     		bcc	.L15
+  68:Core/Src/it_handlers.c ****                         BtnEvent[b] = BTN_EVENT_HOLD;
+ 177              		.loc 1 68 25 is_stmt 1 view .LVU46
+ 178              		.loc 1 68 37 is_stmt 0 view .LVU47
+ 179 002c 1F49     		ldr	r1, .L20+12
+ 180              	.LVL17:
+ 181              		.loc 1 68 37 view .LVU48
+ 182 002e 0220     		movs	r0, #2
+ 183 0030 8854     		strb	r0, [r1, r2]
+ 184              	.LVL18:
+ 185              	.L10:
+ 186              		.loc 1 68 37 view .LVU49
+ 187              	.LBE6:
+ 188              	.LBE5:
+  49:Core/Src/it_handlers.c ****         if (BtnEdgeFlag[b] && (SysTickMs - BtnEdgeTime[b] >= DEBOUNCE_MS)) {
+ 189              		.loc 1 49 41 is_stmt 1 discriminator 2 view .LVU50
+ 190 0032 0133     		adds	r3, r3, #1
+ 191              	.LVL19:
+  49:Core/Src/it_handlers.c ****         if (BtnEdgeFlag[b] && (SysTickMs - BtnEdgeTime[b] >= DEBOUNCE_MS)) {
+ 192              		.loc 1 49 41 is_stmt 0 discriminator 2 view .LVU51
+ 193 0034 DBB2     		uxtb	r3, r3
+ 194              	.LVL20:
+ 195              	.L9:
+  49:Core/Src/it_handlers.c ****         if (BtnEdgeFlag[b] && (SysTickMs - BtnEdgeTime[b] >= DEBOUNCE_MS)) {
+ 196              		.loc 1 49 27 is_stmt 1 discriminator 1 view .LVU52
+ 197 0036 012B     		cmp	r3, #1
+ 198 0038 30D8     		bhi	.L18
+  50:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 0;
+ 199              		.loc 1 50 9 view .LVU53
+  50:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 0;
+ 200              		.loc 1 50 24 is_stmt 0 view .LVU54
+ 201 003a 1A46     		mov	r2, r3
+ 202 003c 1C49     		ldr	r1, .L20+16
+ 203 003e C95C     		ldrb	r1, [r1, r3]	@ zero_extendqisi2
+  50:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 0;
+ 204              		.loc 1 50 12 view .LVU55
+ 205 0040 0029     		cmp	r1, #0
+ 206 0042 F6D0     		beq	.L10
+  50:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 0;
+ 207              		.loc 1 50 42 discriminator 1 view .LVU56
+ 208 0044 1649     		ldr	r1, .L20
+ 209 0046 0968     		ldr	r1, [r1]
+  50:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 0;
+ 210              		.loc 1 50 55 discriminator 1 view .LVU57
+ 211 0048 1A48     		ldr	r0, .L20+20
+ 212 004a 50F82300 		ldr	r0, [r0, r3, lsl #2]
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 6
+
+
+  50:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 0;
+ 213              		.loc 1 50 42 discriminator 1 view .LVU58
+ 214 004e 091A     		subs	r1, r1, r0
+  50:Core/Src/it_handlers.c ****             BtnEdgeFlag[b] = 0;
+ 215              		.loc 1 50 28 discriminator 1 view .LVU59
+ 216 0050 1D29     		cmp	r1, #29
+ 217 0052 EED9     		bls	.L10
+ 218              	.LBB8:
+  51:Core/Src/it_handlers.c ****             uint8_t level = (BtnPort[b]->IDR & (1UL << BtnPin[b])) ? 1U : 0U;
+ 219              		.loc 1 51 13 is_stmt 1 view .LVU60
+  51:Core/Src/it_handlers.c ****             uint8_t level = (BtnPort[b]->IDR & (1UL << BtnPin[b])) ? 1U : 0U;
+ 220              		.loc 1 51 28 is_stmt 0 view .LVU61
+ 221 0054 1649     		ldr	r1, .L20+16
+ 222 0056 0020     		movs	r0, #0
+ 223 0058 C854     		strb	r0, [r1, r3]
+  52:Core/Src/it_handlers.c ****             if (b == BTN_2) level = !level;
+ 224              		.loc 1 52 13 is_stmt 1 view .LVU62
+  52:Core/Src/it_handlers.c ****             if (b == BTN_2) level = !level;
+ 225              		.loc 1 52 37 is_stmt 0 view .LVU63
+ 226 005a 1749     		ldr	r1, .L20+24
+ 227 005c 51F82310 		ldr	r1, [r1, r3, lsl #2]
+  52:Core/Src/it_handlers.c ****             if (b == BTN_2) level = !level;
+ 228              		.loc 1 52 40 view .LVU64
+ 229 0060 0969     		ldr	r1, [r1, #16]
+  52:Core/Src/it_handlers.c ****             if (b == BTN_2) level = !level;
+ 230              		.loc 1 52 62 view .LVU65
+ 231 0062 1648     		ldr	r0, .L20+28
+ 232 0064 C05C     		ldrb	r0, [r0, r3]	@ zero_extendqisi2
+  52:Core/Src/it_handlers.c ****             if (b == BTN_2) level = !level;
+ 233              		.loc 1 52 68 view .LVU66
+ 234 0066 C140     		lsrs	r1, r1, r0
+  52:Core/Src/it_handlers.c ****             if (b == BTN_2) level = !level;
+ 235              		.loc 1 52 21 view .LVU67
+ 236 0068 01F00101 		and	r1, r1, #1
+ 237              	.LVL21:
+  53:Core/Src/it_handlers.c **** 
+ 238              		.loc 1 53 13 is_stmt 1 view .LVU68
+  53:Core/Src/it_handlers.c **** 
+ 239              		.loc 1 53 16 is_stmt 0 view .LVU69
+ 240 006c 012B     		cmp	r3, #1
+ 241 006e CDD0     		beq	.L19
+ 242              	.L11:
+  55:Core/Src/it_handlers.c ****                 BtnState[b] = level;
+ 243              		.loc 1 55 13 is_stmt 1 view .LVU70
+  55:Core/Src/it_handlers.c ****                 BtnState[b] = level;
+ 244              		.loc 1 55 34 is_stmt 0 view .LVU71
+ 245 0070 1348     		ldr	r0, .L20+32
+ 246 0072 805C     		ldrb	r0, [r0, r2]	@ zero_extendqisi2
+ 247 0074 C0B2     		uxtb	r0, r0
+  55:Core/Src/it_handlers.c ****                 BtnState[b] = level;
+ 248              		.loc 1 55 16 view .LVU72
+ 249 0076 8842     		cmp	r0, r1
+ 250 0078 DBD0     		beq	.L10
+  56:Core/Src/it_handlers.c ****                 if (level) {                                   // Нажата
+ 251              		.loc 1 56 17 is_stmt 1 view .LVU73
+  56:Core/Src/it_handlers.c ****                 if (level) {                                   // Нажата
+ 252              		.loc 1 56 29 is_stmt 0 view .LVU74
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 7
+
+
+ 253 007a 1148     		ldr	r0, .L20+32
+ 254 007c 8154     		strb	r1, [r0, r2]
+  57:Core/Src/it_handlers.c ****                     BtnPressTime[b] = SysTickMs;
+ 255              		.loc 1 57 17 is_stmt 1 view .LVU75
+  57:Core/Src/it_handlers.c ****                     BtnPressTime[b] = SysTickMs;
+ 256              		.loc 1 57 20 is_stmt 0 view .LVU76
+ 257 007e 0029     		cmp	r1, #0
+ 258 0080 C7D0     		beq	.L12
+  58:Core/Src/it_handlers.c ****                 } else {                                       // Отпущена
+ 259              		.loc 1 58 21 is_stmt 1 view .LVU77
+  58:Core/Src/it_handlers.c ****                 } else {                                       // Отпущена
+ 260              		.loc 1 58 37 is_stmt 0 view .LVU78
+ 261 0082 0749     		ldr	r1, .L20
+ 262              	.LVL22:
+  58:Core/Src/it_handlers.c ****                 } else {                                       // Отпущена
+ 263              		.loc 1 58 37 view .LVU79
+ 264 0084 0868     		ldr	r0, [r1]
+ 265              	.LVL23:
+  58:Core/Src/it_handlers.c ****                 } else {                                       // Отпущена
+ 266              		.loc 1 58 37 view .LVU80
+ 267 0086 0749     		ldr	r1, .L20+4
+ 268 0088 41F82200 		str	r0, [r1, r2, lsl #2]
+ 269 008c D1E7     		b	.L10
+ 270              	.LVL24:
+ 271              	.L17:
+ 272              	.LBB7:
+  63:Core/Src/it_handlers.c ****                     else
+ 273              		.loc 1 63 37 is_stmt 1 discriminator 1 view .LVU81
+  63:Core/Src/it_handlers.c ****                     else
+ 274              		.loc 1 63 61 is_stmt 0 discriminator 1 view .LVU82
+ 275 008e 0D48     		ldr	r0, .L20+36
+ 276 0090 0160     		str	r1, [r0]
+ 277              	.LVL25:
+  63:Core/Src/it_handlers.c ****                     else
+ 278              		.loc 1 63 61 discriminator 1 view .LVU83
+ 279 0092 C8E7     		b	.L14
+ 280              	.L15:
+  69:Core/Src/it_handlers.c ****                     } else {
+  70:Core/Src/it_handlers.c ****                         BtnEvent[b] = BTN_EVENT_SHORT;
+ 281              		.loc 1 70 25 is_stmt 1 view .LVU84
+ 282              		.loc 1 70 37 is_stmt 0 view .LVU85
+ 283 0094 0549     		ldr	r1, .L20+12
+ 284              	.LVL26:
+ 285              		.loc 1 70 37 view .LVU86
+ 286 0096 0120     		movs	r0, #1
+ 287 0098 8854     		strb	r0, [r1, r2]
+ 288 009a CAE7     		b	.L10
+ 289              	.LVL27:
+ 290              	.L18:
+ 291              		.loc 1 70 37 view .LVU87
+ 292              	.LBE7:
+ 293              	.LBE8:
+ 294              	.LBE4:
+  71:Core/Src/it_handlers.c ****                     }
+  72:Core/Src/it_handlers.c ****                 }
+  73:Core/Src/it_handlers.c ****             }
+  74:Core/Src/it_handlers.c ****         }
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 8
+
+
+  75:Core/Src/it_handlers.c ****     }
+  76:Core/Src/it_handlers.c **** }...
+ 295              		.loc 1 76 1 view .LVU88
+ 296 009c 7047     		bx	lr
+ 297              	.L21:
+ 298 009e 00BF     		.align	2
+ 299              	.L20:
+ 300 00a0 00000000 		.word	SysTickMs
+ 301 00a4 00000000 		.word	BtnPressTime
+ 302 00a8 00000000 		.word	Debug_Btn2_HoldDuration
+ 303 00ac 00000000 		.word	BtnEvent
+ 304 00b0 00000000 		.word	BtnEdgeFlag
+ 305 00b4 00000000 		.word	BtnEdgeTime
+ 306 00b8 00000000 		.word	BtnPort
+ 307 00bc 00000000 		.word	BtnPin
+ 308 00c0 00000000 		.word	BtnState
+ 309 00c4 00000000 		.word	Debug_Btn1_HoldDuration
+ 310              		.cfi_endproc
+ 311              	.LFE131:
+ 313              		.global	Debug_Btn2_HoldDuration
+ 314              		.section	.bss.Debug_Btn2_HoldDuration,"aw",%nobits
+ 315              		.align	2
+ 318              	Debug_Btn2_HoldDuration:
+ 319 0000 00000000 		.space	4
+ 320              		.global	Debug_Btn1_HoldDuration
+ 321              		.section	.bss.Debug_Btn1_HoldDuration,"aw",%nobits
+ 322              		.align	2
+ 325              	Debug_Btn1_HoldDuration:
+ 326 0000 00000000 		.space	4
+ 327              		.section	.bss.BtnPressTime,"aw",%nobits
+ 328              		.align	2
+ 331              	BtnPressTime:
+ 332 0000 00000000 		.space	8
+ 332      00000000 
+ 333              		.section	.bss.BtnEdgeTime,"aw",%nobits
+ 334              		.align	2
+ 337              	BtnEdgeTime:
+ 338 0000 00000000 		.space	8
+ 338      00000000 
+ 339              		.section	.bss.BtnEdgeFlag,"aw",%nobits
+ 340              		.align	2
+ 343              	BtnEdgeFlag:
+ 344 0000 0000     		.space	2
+ 345              		.section	.rodata.BtnPin,"a"
+ 346              		.align	2
+ 349              	BtnPin:
+ 350 0000 0D0F     		.ascii	"\015\017"
+ 351              		.section	.rodata.BtnPort,"a"
+ 352              		.align	2
+ 355              	BtnPort:
+ 356 0000 00080240 		.word	1073874944
+ 357 0004 00140240 		.word	1073878016
+ 358              		.global	BtnState
+ 359              		.section	.bss.BtnState,"aw",%nobits
+ 360              		.align	2
+ 363              	BtnState:
+ 364 0000 0000     		.space	2
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 9
+
+
+ 365              		.global	BtnEvent
+ 366              		.section	.bss.BtnEvent,"aw",%nobits
+ 367              		.align	2
+ 370              	BtnEvent:
+ 371 0000 0000     		.space	2
+ 372              		.global	SysTickMs
+ 373              		.section	.bss.SysTickMs,"aw",%nobits
+ 374              		.align	2
+ 377              	SysTickMs:
+ 378 0000 00000000 		.space	4
+ 379              		.text
+ 380              	.Letext0:
+ 381              		.file 2 "C:/CMPT/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-arm-none-eabi-gcc-13.2.1-1.1/a
+ 382              		.file 3 "C:/CMPT/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-arm-none-eabi-gcc-13.2.1-1.1/a
+ 383              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ 384              		.file 5 "Core/Inc/it_handlers.h"
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 it_handlers.c
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:21     .text.EXTI15_10_IRQHandler:00000000 $t
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:27     .text.EXTI15_10_IRQHandler:00000000 EXTI15_10_IRQHandler
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:102    .text.EXTI15_10_IRQHandler:00000034 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:349    .rodata.BtnPin:00000000 BtnPin
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:377    .bss.SysTickMs:00000000 SysTickMs
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:337    .bss.BtnEdgeTime:00000000 BtnEdgeTime
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:343    .bss.BtnEdgeFlag:00000000 BtnEdgeFlag
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:111    .text.SysTick_Handler:00000000 $t
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:117    .text.SysTick_Handler:00000000 SysTick_Handler
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:300    .text.SysTick_Handler:000000a0 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:331    .bss.BtnPressTime:00000000 BtnPressTime
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:318    .bss.Debug_Btn2_HoldDuration:00000000 Debug_Btn2_HoldDuration
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:370    .bss.BtnEvent:00000000 BtnEvent
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:355    .rodata.BtnPort:00000000 BtnPort
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:363    .bss.BtnState:00000000 BtnState
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:325    .bss.Debug_Btn1_HoldDuration:00000000 Debug_Btn1_HoldDuration
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:315    .bss.Debug_Btn2_HoldDuration:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:322    .bss.Debug_Btn1_HoldDuration:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:328    .bss.BtnPressTime:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:334    .bss.BtnEdgeTime:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:340    .bss.BtnEdgeFlag:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:346    .rodata.BtnPin:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:352    .rodata.BtnPort:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:360    .bss.BtnState:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:367    .bss.BtnEvent:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\cc9bqb2P.s:374    .bss.SysTickMs:00000000 $d
+
+NO UNDEFINED SYMBOLS

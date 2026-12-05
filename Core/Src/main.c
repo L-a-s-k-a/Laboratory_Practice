@@ -1,241 +1,112 @@
-#include "stm32f4xx.h"
+#include <init.h>        // Подключаем функции инициализации и управления светодиодами
+#include <it_handlers.h>  // Подключаем обработчики прерываний и события кнопок
 
-/*
- * Variant 10, extra task: blinking LEDs without hardware timers
- *   LED1 - PB0  (green, board)  - direct memory access
- *   LED2 - PB7  (blue, board)   - custom defines
- *   LED3 - PB14 (red, board)    - CMSIS
- *   LED4 - PA5  (D13, external) - CMSIS
- *   LED5 - PA6  (D12, external) - CMSIS
- *   LED6 - PA7  (D11, external) - CMSIS
- *   Button 1 - PC13 (board B1): blinking frequency UP   (3 levels)
- *   Button 2 - PA3  (A0, HW-483): blinking frequency DOWN (3 levels)
- *   Button 3 - PC0  (A1):
- *       short press - mode ON: turns on the next LED (up to 6)
- *                     mode OFF: turns off one LED
- *       hold        - switches the mode ON <-> OFF (once per hold)
- *
- * Time is counted in main loop ticks (about 1 ms each, busy-wait delay).
- * If blinking is too fast or too slow, change TICK_LOOPS.
- * Do not hold the buttons while powering the board.
- */
+#define RANGE_COUNT  3U   // 3 диапазона частот всего
+#define FREQ_COUNT   3U   // Количество частот в каждом диапазоне 
 
-/* ---- Custom defines for LED2 (PB7) ---- */
-#define MY_GPIOB_MODER          (*(volatile uint32_t*)(0x40020400UL + 0x00UL))
-#define MY_GPIOB_OTYPER         (*(volatile uint32_t*)(0x40020400UL + 0x04UL))
-#define MY_GPIOB_OSPEEDR        (*(volatile uint32_t*)(0x40020400UL + 0x08UL))
-#define MY_GPIOB_PUPDR          (*(volatile uint32_t*)(0x40020400UL + 0x0CUL))
-#define MY_GPIOB_BSRR           (*(volatile uint32_t*)(0x40020400UL + 0x18UL))
+static const uint16_t BlinkHalfPeriodMs[RANGE_COUNT][FREQ_COUNT] = {  // двумерный массив: диапазон x частота
+    {1250U, 385U, 250U},   // 0.4 Гц (1250 мс), 1.3 Гц (385 мс), 2.0 Гц (250 мс)
+    { 833U, 313U, 227U},   // 0.6 Гц (833 мс), 1.6 Гц (313 мс), 2.2 Гц (227 мс)
+    { 625U, 263U, 200U}    // 0.8 Гц (625 мс), 1.9 Гц (263 мс), 2.5 Гц (200 мс)
+};
 
-#define MY_PIN7_MODE_OUT        0x00004000UL
-#define MY_PIN7_OTYPE_PP_MASK   0xFFFFFF7FUL
-#define MY_PIN7_OSPEED_MID      0x00004000UL
-#define MY_PIN7_PUPDR_NONE_MASK 0xFFFF3FFFUL
-#define MY_PIN7_SET             0x00000080UL
-#define MY_PIN7_RESET           0x00800000UL
+// Глобальные переменные для вьювера
+volatile uint8_t LedsEnabled = 0;              // Сколько светодиодов включено (0..6)
+volatile uint8_t SelectedLed = 0;              // Светодиод, выбранный для настройки частоты (0..5)
+volatile uint8_t RangeIndex  = 0;              // Номер диапазона частот (0..2)
+volatile uint8_t FreqIndex[LED_COUNT];         // Номер частоты каждого светодиода (0..2)
+volatile uint8_t LedPhase[LED_COUNT];          // Фаза мерцания каждого светодиода: 1 - горит, 0 - погашен
+static uint32_t LastToggle[LED_COUNT];         // Время последнего переключения фазы каждого светодиода (в мс)
 
-#define MY_SET_BITS(REG, MASK)  ((REG) |= (MASK))
-#define MY_CLR_BITS(REG, MASK)  ((REG) &= (MASK))
+volatile uint8_t  Debug_LedPhase_0 = 0;  // Фаза LED0 для STMViewer 
+volatile uint8_t  Debug_LedPhase_1 = 0;  // Фаза LED1 для STMViewer
+volatile uint8_t  Debug_LedPhase_2 = 0;  // Фаза LED2 для STMViewer
+volatile uint8_t  Debug_LedPhase_3 = 0;  // Фаза LED3 для STMViewer
+volatile uint8_t  Debug_LedPhase_4 = 0;  // Фаза LED4 для STMViewer
+volatile uint8_t  Debug_LedPhase_5 = 0;  // Фаза LED5 для STMViewer
+volatile uint16_t Debug_SelectedHalfPeriod = 0; // Текущий полупериод выбранного светодиода (для проверки частоты)
 
-/* ---- Settings ---- */
-#define LEDS_COUNT          6U
-#define TICK_LOOPS          2000UL    /* one tick, about 1 ms at 16 MHz */
-#define DEBOUNCE_TICKS      20U       /* press is accepted after 20 ticks */
-#define HOLD_START_TICKS    600U      /* hold button 3 this long to switch the mode */
-
-/* Half-period of blinking for levels 1, 2, 3 (in ticks): about 1, 2, 4 Hz */
-static const uint16_t half_period[3] = {500U, 250U, 125U};
-
-/* Variables for STMViewer */
-volatile uint8_t flag        = 0;   /* 1 while any button is pressed */
-volatile uint8_t freq_level  = 1;   /* blinking frequency level (1..3) */
-volatile uint8_t leds_on     = 1;   /* how many LEDs take part in blinking */
-volatile uint8_t blink_state = 1;   /* 1 - LEDs are lit now, 0 - dark */
-volatile uint8_t btn3_mode   = 0;   /* 0 - button 3 adds LEDs, 1 - removes */
-
-static uint8_t  btn_idle[3] = {0, 0, 0};
-static uint16_t held[3]     = {0, 0, 0};
-static uint16_t blink_cnt   = 0;
-
-static void delay(volatile uint32_t ticks)
+static void Led_Restart(uint8_t i)  // Функция сброса фазы мерцания светодиода (начинает с "горит")
 {
-    while (ticks--) { }
+    LedPhase[i]   = 1;  // Устанавливаем фазу в 1 (светодиод начинает с состояния "горит")
+    LastToggle[i] = SysTickMs;  // Запоминаем текущее время как момент последнего переключения
 }
 
-static void GPIO_Ini(void)
+static uint8_t Btn_TakeEvent(uint8_t b)  // Функция чтения и сброса события кнопки (атомарная операция)
 {
-    /* Clocks for GPIOA, GPIOB, GPIOC */
-    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOAEN | RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN);
-    (void)READ_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOAEN);
-
-    /* LED1: PB0, direct memory access */
-    *(volatile uint32_t*)(0x40020400UL + 0x00UL) |= 0x00000001UL;
-    *(volatile uint32_t*)(0x40020400UL + 0x04UL) &= 0xFFFFFFFEUL;
-    *(volatile uint32_t*)(0x40020400UL + 0x08UL) |= 0x00000001UL;
-    *(volatile uint32_t*)(0x40020400UL + 0x0CUL) &= 0xFFFFFFFCUL;
-
-    /* LED2: PB7, custom defines */
-    MY_SET_BITS(MY_GPIOB_MODER,   MY_PIN7_MODE_OUT);
-    MY_CLR_BITS(MY_GPIOB_OTYPER,  MY_PIN7_OTYPE_PP_MASK);
-    MY_SET_BITS(MY_GPIOB_OSPEEDR, MY_PIN7_OSPEED_MID);
-    MY_CLR_BITS(MY_GPIOB_PUPDR,   MY_PIN7_PUPDR_NONE_MASK);
-
-    /* LED3: PB14, CMSIS */
-    SET_BIT(GPIOB->MODER,    GPIO_MODER_MODE14_0);
-    CLEAR_BIT(GPIOB->OTYPER, GPIO_OTYPER_OT_14);
-    SET_BIT(GPIOB->OSPEEDR,  GPIO_OSPEEDER_OSPEEDR14_0);
-    CLEAR_BIT(GPIOB->PUPDR,  GPIO_PUPDR_PUPDR14);
-
-    /* LED4: PA5 (D13), CMSIS */
-    SET_BIT(GPIOA->MODER,    GPIO_MODER_MODE5_0);
-    CLEAR_BIT(GPIOA->OTYPER, GPIO_OTYPER_OT_5);
-    SET_BIT(GPIOA->OSPEEDR,  GPIO_OSPEEDER_OSPEEDR5_0);
-    CLEAR_BIT(GPIOA->PUPDR,  GPIO_PUPDR_PUPDR5);
-
-    /* LED5: PA6 (D12), CMSIS */
-    SET_BIT(GPIOA->MODER,    GPIO_MODER_MODE6_0);
-    CLEAR_BIT(GPIOA->OTYPER, GPIO_OTYPER_OT_6);
-    SET_BIT(GPIOA->OSPEEDR,  GPIO_OSPEEDER_OSPEEDR6_0);
-    CLEAR_BIT(GPIOA->PUPDR,  GPIO_PUPDR_PUPDR6);
-
-    /* LED6: PA7 (D11), CMSIS */
-    SET_BIT(GPIOA->MODER,    GPIO_MODER_MODE7_0);
-    CLEAR_BIT(GPIOA->OTYPER, GPIO_OTYPER_OT_7);
-    SET_BIT(GPIOA->OSPEEDR,  GPIO_OSPEEDER_OSPEEDR7_0);
-    CLEAR_BIT(GPIOA->PUPDR,  GPIO_PUPDR_PUPDR7);
-
-    /* Button 1: PC13, input (pull-down is on the board) */
-
-    /* Button 2: PA3 (A0), input, pull-down */
-    SET_BIT(GPIOA->PUPDR, GPIO_PUPDR_PUPDR3_1);
-
-    /* Button 3: PC0 (A1), input, pull-down */
-    SET_BIT(GPIOC->PUPDR, GPIO_PUPDR_PUPDR0_1);
+    __disable_irq();  // Запрещаем прерывания (чтобы SysTick не изменил BtnEvent во время чтения)
+    uint8_t e = BtnEvent[b];  // Читаем событие
+    BtnEvent[b] = BTN_EVENT_NONE;  // Сбрасываем событие
+    __enable_irq();  // Разрешаем прерывания
+    return e;  // Возвращаем событие
 }
 
-/* Turn on the first "count" LEDs, turn off the rest */
-static void Leds_Set(uint8_t count)
+int main(void)  // Главная функция программы 
 {
-    /* LED1 - PB0, direct memory access */
-    if (count >= 1) { *(volatile uint32_t*)(0x40020400UL + 0x18UL) = 0x00000001UL; }
-    else            { *(volatile uint32_t*)(0x40020400UL + 0x18UL) = 0x00010000UL; }
+    RCC_Ini();        // Инициализация тактирования 
+    GPIO_Ini();       // Инициализация портов GPIO 
+    EXTI_ITR_Ini();   // Инициализация прерываний по кнопкам 
+    SysTick_Init();   // Инициализация системного таймера 
 
-    /* LED2 - PB7, custom defines */
-    if (count >= 2) { MY_GPIOB_BSRR = MY_PIN7_SET; }
-    else            { MY_GPIOB_BSRR = MY_PIN7_RESET; }
-
-    /* LED3 - PB14, CMSIS */
-    if (count >= 3) { WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BS14); }
-    else            { WRITE_REG(GPIOB->BSRR, GPIO_BSRR_BR14); }
-
-    /* LED4 - PA5, CMSIS */
-    if (count >= 4) { WRITE_REG(GPIOA->BSRR, GPIO_BSRR_BS5); }
-    else            { WRITE_REG(GPIOA->BSRR, GPIO_BSRR_BR5); }
-
-    /* LED5 - PA6, CMSIS */
-    if (count >= 5) { WRITE_REG(GPIOA->BSRR, GPIO_BSRR_BS6); }
-    else            { WRITE_REG(GPIOA->BSRR, GPIO_BSRR_BR6); }
-
-    /* LED6 - PA7, CMSIS */
-    if (count >= 6) { WRITE_REG(GPIOA->BSRR, GPIO_BSRR_BS7); }
-    else            { WRITE_REG(GPIOA->BSRR, GPIO_BSRR_BR7); }
-}
-
-/* Raw level of button n (0..2), CMSIS */
-static uint8_t Btn_Raw(uint8_t n)
-{
-    if (n == 0) { return (READ_BIT(GPIOC->IDR, GPIO_IDR_IDR_13) != 0) ? 1 : 0; }
-    if (n == 1) { return (READ_BIT(GPIOA->IDR, GPIO_IDR_IDR_3)  != 0) ? 1 : 0; }
-    return (READ_BIT(GPIOC->IDR, GPIO_IDR_IDR_0) != 0) ? 1 : 0;
-}
-
-/* Show the change at once (start of a lit phase) */
-static void Show_Now(void)
-{
-    blink_state = 1;
-    blink_cnt = 0;
-}
-
-int main(void)
-{
-    uint8_t  n;
-    uint16_t prev_held3;
-
-    GPIO_Ini();
-    Leds_Set(0);
-
-    /* Remember idle level of the buttons */
-    delay(TICK_LOOPS * 20UL);
-    btn_idle[0] = 0;
-    btn_idle[1] = Btn_Raw(1);
-    btn_idle[2] = Btn_Raw(2);
-
-    while (1)
-    {
-        delay(TICK_LOOPS);                    /* one tick, about 1 ms */
-
-        prev_held3 = held[2];
-
-        /* ---- Count how long each button is held ---- */
-        for (n = 0; n < 3; n++)
-        {
-            if (Btn_Raw(n) != btn_idle[n])
-            {
-                if (held[n] < 65000U) { held[n]++; }
-            }
-            else
-            {
-                held[n] = 0;
-            }
-        }
-        flag = ((held[0] != 0) || (held[1] != 0) || (held[2] != 0)) ? 1 : 0;
-
-        /* ---- Button 1: frequency up ---- */
-        if (held[0] == DEBOUNCE_TICKS)
-        {
-            if (freq_level < 3) { freq_level++; }
-        }
-
-        /* ---- Button 2: frequency down ---- */
-        if (held[1] == DEBOUNCE_TICKS)
-        {
-            if (freq_level > 1) { freq_level--; }
-        }
-
-        /* ---- Button 3: short press - one action, hold - switch the mode ---- */
-        if ((held[2] == 0) && (prev_held3 >= DEBOUNCE_TICKS) && (prev_held3 < HOLD_START_TICKS))
-        {
-            /* released after a short press */
-            if (btn3_mode == 0)
-            {
-                if (leds_on < LEDS_COUNT) { leds_on++; }
-            }
-            else
-            {
-                if (leds_on > 0) { leds_on--; }
-            }
-            Show_Now();
-        }
-
-        if (held[2] == HOLD_START_TICKS)
-        {
-            /* long hold: switch ON <-> OFF once, no LED changes */
-            btn3_mode = (uint8_t)(btn3_mode ^ 1U);
-        }
-
-        /* -
-
-
---- Blinking without timer: count ticks ---- */
-        blink_cnt++;
-        if (blink_cnt >= half_period[freq_level - 1U])
-        {
-            blink_cnt = 0;
-            blink_state = (uint8_t)(blink_state ^ 1U);
-        }
-
-        if (blink_state != 0) { Leds_Set(leds_on); }
-        else                  { Leds_Set(0); }
+    for (uint8_t i = 0; i < LED_COUNT; i++) {  // Цикл инициализации всех 6 светодиодов
+        FreqIndex[i] = 0;  // Устанавливаем частоту по умолчанию (индекс 0 - самая низкая)
+        Led_Restart(i);    // Сбрасываем фазу мерцания (начинает с "горит")
     }
-}
 
+    while (1)  // Бесконечный цикл основной программы
+    {
+        // Кнопка 1 (PC13)
+        switch (Btn_TakeEvent(BTN_1)) {  // Забираем событие кнопки 1 
+        case BTN_EVENT_SHORT:            // Короткое нажатие: включить следующий светодиод 
+            if (LedsEnabled < LED_COUNT) {  // Если ещё не все светодиоды включены
+                Led_Restart(LedsEnabled);   // Новый светодиод стартует с фазы "горит" (сброс таймера мерцания)
+                LedsEnabled++;  // Увеличиваем счётчик включенных светодиодов
+            } else {  // Если все 6 уже включены
+                LedsEnabled = 0;  // Выключаем все (сброс счётчика)
+            }
+            break;  
+        case BTN_EVENT_HOLD:  // Удержание 2 сек: сменить частоту выбранного светодиода
+            FreqIndex[SelectedLed] = (uint8_t)((FreqIndex[SelectedLed] + 1U) % FREQ_COUNT);  // Циклически меняем индекс частоты (0-1-2-0)
+            Led_Restart(SelectedLed);  // Сбрасываем фазу мерцания выбранного светодиода
+            break;  
+        default:  // Если события нет (BTN_EVENT_NONE)
+            break;  // Ничего не делаем
+        }
+
+        // Кнопка 2 (PF15)
+        switch (Btn_TakeEvent(BTN_2)) {  // Забираем событие кнопки 2 
+        case BTN_EVENT_SHORT:           // Короткое нажатие: выбрать следующий светодиод для настройки
+            SelectedLed = (uint8_t)((SelectedLed + 1U) % LED_COUNT);  // Циклически меняем выбранный светодиод (0-1-...-5->0)
+            break;  // 
+
+        case BTN_EVENT_HOLD:    // Удержание 2 сек: сменить диапазон частот
+            RangeIndex = (uint8_t)((RangeIndex + 1U) % RANGE_COUNT);  // Циклически меняем диапазон (0-1-2-0)
+            break;  // Выход из switch
+
+        default:  // Если события нет
+            break;  // Ничего не делаем
+        }
+
+        // Мерцание и вывод
+        for (uint8_t i = 0; i < LED_COUNT; i++) {  // Цикл по всем 6 светодиодам
+            uint16_t half = BlinkHalfPeriodMs[RangeIndex][FreqIndex[i]];  // Получаем полупериод мерцания по диапазону и частоте)
+            if (SysTickMs - LastToggle[i] >= half) {  // Если прошло время полупериода с последнего переключения
+                LastToggle[i] += half;  // Сдвигаем время последнего переключения (+=, а не =, чтобы не накапливать ошибку)
+                LedPhase[i] = !LedPhase[i];  // Инвертируем фазу (горит - погашен, погашен - горит)
+            }
+
+            if (i < LedsEnabled && LedPhase[i]) Led_On(i);  // Если светодиод активен и фаза = 1, включаем
+            else                                Led_Off(i); // Иначе (неактивен или фаза = 0) выключаем
+        }
+
+        // ОБНОВЛЕНИЕ ПЕРЕМЕННЫХ ДЛЯ ВЬЮВЕРА
+        Debug_LedPhase_0 = LedPhase[0];  // Копируем фазу LED0 в плоскую переменную для вьювера
+        Debug_LedPhase_1 = LedPhase[1];  // Копируем фазу LED1
+        Debug_LedPhase_2 = LedPhase[2];  // Копируем фазу LED2
+        Debug_LedPhase_3 = LedPhase[3];  // Копируем фазу LED3
+        Debug_LedPhase_4 = LedPhase[4];  // Копируем фазу LED4
+        Debug_LedPhase_5 = LedPhase[5];  // Копируем фазу LED5
+        
+        // Сохраняем полупериод именно того светодиода, который сейчас выбран
+        Debug_SelectedHalfPeriod = BlinkHalfPeriodMs[RangeIndex][FreqIndex[SelectedLed]];  // Текущий полупериод выбранного LED
+}

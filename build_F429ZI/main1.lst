@@ -1,0 +1,810 @@
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"main1.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/main1.c"
+  20              		.section	.text.Leds_Update,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	Leds_Update:
+  27              	.LFB130:
+   1:Core/Src/main1.c **** /*
+   2:Core/Src/main1.c ****  * Вариант 8. Светодиоды - 6 шт., кнопка - 1 шт. (PC13).
+   3:Core/Src/main1.c ****  *  1 функция: кратковременное нажатие (< 2 с) - включается
+   4:Core/Src/main1.c ****  *             предыдущий гаснет; после 6-го снова 1-й.
+   5:Core/Src/main1.c ****  *  2 функция: удержание 2 с - частота мерцания 0.3 -> 1.5 -> 2.2 -
+   6:Core/Src/main1.c ****  *  3 функция: удержание 4 с - режим "мерцание" <-> "постоянн
+   7:Core/Src/main1.c ****  *             В режиме свечения 2 функция не работает.
+   8:Core/Src/main1.c ****  */
+   9:Core/Src/main1.c **** #include <init1.h>       // Исправлено с init1.h на init.h (стандартное и�
+  10:Core/Src/main1.c **** #include <it_handlers1.h> // Исправлено с it_handlers1.h на it_handlers.h
+  11:Core/Src/main1.c **** 
+  12:Core/Src/main1.c **** #define MODE_BLINK   0U
+  13:Core/Src/main1.c **** #define MODE_STEADY  1U
+  14:Core/Src/main1.c **** #define FREQ_COUNT   3U
+  15:Core/Src/main1.c **** 
+  16:Core/Src/main1.c **** /* Полупериоды мерцания, мс: T/2 = 1000 / (2 * f) */
+  17:Core/Src/main1.c **** static const uint16_t BlinkHalfPeriodMs[FREQ_COUNT] = {
+  18:Core/Src/main1.c ****     1667U,   // 0.3 Гц (Полный период ~3334 мс)
+  19:Core/Src/main1.c ****      333U,   // 1.5 Гц (Полный период ~666 мс)
+  20:Core/Src/main1.c ****      227U    // 2.2 Гц (Полный период ~454 мс)
+  21:Core/Src/main1.c **** };
+  22:Core/Src/main1.c **** 
+  23:Core/Src/main1.c **** /* Глобальные переменные логики */
+  24:Core/Src/main1.c **** volatile uint8_t LedIndex  = 0;           // Номер активного светодиода (0.
+  25:Core/Src/main1.c **** volatile uint8_t FreqIndex = 0;           // Номер частоты (0..2)
+  26:Core/Src/main1.c **** volatile uint8_t Mode      = MODE_BLINK;  // Режим работы
+  27:Core/Src/main1.c **** volatile uint8_t LedPhase  = 1;           // Фаза мерцания: 1 - горит, 0 - пог�
+  28:Core/Src/main1.c **** 
+  29:Core/Src/main1.c **** /* ======================================================================
+  30:Core/Src/main1.c ****  * ДОБАВЛЕНО ДЛЯ ОТЛАДКИ В STMVIEWER
+  31:Core/Src/main1.c ****  * ====================================================================== */
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 2
+
+
+  32:Core/Src/main1.c **** volatile uint8_t  Debug_LedPhase = 0;             // Текущая фаза (меандр 0/1)
+  33:Core/Src/main1.c **** volatile uint16_t Debug_HalfPeriod = 0;           // Текущий полупериод в мс (�
+  34:Core/Src/main1.c **** volatile uint8_t  Debug_Mode = 0;                 // 0 = мерцание, 1 = постоянное
+  35:Core/Src/main1.c **** volatile uint8_t  Debug_LedIndex = 0;             // Какой светодиод сейчас а�
+  36:Core/Src/main1.c **** /* ====================================================================== */
+  37:Core/Src/main1.c **** 
+  38:Core/Src/main1.c **** static void Leds_Update(void)
+  39:Core/Src/main1.c **** {
+  28              		.loc 1 39 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 10B5     		push	{r4, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 4, -8
+  36              		.cfi_offset 14, -4
+  40:Core/Src/main1.c ****     for (uint8_t i = 0; i < LED_COUNT; i++) {
+  37              		.loc 1 40 5 view .LVU1
+  38              	.LBB8:
+  39              		.loc 1 40 10 view .LVU2
+  40              	.LVL0:
+  41              		.loc 1 40 18 is_stmt 0 view .LVU3
+  42 0002 0024     		movs	r4, #0
+  43              		.loc 1 40 5 view .LVU4
+  44 0004 04E0     		b	.L2
+  45              	.LVL1:
+  46              	.L3:
+  41:Core/Src/main1.c ****         if (i == LedIndex && LedPhase) Led_On(i);
+  42:Core/Src/main1.c ****         else                           Led_Off(i);
+  47              		.loc 1 42 40 is_stmt 1 view .LVU5
+  48 0006 2046     		mov	r0, r4
+  49 0008 FFF7FEFF 		bl	Led_Off
+  50              	.LVL2:
+  51              	.L4:
+  40:Core/Src/main1.c ****     for (uint8_t i = 0; i < LED_COUNT; i++) {
+  52              		.loc 1 40 41 discriminator 2 view .LVU6
+  53 000c 0134     		adds	r4, r4, #1
+  54              	.LVL3:
+  40:Core/Src/main1.c ****     for (uint8_t i = 0; i < LED_COUNT; i++) {
+  55              		.loc 1 40 41 is_stmt 0 discriminator 2 view .LVU7
+  56 000e E4B2     		uxtb	r4, r4
+  57              	.LVL4:
+  58              	.L2:
+  40:Core/Src/main1.c ****     for (uint8_t i = 0; i < LED_COUNT; i++) {
+  59              		.loc 1 40 27 is_stmt 1 discriminator 1 view .LVU8
+  60 0010 052C     		cmp	r4, #5
+  61 0012 0CD8     		bhi	.L7
+  41:Core/Src/main1.c ****         if (i == LedIndex && LedPhase) Led_On(i);
+  62              		.loc 1 41 9 view .LVU9
+  41:Core/Src/main1.c ****         if (i == LedIndex && LedPhase) Led_On(i);
+  63              		.loc 1 41 15 is_stmt 0 view .LVU10
+  64 0014 064B     		ldr	r3, .L8
+  65 0016 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  66 0018 DBB2     		uxtb	r3, r3
+  41:Core/Src/main1.c ****         if (i == LedIndex && LedPhase) Led_On(i);
+  67              		.loc 1 41 12 view .LVU11
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 3
+
+
+  68 001a A342     		cmp	r3, r4
+  69 001c F3D1     		bne	.L3
+  41:Core/Src/main1.c ****         if (i == LedIndex && LedPhase) Led_On(i);
+  70              		.loc 1 41 27 discriminator 1 view .LVU12
+  71 001e 054B     		ldr	r3, .L8+4
+  72 0020 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  73 0022 002B     		cmp	r3, #0
+  74 0024 EFD0     		beq	.L3
+  41:Core/Src/main1.c ****         if (i == LedIndex && LedPhase) Led_On(i);
+  75              		.loc 1 41 40 is_stmt 1 discriminator 2 view .LVU13
+  76 0026 2046     		mov	r0, r4
+  77 0028 FFF7FEFF 		bl	Led_On
+  78              	.LVL5:
+  41:Core/Src/main1.c ****         if (i == LedIndex && LedPhase) Led_On(i);
+  79              		.loc 1 41 40 is_stmt 0 view .LVU14
+  80 002c EEE7     		b	.L4
+  81              	.L7:
+  82              	.LBE8:
+  43:Core/Src/main1.c ****     }
+  44:Core/Src/main1.c **** }
+  83              		.loc 1 44 1 view .LVU15
+  84 002e 10BD     		pop	{r4, pc}
+  85              	.LVL6:
+  86              	.L9:
+  87              		.loc 1 44 1 view .LVU16
+  88              		.align	2
+  89              	.L8:
+  90 0030 00000000 		.word	LedIndex
+  91 0034 00000000 		.word	LedPhase
+  92              		.cfi_endproc
+  93              	.LFE130:
+  95              		.section	.text.main,"ax",%progbits
+  96              		.align	1
+  97              		.global	main
+  98              		.syntax unified
+  99              		.thumb
+ 100              		.thumb_func
+ 102              	main:
+ 103              	.LFB131:
+  45:Core/Src/main1.c **** 
+  46:Core/Src/main1.c **** int main(void)
+  47:Core/Src/main1.c **** {
+ 104              		.loc 1 47 1 is_stmt 1 view -0
+ 105              		.cfi_startproc
+ 106              		@ args = 0, pretend = 0, frame = 0
+ 107              		@ frame_needed = 0, uses_anonymous_args = 0
+ 108 0000 10B5     		push	{r4, lr}
+ 109              	.LCFI1:
+ 110              		.cfi_def_cfa_offset 8
+ 111              		.cfi_offset 4, -8
+ 112              		.cfi_offset 14, -4
+  48:Core/Src/main1.c ****     RCC_Ini();        // Тактирование 180 МГц
+ 113              		.loc 1 48 5 view .LVU18
+ 114 0002 FFF7FEFF 		bl	RCC_Ini
+ 115              	.LVL7:
+  49:Core/Src/main1.c ****     GPIO_Ini();       // Светодиоды и кнопка
+ 116              		.loc 1 49 5 view .LVU19
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 4
+
+
+ 117 0006 FFF7FEFF 		bl	GPIO_Ini
+ 118              	.LVL8:
+  50:Core/Src/main1.c ****     EXTI_ITR_Ini();   // Прерывание по кнопке
+ 119              		.loc 1 50 5 view .LVU20
+ 120 000a FFF7FEFF 		bl	EXTI_ITR_Ini
+ 121              	.LVL9:
+  51:Core/Src/main1.c ****     SysTick_Init();   // Системный таймер 1 мс
+ 122              		.loc 1 51 5 view .LVU21
+ 123 000e FFF7FEFF 		bl	SysTick_Init
+ 124              	.LVL10:
+  52:Core/Src/main1.c **** 
+  53:Core/Src/main1.c ****     uint32_t lastToggle = SysTickMs;
+ 125              		.loc 1 53 5 view .LVU22
+ 126              		.loc 1 53 14 is_stmt 0 view .LVU23
+ 127 0012 3D4B     		ldr	r3, .L22
+ 128 0014 1C68     		ldr	r4, [r3]
+ 129              	.LVL11:
+  54:Core/Src/main1.c ****     Leds_Update();
+ 130              		.loc 1 54 5 is_stmt 1 view .LVU24
+ 131 0016 FFF7FEFF 		bl	Leds_Update
+ 132              	.LVL12:
+ 133 001a 3AE0     		b	.L18
+ 134              	.LVL13:
+ 135              	.L21:
+ 136              	.LBB9:
+  55:Core/Src/main1.c **** 
+  56:Core/Src/main1.c ****     while (1)
+  57:Core/Src/main1.c ****     {
+  58:Core/Src/main1.c ****         /* --- Забираем событие кнопки (атомарно) --- */
+  59:Core/Src/main1.c ****         __disable_irq();
+  60:Core/Src/main1.c ****         uint8_t event = BtnEvent;
+  61:Core/Src/main1.c ****         BtnEvent = BTN_EVENT_NONE;
+  62:Core/Src/main1.c ****         __enable_irq();
+  63:Core/Src/main1.c **** 
+  64:Core/Src/main1.c ****         switch (event) {
+  65:Core/Src/main1.c ****         case BTN_EVENT_SHORT:                        // 1 функция
+  66:Core/Src/main1.c ****             LedIndex = (uint8_t)((LedIndex + 1U) % LED_COUNT);
+ 137              		.loc 1 66 13 view .LVU25
+ 138              		.loc 1 66 44 is_stmt 0 view .LVU26
+ 139 001c 3B49     		ldr	r1, .L22+4
+ 140 001e 0A78     		ldrb	r2, [r1]	@ zero_extendqisi2
+ 141 0020 0132     		adds	r2, r2, #1
+ 142              		.loc 1 66 50 view .LVU27
+ 143 0022 03F1AA33 		add	r3, r3, #-1431655766
+ 144              	.LVL14:
+ 145              		.loc 1 66 50 view .LVU28
+ 146 0026 A3FB0203 		umull	r0, r3, r3, r2
+ 147              	.LVL15:
+ 148              		.loc 1 66 50 view .LVU29
+ 149 002a 9B08     		lsrs	r3, r3, #2
+ 150 002c 03EB4303 		add	r3, r3, r3, lsl #1
+ 151 0030 5800     		lsls	r0, r3, #1
+ 152 0032 131A     		subs	r3, r2, r0
+ 153              		.loc 1 66 24 view .LVU30
+ 154 0034 DBB2     		uxtb	r3, r3
+ 155              		.loc 1 66 22 view .LVU31
+ 156 0036 0B70     		strb	r3, [r1]
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 5
+
+
+  67:Core/Src/main1.c ****             LedPhase = 1;                            // Новый светодиод сразу з
+ 157              		.loc 1 67 13 is_stmt 1 view .LVU32
+ 158              		.loc 1 67 22 is_stmt 0 view .LVU33
+ 159 0038 354B     		ldr	r3, .L22+8
+ 160 003a 0122     		movs	r2, #1
+ 161 003c 1A70     		strb	r2, [r3]
+  68:Core/Src/main1.c ****             lastToggle = SysTickMs;
+ 162              		.loc 1 68 13 is_stmt 1 view .LVU34
+ 163              		.loc 1 68 24 is_stmt 0 view .LVU35
+ 164 003e 324B     		ldr	r3, .L22
+ 165 0040 1C68     		ldr	r4, [r3]
+ 166              	.LVL16:
+  69:Core/Src/main1.c ****             break;
+ 167              		.loc 1 69 13 is_stmt 1 view .LVU36
+ 168              	.L13:
+  70:Core/Src/main1.c **** 
+  71:Core/Src/main1.c ****         case BTN_EVENT_HOLD_2S:                      // 2 функция
+  72:Core/Src/main1.c ****             if (Mode == MODE_BLINK) {
+  73:Core/Src/main1.c ****                 FreqIndex = (uint8_t)((FreqIndex + 1U) % FREQ_COUNT);
+  74:Core/Src/main1.c ****                 LedPhase = 1;
+  75:Core/Src/main1.c ****                 lastToggle = SysTickMs;
+  76:Core/Src/main1.c ****             }
+  77:Core/Src/main1.c ****             break;
+  78:Core/Src/main1.c **** 
+  79:Core/Src/main1.c ****         case BTN_EVENT_HOLD_4S:                      // 3 функция
+  80:Core/Src/main1.c ****             Mode = (Mode == MODE_BLINK) ? MODE_STEADY : MODE_BLINK;
+  81:Core/Src/main1.c ****             LedPhase = 1;
+  82:Core/Src/main1.c ****             lastToggle = SysTickMs;
+  83:Core/Src/main1.c ****             break;
+  84:Core/Src/main1.c **** 
+  85:Core/Src/main1.c ****         default:
+  86:Core/Src/main1.c ****             break;
+  87:Core/Src/main1.c ****         }
+  88:Core/Src/main1.c **** 
+  89:Core/Src/main1.c ****         /* --- Мерцание --- */
+  90:Core/Src/main1.c ****         if (Mode == MODE_BLINK) {
+ 169              		.loc 1 90 9 view .LVU37
+ 170              		.loc 1 90 18 is_stmt 0 view .LVU38
+ 171 0042 344B     		ldr	r3, .L22+12
+ 172 0044 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 173              		.loc 1 90 12 view .LVU39
+ 174 0046 002B     		cmp	r3, #0
+ 175 0048 56D1     		bne	.L15
+ 176              	.LBB10:
+  91:Core/Src/main1.c ****             uint16_t current_half = BlinkHalfPeriodMs[FreqIndex]; // Запоминаем теку�
+ 177              		.loc 1 91 13 is_stmt 1 view .LVU40
+ 178              		.loc 1 91 54 is_stmt 0 view .LVU41
+ 179 004a 334B     		ldr	r3, .L22+16
+ 180 004c 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ 181              		.loc 1 91 22 view .LVU42
+ 182 004e 334B     		ldr	r3, .L22+20
+ 183 0050 33F81220 		ldrh	r2, [r3, r2, lsl #1]
+ 184              	.LVL17:
+  92:Core/Src/main1.c ****             
+  93:Core/Src/main1.c ****             if (SysTickMs - lastToggle >= current_half) {
+ 185              		.loc 1 93 13 is_stmt 1 view .LVU43
+ 186              		.loc 1 93 27 is_stmt 0 view .LVU44
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 6
+
+
+ 187 0054 2C4B     		ldr	r3, .L22
+ 188 0056 1B68     		ldr	r3, [r3]
+ 189 0058 1B1B     		subs	r3, r3, r4
+ 190              		.loc 1 93 16 view .LVU45
+ 191 005a 9342     		cmp	r3, r2
+ 192 005c 06D3     		bcc	.L16
+  94:Core/Src/main1.c ****                 lastToggle += current_half;
+ 193              		.loc 1 94 17 is_stmt 1 view .LVU46
+ 194              		.loc 1 94 28 is_stmt 0 view .LVU47
+ 195 005e 1444     		add	r4, r4, r2
+ 196              	.LVL18:
+  95:Core/Src/main1.c ****                 LedPhase = !LedPhase;
+ 197              		.loc 1 95 17 is_stmt 1 view .LVU48
+ 198              		.loc 1 95 28 is_stmt 0 view .LVU49
+ 199 0060 2B49     		ldr	r1, .L22+8
+ 200 0062 0B78     		ldrb	r3, [r1]	@ zero_extendqisi2
+ 201 0064 B3FA83F3 		clz	r3, r3
+ 202 0068 5B09     		lsrs	r3, r3, #5
+ 203              		.loc 1 95 26 view .LVU50
+ 204 006a 0B70     		strb	r3, [r1]
+ 205              	.L16:
+  96:Core/Src/main1.c ****             }
+  97:Core/Src/main1.c ****             Debug_HalfPeriod = current_half; // Обновляем для STMViewer
+ 206              		.loc 1 97 13 is_stmt 1 view .LVU51
+ 207              		.loc 1 97 30 is_stmt 0 view .LVU52
+ 208 006c 2C4B     		ldr	r3, .L22+24
+ 209 006e 1A80     		strh	r2, [r3]	@ movhi
+ 210              	.LVL19:
+ 211              	.L17:
+ 212              		.loc 1 97 30 view .LVU53
+ 213              	.LBE10:
+  98:Core/Src/main1.c ****         } else {
+  99:Core/Src/main1.c ****             LedPhase = 1;                    // Постоянное свечение
+ 100:Core/Src/main1.c ****             Debug_HalfPeriod = 0;            // 0 означает, что мерцание вык�
+ 101:Core/Src/main1.c ****         }
+ 102:Core/Src/main1.c **** 
+ 103:Core/Src/main1.c ****         Leds_Update();
+ 214              		.loc 1 103 9 is_stmt 1 view .LVU54
+ 215 0070 FFF7FEFF 		bl	Leds_Update
+ 216              	.LVL20:
+ 104:Core/Src/main1.c **** 
+ 105:Core/Src/main1.c ****         /* --- Обновление переменных для STMViewer (в конце цикла
+ 106:Core/Src/main1.c ****         Debug_LedPhase = LedPhase;
+ 217              		.loc 1 106 9 view .LVU55
+ 218              		.loc 1 106 24 is_stmt 0 view .LVU56
+ 219 0074 264B     		ldr	r3, .L22+8
+ 220 0076 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 221 0078 DBB2     		uxtb	r3, r3
+ 222 007a 2A4A     		ldr	r2, .L22+28
+ 223 007c 1370     		strb	r3, [r2]
+ 107:Core/Src/main1.c ****         Debug_Mode = Mode;
+ 224              		.loc 1 107 9 is_stmt 1 view .LVU57
+ 225              		.loc 1 107 20 is_stmt 0 view .LVU58
+ 226 007e 254B     		ldr	r3, .L22+12
+ 227 0080 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 228 0082 DBB2     		uxtb	r3, r3
+ 229 0084 284A     		ldr	r2, .L22+32
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 7
+
+
+ 230 0086 1370     		strb	r3, [r2]
+ 108:Core/Src/main1.c ****         Debug_LedIndex = LedIndex;
+ 231              		.loc 1 108 9 is_stmt 1 view .LVU59
+ 232              		.loc 1 108 24 is_stmt 0 view .LVU60
+ 233 0088 204B     		ldr	r3, .L22+4
+ 234 008a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 235 008c DBB2     		uxtb	r3, r3
+ 236 008e 274A     		ldr	r2, .L22+36
+ 237 0090 1370     		strb	r3, [r2]
+ 238              	.LBE9:
+  56:Core/Src/main1.c ****     {
+ 239              		.loc 1 56 11 is_stmt 1 view .LVU61
+ 240              	.LVL21:
+ 241              	.L18:
+  56:Core/Src/main1.c ****     {
+ 242              		.loc 1 56 5 view .LVU62
+ 243              	.LBB15:
+  59:Core/Src/main1.c ****         uint8_t event = BtnEvent;
+ 244              		.loc 1 59 9 view .LVU63
+ 245              	.LBB11:
+ 246              	.LBI11:
+ 247              		.file 2 "CMSIS/Include/../include/cmsis_gcc.h"
+   1:CMSIS/Include/../include/cmsis_gcc.h **** /**************************************************************************//**
+   2:CMSIS/Include/../include/cmsis_gcc.h ****  * @file     cmsis_gcc.h
+   3:CMSIS/Include/../include/cmsis_gcc.h ****  * @brief    CMSIS compiler GCC header file
+   4:CMSIS/Include/../include/cmsis_gcc.h ****  * @version  V5.0.4
+   5:CMSIS/Include/../include/cmsis_gcc.h ****  * @date     09. April 2018
+   6:CMSIS/Include/../include/cmsis_gcc.h ****  ******************************************************************************/
+   7:CMSIS/Include/../include/cmsis_gcc.h **** /*
+   8:CMSIS/Include/../include/cmsis_gcc.h ****  * Copyright (c) 2009-2018 Arm Limited. All rights reserved.
+   9:CMSIS/Include/../include/cmsis_gcc.h ****  *
+  10:CMSIS/Include/../include/cmsis_gcc.h ****  * SPDX-License-Identifier: Apache-2.0
+  11:CMSIS/Include/../include/cmsis_gcc.h ****  *
+  12:CMSIS/Include/../include/cmsis_gcc.h ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  13:CMSIS/Include/../include/cmsis_gcc.h ****  * not use this file except in compliance with the License.
+  14:CMSIS/Include/../include/cmsis_gcc.h ****  * You may obtain a copy of the License at
+  15:CMSIS/Include/../include/cmsis_gcc.h ****  *
+  16:CMSIS/Include/../include/cmsis_gcc.h ****  * www.apache.org/licenses/LICENSE-2.0
+  17:CMSIS/Include/../include/cmsis_gcc.h ****  *
+  18:CMSIS/Include/../include/cmsis_gcc.h ****  * Unless required by applicable law or agreed to in writing, software
+  19:CMSIS/Include/../include/cmsis_gcc.h ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  20:CMSIS/Include/../include/cmsis_gcc.h ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  21:CMSIS/Include/../include/cmsis_gcc.h ****  * See the License for the specific language governing permissions and
+  22:CMSIS/Include/../include/cmsis_gcc.h ****  * limitations under the License.
+  23:CMSIS/Include/../include/cmsis_gcc.h ****  */
+  24:CMSIS/Include/../include/cmsis_gcc.h **** 
+  25:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef __CMSIS_GCC_H
+  26:CMSIS/Include/../include/cmsis_gcc.h **** #define __CMSIS_GCC_H
+  27:CMSIS/Include/../include/cmsis_gcc.h **** 
+  28:CMSIS/Include/../include/cmsis_gcc.h **** /* ignore some GCC warnings */
+  29:CMSIS/Include/../include/cmsis_gcc.h **** #pragma GCC diagnostic push
+  30:CMSIS/Include/../include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wsign-conversion"
+  31:CMSIS/Include/../include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wconversion"
+  32:CMSIS/Include/../include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wunused-parameter"
+  33:CMSIS/Include/../include/cmsis_gcc.h **** 
+  34:CMSIS/Include/../include/cmsis_gcc.h **** /* Fallback for __has_builtin */
+  35:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef __has_builtin
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 8
+
+
+  36:CMSIS/Include/../include/cmsis_gcc.h ****   #define __has_builtin(x) (0)
+  37:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  38:CMSIS/Include/../include/cmsis_gcc.h **** 
+  39:CMSIS/Include/../include/cmsis_gcc.h **** /* CMSIS compiler specific defines */
+  40:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __ASM
+  41:CMSIS/Include/../include/cmsis_gcc.h ****   #define __ASM                                  __asm
+  42:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  43:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __INLINE
+  44:CMSIS/Include/../include/cmsis_gcc.h ****   #define __INLINE                               inline
+  45:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  46:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __STATIC_INLINE
+  47:CMSIS/Include/../include/cmsis_gcc.h ****   #define __STATIC_INLINE                        static inline
+  48:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  49:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __STATIC_FORCEINLINE                 
+  50:CMSIS/Include/../include/cmsis_gcc.h ****   #define __STATIC_FORCEINLINE                   __attribute__((always_inline)) static inline
+  51:CMSIS/Include/../include/cmsis_gcc.h **** #endif                                           
+  52:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __NO_RETURN
+  53:CMSIS/Include/../include/cmsis_gcc.h ****   #define __NO_RETURN                            __attribute__((__noreturn__))
+  54:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  55:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __USED
+  56:CMSIS/Include/../include/cmsis_gcc.h ****   #define __USED                                 __attribute__((used))
+  57:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  58:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __WEAK
+  59:CMSIS/Include/../include/cmsis_gcc.h ****   #define __WEAK                                 __attribute__((weak))
+  60:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  61:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __PACKED
+  62:CMSIS/Include/../include/cmsis_gcc.h ****   #define __PACKED                               __attribute__((packed, aligned(1)))
+  63:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  64:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __PACKED_STRUCT
+  65:CMSIS/Include/../include/cmsis_gcc.h ****   #define __PACKED_STRUCT                        struct __attribute__((packed, aligned(1)))
+  66:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  67:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __PACKED_UNION
+  68:CMSIS/Include/../include/cmsis_gcc.h ****   #define __PACKED_UNION                         union __attribute__((packed, aligned(1)))
+  69:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  70:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32        /* deprecated */
+  71:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  72:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  73:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  74:CMSIS/Include/../include/cmsis_gcc.h ****   struct __attribute__((packed)) T_UINT32 { uint32_t v; };
+  75:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  76:CMSIS/Include/../include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32(x)                  (((struct T_UINT32 *)(x))->v)
+  77:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  78:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_WRITE
+  79:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  80:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  81:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  82:CMSIS/Include/../include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_WRITE { uint16_t v; };
+  83:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  84:CMSIS/Include/../include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_WRITE(addr, val)    (void)((((struct T_UINT16_WRITE *)(void *)(addr))-
+  85:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  86:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_READ
+  87:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  88:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  89:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  90:CMSIS/Include/../include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_READ { uint16_t v; };
+  91:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  92:CMSIS/Include/../include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_READ(addr)          (((const struct T_UINT16_READ *)(const void *)(add
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 9
+
+
+  93:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+  94:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_WRITE
+  95:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  96:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  97:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  98:CMSIS/Include/../include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_WRITE { uint32_t v; };
+  99:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 100:CMSIS/Include/../include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_WRITE(addr, val)    (void)((((struct T_UINT32_WRITE *)(void *)(addr))-
+ 101:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+ 102:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_READ
+ 103:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+ 104:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+ 105:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+ 106:CMSIS/Include/../include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_READ { uint32_t v; };
+ 107:CMSIS/Include/../include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 108:CMSIS/Include/../include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_READ(addr)          (((const struct T_UINT32_READ *)(const void *)(add
+ 109:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+ 110:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __ALIGNED
+ 111:CMSIS/Include/../include/cmsis_gcc.h ****   #define __ALIGNED(x)                           __attribute__((aligned(x)))
+ 112:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+ 113:CMSIS/Include/../include/cmsis_gcc.h **** #ifndef   __RESTRICT
+ 114:CMSIS/Include/../include/cmsis_gcc.h ****   #define __RESTRICT                             __restrict
+ 115:CMSIS/Include/../include/cmsis_gcc.h **** #endif
+ 116:CMSIS/Include/../include/cmsis_gcc.h **** 
+ 117:CMSIS/Include/../include/cmsis_gcc.h **** 
+ 118:CMSIS/Include/../include/cmsis_gcc.h **** /* ###########################  Core Function Access  ########################### */
+ 119:CMSIS/Include/../include/cmsis_gcc.h **** /** \ingroup  CMSIS_Core_FunctionInterface
+ 120:CMSIS/Include/../include/cmsis_gcc.h ****     \defgroup CMSIS_Core_RegAccFunctions CMSIS Core Register Access Functions
+ 121:CMSIS/Include/../include/cmsis_gcc.h ****   @{
+ 122:CMSIS/Include/../include/cmsis_gcc.h ****  */
+ 123:CMSIS/Include/../include/cmsis_gcc.h **** 
+ 124:CMSIS/Include/../include/cmsis_gcc.h **** /**
+ 125:CMSIS/Include/../include/cmsis_gcc.h ****   \brief   Enable IRQ Interrupts
+ 126:CMSIS/Include/../include/cmsis_gcc.h ****   \details Enables IRQ interrupts by clearing the I-bit in the CPSR.
+ 127:CMSIS/Include/../include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 128:CMSIS/Include/../include/cmsis_gcc.h ****  */
+ 129:CMSIS/Include/../include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __enable_irq(void)
+ 130:CMSIS/Include/../include/cmsis_gcc.h **** {
+ 131:CMSIS/Include/../include/cmsis_gcc.h ****   __ASM volatile ("cpsie i" : : : "memory");
+ 132:CMSIS/Include/../include/cmsis_gcc.h **** }
+ 133:CMSIS/Include/../include/cmsis_gcc.h **** 
+ 134:CMSIS/Include/../include/cmsis_gcc.h **** 
+ 135:CMSIS/Include/../include/cmsis_gcc.h **** /**
+ 136:CMSIS/Include/../include/cmsis_gcc.h ****   \brief   Disable IRQ Interrupts
+ 137:CMSIS/Include/../include/cmsis_gcc.h ****   \details Disables IRQ interrupts by setting the I-bit in the CPSR.
+ 138:CMSIS/Include/../include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 139:CMSIS/Include/../include/cmsis_gcc.h ****  */
+ 140:CMSIS/Include/../include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __disable_irq(void)
+ 248              		.loc 2 140 27 view .LVU64
+ 249              	.LBB12:
+ 141:CMSIS/Include/../include/cmsis_gcc.h **** {
+ 142:CMSIS/Include/../include/cmsis_gcc.h ****   __ASM volatile ("cpsid i" : : : "memory");
+ 250              		.loc 2 142 3 view .LVU65
+ 251              		.syntax unified
+ 252              	@ 142 "CMSIS/Include/../include/cmsis_gcc.h" 1
+ 253 0092 72B6     		cpsid i
+ 254              	@ 0 "" 2
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 10
+
+
+ 255              		.thumb
+ 256              		.syntax unified
+ 257              	.LBE12:
+ 258              	.LBE11:
+  60:Core/Src/main1.c ****         BtnEvent = BTN_EVENT_NONE;
+ 259              		.loc 1 60 9 view .LVU66
+  60:Core/Src/main1.c ****         BtnEvent = BTN_EVENT_NONE;
+ 260              		.loc 1 60 17 is_stmt 0 view .LVU67
+ 261 0094 264A     		ldr	r2, .L22+40
+ 262 0096 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 263 0098 DBB2     		uxtb	r3, r3
+ 264              	.LVL22:
+  61:Core/Src/main1.c ****         __enable_irq();
+ 265              		.loc 1 61 9 is_stmt 1 view .LVU68
+  61:Core/Src/main1.c ****         __enable_irq();
+ 266              		.loc 1 61 18 is_stmt 0 view .LVU69
+ 267 009a 0021     		movs	r1, #0
+ 268 009c 1170     		strb	r1, [r2]
+  62:Core/Src/main1.c **** 
+ 269              		.loc 1 62 9 is_stmt 1 view .LVU70
+ 270              	.LBB13:
+ 271              	.LBI13:
+ 129:CMSIS/Include/../include/cmsis_gcc.h **** {
+ 272              		.loc 2 129 27 view .LVU71
+ 273              	.LBB14:
+ 131:CMSIS/Include/../include/cmsis_gcc.h **** }
+ 274              		.loc 2 131 3 view .LVU72
+ 275              		.syntax unified
+ 276              	@ 131 "CMSIS/Include/../include/cmsis_gcc.h" 1
+ 277 009e 62B6     		cpsie i
+ 278              	@ 0 "" 2
+ 279              		.thumb
+ 280              		.syntax unified
+ 281              	.LBE14:
+ 282              	.LBE13:
+  64:Core/Src/main1.c ****         case BTN_EVENT_SHORT:                        // 1 функция
+ 283              		.loc 1 64 9 view .LVU73
+ 284 00a0 022B     		cmp	r3, #2
+ 285 00a2 04D0     		beq	.L11
+  64:Core/Src/main1.c ****         case BTN_EVENT_SHORT:                        // 1 функция
+ 286              		.loc 1 64 9 is_stmt 0 view .LVU74
+ 287 00a4 032B     		cmp	r3, #3
+ 288 00a6 19D0     		beq	.L12
+ 289 00a8 012B     		cmp	r3, #1
+ 290 00aa CAD1     		bne	.L13
+ 291 00ac B6E7     		b	.L21
+ 292              	.L11:
+  72:Core/Src/main1.c ****                 FreqIndex = (uint8_t)((FreqIndex + 1U) % FREQ_COUNT);
+ 293              		.loc 1 72 13 is_stmt 1 view .LVU75
+  72:Core/Src/main1.c ****                 FreqIndex = (uint8_t)((FreqIndex + 1U) % FREQ_COUNT);
+ 294              		.loc 1 72 22 is_stmt 0 view .LVU76
+ 295 00ae 194B     		ldr	r3, .L22+12
+ 296              	.LVL23:
+  72:Core/Src/main1.c ****                 FreqIndex = (uint8_t)((FreqIndex + 1U) % FREQ_COUNT);
+ 297              		.loc 1 72 22 view .LVU77
+ 298 00b0 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  72:Core/Src/main1.c ****                 FreqIndex = (uint8_t)((FreqIndex + 1U) % FREQ_COUNT);
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 11
+
+
+ 299              		.loc 1 72 16 view .LVU78
+ 300 00b2 002B     		cmp	r3, #0
+ 301 00b4 C5D1     		bne	.L13
+  73:Core/Src/main1.c ****                 LedPhase = 1;
+ 302              		.loc 1 73 17 is_stmt 1 view .LVU79
+  73:Core/Src/main1.c ****                 LedPhase = 1;
+ 303              		.loc 1 73 50 is_stmt 0 view .LVU80
+ 304 00b6 1848     		ldr	r0, .L22+16
+ 305 00b8 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 306 00ba 0133     		adds	r3, r3, #1
+  73:Core/Src/main1.c ****                 LedPhase = 1;
+ 307              		.loc 1 73 56 view .LVU81
+ 308 00bc 1D4A     		ldr	r2, .L22+44
+ 309 00be A2FB0312 		umull	r1, r2, r2, r3
+ 310 00c2 02F4FF71 		and	r1, r2, #510
+ 311 00c6 01EB5202 		add	r2, r1, r2, lsr #1
+ 312 00ca 9B1A     		subs	r3, r3, r2
+  73:Core/Src/main1.c ****                 LedPhase = 1;
+ 313              		.loc 1 73 29 view .LVU82
+ 314 00cc DBB2     		uxtb	r3, r3
+  73:Core/Src/main1.c ****                 LedPhase = 1;
+ 315              		.loc 1 73 27 view .LVU83
+ 316 00ce 0370     		strb	r3, [r0]
+  74:Core/Src/main1.c ****                 lastToggle = SysTickMs;
+ 317              		.loc 1 74 17 is_stmt 1 view .LVU84
+  74:Core/Src/main1.c ****                 lastToggle = SysTickMs;
+ 318              		.loc 1 74 26 is_stmt 0 view .LVU85
+ 319 00d0 0F4B     		ldr	r3, .L22+8
+ 320 00d2 0122     		movs	r2, #1
+ 321 00d4 1A70     		strb	r2, [r3]
+  75:Core/Src/main1.c ****             }
+ 322              		.loc 1 75 17 is_stmt 1 view .LVU86
+  75:Core/Src/main1.c ****             }
+ 323              		.loc 1 75 28 is_stmt 0 view .LVU87
+ 324 00d6 0C4B     		ldr	r3, .L22
+ 325 00d8 1C68     		ldr	r4, [r3]
+ 326              	.LVL24:
+  75:Core/Src/main1.c ****             }
+ 327              		.loc 1 75 28 view .LVU88
+ 328 00da B2E7     		b	.L13
+ 329              	.LVL25:
+ 330              	.L12:
+  80:Core/Src/main1.c ****             LedPhase = 1;
+ 331              		.loc 1 80 13 is_stmt 1 view .LVU89
+  80:Core/Src/main1.c ****             LedPhase = 1;
+ 332              		.loc 1 80 26 is_stmt 0 view .LVU90
+ 333 00dc 0D4B     		ldr	r3, .L22+12
+ 334              	.LVL26:
+  80:Core/Src/main1.c ****             LedPhase = 1;
+ 335              		.loc 1 80 26 view .LVU91
+ 336 00de 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  80:Core/Src/main1.c ****             LedPhase = 1;
+ 337              		.loc 1 80 18 view .LVU92
+ 338 00e0 43B9     		cbnz	r3, .L19
+  80:Core/Src/main1.c ****             LedPhase = 1;
+ 339              		.loc 1 80 18 discriminator 1 view .LVU93
+ 340 00e2 0122     		movs	r2, #1
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 12
+
+
+ 341              	.L14:
+  80:Core/Src/main1.c ****             LedPhase = 1;
+ 342              		.loc 1 80 18 discriminator 4 view .LVU94
+ 343 00e4 0B4B     		ldr	r3, .L22+12
+ 344 00e6 1A70     		strb	r2, [r3]
+  81:Core/Src/main1.c ****             lastToggle = SysTickMs;
+ 345              		.loc 1 81 13 is_stmt 1 view .LVU95
+  81:Core/Src/main1.c ****             lastToggle = SysTickMs;
+ 346              		.loc 1 81 22 is_stmt 0 view .LVU96
+ 347 00e8 094B     		ldr	r3, .L22+8
+ 348 00ea 0122     		movs	r2, #1
+ 349 00ec 1A70     		strb	r2, [r3]
+  82:Core/Src/main1.c ****             break;
+ 350              		.loc 1 82 13 is_stmt 1 view .LVU97
+  82:Core/Src/main1.c ****             break;
+ 351              		.loc 1 82 24 is_stmt 0 view .LVU98
+ 352 00ee 064B     		ldr	r3, .L22
+ 353 00f0 1C68     		ldr	r4, [r3]
+ 354              	.LVL27:
+  83:Core/Src/main1.c **** 
+ 355              		.loc 1 83 13 is_stmt 1 view .LVU99
+ 356 00f2 A6E7     		b	.L13
+ 357              	.L19:
+  80:Core/Src/main1.c ****             LedPhase = 1;
+ 358              		.loc 1 80 18 is_stmt 0 discriminator 2 view .LVU100
+ 359 00f4 0022     		movs	r2, #0
+ 360 00f6 F5E7     		b	.L14
+ 361              	.L15:
+  99:Core/Src/main1.c ****             Debug_HalfPeriod = 0;            // 0 означает, что мерцание вык�
+ 362              		.loc 1 99 13 is_stmt 1 view .LVU101
+  99:Core/Src/main1.c ****             Debug_HalfPeriod = 0;            // 0 означает, что мерцание вык�
+ 363              		.loc 1 99 22 is_stmt 0 view .LVU102
+ 364 00f8 054B     		ldr	r3, .L22+8
+ 365 00fa 0122     		movs	r2, #1
+ 366 00fc 1A70     		strb	r2, [r3]
+ 100:Core/Src/main1.c ****         }
+ 367              		.loc 1 100 13 is_stmt 1 view .LVU103
+ 100:Core/Src/main1.c ****         }
+ 368              		.loc 1 100 30 is_stmt 0 view .LVU104
+ 369 00fe 084B     		ldr	r3, .L22+24
+ 370 0100 0022     		movs	r2, #0
+ 371 0102 1A80     		strh	r2, [r3]	@ movhi
+ 372 0104 B4E7     		b	.L17
+ 373              	.L23:
+ 374 0106 00BF     		.align	2
+ 375              	.L22:
+ 376 0108 00000000 		.word	SysTickMs
+ 377 010c 00000000 		.word	LedIndex
+ 378 0110 00000000 		.word	LedPhase
+ 379 0114 00000000 		.word	Mode
+ 380 0118 00000000 		.word	FreqIndex
+ 381 011c 00000000 		.word	BlinkHalfPeriodMs
+ 382 0120 00000000 		.word	Debug_HalfPeriod
+ 383 0124 00000000 		.word	Debug_LedPhase
+ 384 0128 00000000 		.word	Debug_Mode
+ 385 012c 00000000 		.word	Debug_LedIndex
+ 386 0130 00000000 		.word	BtnEvent
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 13
+
+
+ 387 0134 ABAAAAAA 		.word	-1431655765
+ 388              	.LBE15:
+ 389              		.cfi_endproc
+ 390              	.LFE131:
+ 392              		.global	Debug_LedIndex
+ 393              		.section	.bss.Debug_LedIndex,"aw",%nobits
+ 396              	Debug_LedIndex:
+ 397 0000 00       		.space	1
+ 398              		.global	Debug_Mode
+ 399              		.section	.bss.Debug_Mode,"aw",%nobits
+ 402              	Debug_Mode:
+ 403 0000 00       		.space	1
+ 404              		.global	Debug_HalfPeriod
+ 405              		.section	.bss.Debug_HalfPeriod,"aw",%nobits
+ 406              		.align	1
+ 409              	Debug_HalfPeriod:
+ 410 0000 0000     		.space	2
+ 411              		.global	Debug_LedPhase
+ 412              		.section	.bss.Debug_LedPhase,"aw",%nobits
+ 415              	Debug_LedPhase:
+ 416 0000 00       		.space	1
+ 417              		.global	LedPhase
+ 418              		.section	.data.LedPhase,"aw"
+ 421              	LedPhase:
+ 422 0000 01       		.byte	1
+ 423              		.global	Mode
+ 424              		.section	.bss.Mode,"aw",%nobits
+ 427              	Mode:
+ 428 0000 00       		.space	1
+ 429              		.global	FreqIndex
+ 430              		.section	.bss.FreqIndex,"aw",%nobits
+ 433              	FreqIndex:
+ 434 0000 00       		.space	1
+ 435              		.global	LedIndex
+ 436              		.section	.bss.LedIndex,"aw",%nobits
+ 439              	LedIndex:
+ 440 0000 00       		.space	1
+ 441              		.section	.rodata.BlinkHalfPeriodMs,"a"
+ 442              		.align	2
+ 445              	BlinkHalfPeriodMs:
+ 446 0000 8306     		.short	1667
+ 447 0002 4D01     		.short	333
+ 448 0004 E300     		.short	227
+ 449              		.text
+ 450              	.Letext0:
+ 451              		.file 3 "C:/CMPT/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-arm-none-eabi-gcc-13.2.1-1.1/a
+ 452              		.file 4 "C:/CMPT/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-arm-none-eabi-gcc-13.2.1-1.1/a
+ 453              		.file 5 "Core/Inc/it_handlers1.h"
+ 454              		.file 6 "Core/Inc/init1.h"
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s 			page 14
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main1.c
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:21     .text.Leds_Update:00000000 $t
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:26     .text.Leds_Update:00000000 Leds_Update
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:90     .text.Leds_Update:00000030 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:439    .bss.LedIndex:00000000 LedIndex
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:421    .data.LedPhase:00000000 LedPhase
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:96     .text.main:00000000 $t
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:102    .text.main:00000000 main
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:376    .text.main:00000108 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:427    .bss.Mode:00000000 Mode
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:433    .bss.FreqIndex:00000000 FreqIndex
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:445    .rodata.BlinkHalfPeriodMs:00000000 BlinkHalfPeriodMs
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:409    .bss.Debug_HalfPeriod:00000000 Debug_HalfPeriod
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:415    .bss.Debug_LedPhase:00000000 Debug_LedPhase
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:402    .bss.Debug_Mode:00000000 Debug_Mode
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:396    .bss.Debug_LedIndex:00000000 Debug_LedIndex
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:397    .bss.Debug_LedIndex:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:403    .bss.Debug_Mode:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:406    .bss.Debug_HalfPeriod:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:416    .bss.Debug_LedPhase:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:428    .bss.Mode:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:434    .bss.FreqIndex:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:440    .bss.LedIndex:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccRIZZO1.s:442    .rodata.BlinkHalfPeriodMs:00000000 $d
+
+UNDEFINED SYMBOLS
+Led_Off
+Led_On
+RCC_Ini
+GPIO_Ini
+EXTI_ITR_Ini
+SysTick_Init
+SysTickMs
+BtnEvent

@@ -1,0 +1,448 @@
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"it_handlers1.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/it_handlers1.c"
+  20              		.section	.text.EXTI15_10_IRQHandler,"ax",%progbits
+  21              		.align	1
+  22              		.global	EXTI15_10_IRQHandler
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	EXTI15_10_IRQHandler:
+  28              	.LFB130:
+   1:Core/Src/it_handlers1.c **** #include "it_handlers1.h"
+   2:Core/Src/it_handlers1.c **** 
+   3:Core/Src/it_handlers1.c **** volatile uint32_t SysTickMs = 0;
+   4:Core/Src/it_handlers1.c **** volatile uint8_t  BtnEvent  = BTN_EVENT_NONE;
+   5:Core/Src/it_handlers1.c **** volatile uint8_t  BtnState  = 0;      // 0 - отпущена, 1 - нажата
+   6:Core/Src/it_handlers1.c **** 
+   7:Core/Src/it_handlers1.c **** static volatile uint8_t  BtnEdgeFlag  = 0;
+   8:Core/Src/it_handlers1.c **** static volatile uint32_t BtnEdgeTime  = 0;
+   9:Core/Src/it_handlers1.c **** static uint32_t          BtnPressTime = 0;
+  10:Core/Src/it_handlers1.c **** 
+  11:Core/Src/it_handlers1.c **** // Флаг, чтобы событие 4 секунд сработало только ОДИН РА
+  12:Core/Src/it_handlers1.c **** volatile uint8_t BtnHold4S_Triggered = 0;
+  13:Core/Src/it_handlers1.c **** 
+  14:Core/Src/it_handlers1.c **** // Отладочная переменная для STMViewer
+  15:Core/Src/it_handlers1.c **** volatile uint32_t Debug_Btn_HoldDuration = 0;
+  16:Core/Src/it_handlers1.c **** 
+  17:Core/Src/it_handlers1.c **** void EXTI15_10_IRQHandler(void)
+  18:Core/Src/it_handlers1.c **** {
+  29              		.loc 1 18 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  19:Core/Src/it_handlers1.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR13)) {
+  34              		.loc 1 19 5 view .LVU1
+  35              		.loc 1 19 9 is_stmt 0 view .LVU2
+  36 0000 084B     		ldr	r3, .L3
+  37 0002 5B69     		ldr	r3, [r3, #20]
+  38              		.loc 1 19 8 view .LVU3
+  39 0004 13F4005F 		tst	r3, #8192
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s 			page 2
+
+
+  40 0008 0BD0     		beq	.L1
+  20:Core/Src/it_handlers1.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR13);
+  41              		.loc 1 20 9 is_stmt 1 view .LVU4
+  42 000a 064A     		ldr	r2, .L3
+  43 000c 5369     		ldr	r3, [r2, #20]
+  44 000e 43F40053 		orr	r3, r3, #8192
+  45 0012 5361     		str	r3, [r2, #20]
+  21:Core/Src/it_handlers1.c ****         BtnEdgeTime = SysTickMs;
+  46              		.loc 1 21 9 view .LVU5
+  47              		.loc 1 21 21 is_stmt 0 view .LVU6
+  48 0014 044B     		ldr	r3, .L3+4
+  49 0016 1A68     		ldr	r2, [r3]
+  50 0018 044B     		ldr	r3, .L3+8
+  51 001a 1A60     		str	r2, [r3]
+  22:Core/Src/it_handlers1.c ****         BtnEdgeFlag = 1;
+  52              		.loc 1 22 9 is_stmt 1 view .LVU7
+  53              		.loc 1 22 21 is_stmt 0 view .LVU8
+  54 001c 044B     		ldr	r3, .L3+12
+  55 001e 0122     		movs	r2, #1
+  56 0020 1A70     		strb	r2, [r3]
+  57              	.L1:
+  23:Core/Src/it_handlers1.c ****     }
+  24:Core/Src/it_handlers1.c **** }
+  58              		.loc 1 24 1 view .LVU9
+  59 0022 7047     		bx	lr
+  60              	.L4:
+  61              		.align	2
+  62              	.L3:
+  63 0024 003C0140 		.word	1073822720
+  64 0028 00000000 		.word	SysTickMs
+  65 002c 00000000 		.word	BtnEdgeTime
+  66 0030 00000000 		.word	BtnEdgeFlag
+  67              		.cfi_endproc
+  68              	.LFE130:
+  70              		.section	.text.SysTick_Handler,"ax",%progbits
+  71              		.align	1
+  72              		.global	SysTick_Handler
+  73              		.syntax unified
+  74              		.thumb
+  75              		.thumb_func
+  77              	SysTick_Handler:
+  78              	.LFB131:
+  25:Core/Src/it_handlers1.c **** 
+  26:Core/Src/it_handlers1.c **** void SysTick_Handler(void)
+  27:Core/Src/it_handlers1.c **** {
+  79              		.loc 1 27 1 is_stmt 1 view -0
+  80              		.cfi_startproc
+  81              		@ args = 0, pretend = 0, frame = 0
+  82              		@ frame_needed = 0, uses_anonymous_args = 0
+  83              		@ link register save eliminated.
+  28:Core/Src/it_handlers1.c ****     SysTickMs++;
+  84              		.loc 1 28 5 view .LVU11
+  85              		.loc 1 28 14 is_stmt 0 view .LVU12
+  86 0000 2A4A     		ldr	r2, .L13
+  87 0002 1368     		ldr	r3, [r2]
+  88 0004 0133     		adds	r3, r3, #1
+  89 0006 1360     		str	r3, [r2]
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s 			page 3
+
+
+  29:Core/Src/it_handlers1.c **** 
+  30:Core/Src/it_handlers1.c ****     // 1. Обработка фронтов и антидребезга
+  31:Core/Src/it_handlers1.c ****     if (BtnEdgeFlag && (SysTickMs - BtnEdgeTime >= DEBOUNCE_MS)) {
+  90              		.loc 1 31 5 is_stmt 1 view .LVU13
+  91              		.loc 1 31 9 is_stmt 0 view .LVU14
+  92 0008 294B     		ldr	r3, .L13+4
+  93 000a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  94              		.loc 1 31 8 view .LVU15
+  95 000c EBB1     		cbz	r3, .L6
+  96              		.loc 1 31 35 discriminator 1 view .LVU16
+  97 000e 1368     		ldr	r3, [r2]
+  98 0010 284A     		ldr	r2, .L13+8
+  99 0012 1268     		ldr	r2, [r2]
+ 100 0014 9B1A     		subs	r3, r3, r2
+ 101              		.loc 1 31 21 discriminator 1 view .LVU17
+ 102 0016 1D2B     		cmp	r3, #29
+ 103 0018 17D9     		bls	.L6
+ 104              	.LBB2:
+  32:Core/Src/it_handlers1.c ****         BtnEdgeFlag = 0;
+ 105              		.loc 1 32 9 is_stmt 1 view .LVU18
+ 106              		.loc 1 32 21 is_stmt 0 view .LVU19
+ 107 001a 254B     		ldr	r3, .L13+4
+ 108 001c 0022     		movs	r2, #0
+ 109 001e 1A70     		strb	r2, [r3]
+  33:Core/Src/it_handlers1.c ****         uint8_t level = READ_BIT(GPIOC->IDR, GPIO_IDR_ID13) ? 1U : 0U;
+ 110              		.loc 1 33 9 is_stmt 1 view .LVU20
+ 111              		.loc 1 33 25 is_stmt 0 view .LVU21
+ 112 0020 254B     		ldr	r3, .L13+12
+ 113 0022 1B69     		ldr	r3, [r3, #16]
+ 114              		.loc 1 33 17 view .LVU22
+ 115 0024 13F4005F 		tst	r3, #8192
+ 116 0028 15D0     		beq	.L11
+ 117              		.loc 1 33 17 discriminator 1 view .LVU23
+ 118 002a 0122     		movs	r2, #1
+ 119              	.L7:
+ 120              	.LVL0:
+  34:Core/Src/it_handlers1.c **** 
+  35:Core/Src/it_handlers1.c ****         if (level != BtnState) {
+ 121              		.loc 1 35 9 is_stmt 1 view .LVU24
+ 122              		.loc 1 35 19 is_stmt 0 view .LVU25
+ 123 002c 234B     		ldr	r3, .L13+16
+ 124 002e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 125 0030 DBB2     		uxtb	r3, r3
+ 126              		.loc 1 35 12 view .LVU26
+ 127 0032 9342     		cmp	r3, r2
+ 128 0034 09D0     		beq	.L6
+  36:Core/Src/it_handlers1.c ****             BtnState = level;
+ 129              		.loc 1 36 13 is_stmt 1 view .LVU27
+ 130              		.loc 1 36 22 is_stmt 0 view .LVU28
+ 131 0036 214B     		ldr	r3, .L13+16
+ 132 0038 1A70     		strb	r2, [r3]
+  37:Core/Src/it_handlers1.c **** 
+  38:Core/Src/it_handlers1.c ****             if (level) { // Кнопка ТОЛЬКО ЧТО нажата
+ 133              		.loc 1 38 13 is_stmt 1 view .LVU29
+ 134              		.loc 1 38 16 is_stmt 0 view .LVU30
+ 135 003a 72B1     		cbz	r2, .L8
+  39:Core/Src/it_handlers1.c ****                 BtnPressTime = SysTickMs;
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s 			page 4
+
+
+ 136              		.loc 1 39 17 is_stmt 1 view .LVU31
+ 137              		.loc 1 39 30 is_stmt 0 view .LVU32
+ 138 003c 1B4B     		ldr	r3, .L13
+ 139 003e 1A68     		ldr	r2, [r3]
+ 140              	.LVL1:
+ 141              		.loc 1 39 30 view .LVU33
+ 142 0040 1F4B     		ldr	r3, .L13+20
+ 143 0042 1A60     		str	r2, [r3]
+  40:Core/Src/it_handlers1.c ****                 BtnHold4S_Triggered = 0; // Сбрасываем флаг для нового на�
+ 144              		.loc 1 40 17 is_stmt 1 view .LVU34
+ 145              		.loc 1 40 37 is_stmt 0 view .LVU35
+ 146 0044 1F4B     		ldr	r3, .L13+24
+ 147 0046 0022     		movs	r2, #0
+ 148 0048 1A70     		strb	r2, [r3]
+ 149              	.LVL2:
+ 150              	.L6:
+ 151              		.loc 1 40 37 view .LVU36
+ 152              	.LBE2:
+  41:Core/Src/it_handlers1.c ****             } else {     // Кнопка отпущена
+  42:Core/Src/it_handlers1.c ****                 uint32_t duration = SysTickMs - BtnPressTime;
+  43:Core/Src/it_handlers1.c ****                 Debug_Btn_HoldDuration = duration; // Сохраняем итоговое врем�
+  44:Core/Src/it_handlers1.c **** 
+  45:Core/Src/it_handlers1.c ****                 // Если событие 4с еще не было сгенерировано, о�
+  46:Core/Src/it_handlers1.c ****                 if (!BtnHold4S_Triggered) {
+  47:Core/Src/it_handlers1.c ****                     if (duration >= HOLD_2S_MS) {
+  48:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_HOLD_2S;
+  49:Core/Src/it_handlers1.c ****                     } else {
+  50:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_SHORT;
+  51:Core/Src/it_handlers1.c ****                     }
+  52:Core/Src/it_handlers1.c ****                 }
+  53:Core/Src/it_handlers1.c ****                 // Если BtnHold4S_Triggered == 1, BtnEvent уже установлен в HOLD_
+  54:Core/Src/it_handlers1.c ****             }
+  55:Core/Src/it_handlers1.c ****         }
+  56:Core/Src/it_handlers1.c ****     }
+  57:Core/Src/it_handlers1.c **** 
+  58:Core/Src/it_handlers1.c ****     // 2. Проверка удержания 4 секунды в реальном времени (
+  59:Core/Src/it_handlers1.c ****     if (BtnState == 1) {
+ 153              		.loc 1 59 5 is_stmt 1 view .LVU37
+ 154              		.loc 1 59 18 is_stmt 0 view .LVU38
+ 155 004a 1C4B     		ldr	r3, .L13+16
+ 156 004c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 157 004e DBB2     		uxtb	r3, r3
+ 158              		.loc 1 59 8 view .LVU39
+ 159 0050 012B     		cmp	r3, #1
+ 160 0052 18D0     		beq	.L12
+ 161              	.L5:
+  60:Core/Src/it_handlers1.c ****         if ((SysTickMs - BtnPressTime >= HOLD_4S_MS) && !BtnHold4S_Triggered) {
+  61:Core/Src/it_handlers1.c ****             BtnEvent = BTN_EVENT_HOLD_4S;
+  62:Core/Src/it_handlers1.c ****             BtnHold4S_Triggered = 1; // Блокируем повторное срабатыван�
+  63:Core/Src/it_handlers1.c ****         }
+  64:Core/Src/it_handlers1.c ****     }
+  65:Core/Src/it_handlers1.c **** }...
+ 162              		.loc 1 65 1 view .LVU40
+ 163 0054 7047     		bx	lr
+ 164              	.L11:
+ 165              	.LBB4:
+  33:Core/Src/it_handlers1.c ****         uint8_t level = READ_BIT(GPIOC->IDR, GPIO_IDR_ID13) ? 1U : 0U;
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s 			page 5
+
+
+ 166              		.loc 1 33 17 discriminator 2 view .LVU41
+ 167 0056 0022     		movs	r2, #0
+ 168 0058 E8E7     		b	.L7
+ 169              	.LVL3:
+ 170              	.L8:
+ 171              	.LBB3:
+  42:Core/Src/it_handlers1.c ****                 uint32_t duration = SysTickMs - BtnPressTime;
+ 172              		.loc 1 42 17 is_stmt 1 view .LVU42
+  42:Core/Src/it_handlers1.c ****                 uint32_t duration = SysTickMs - BtnPressTime;
+ 173              		.loc 1 42 47 is_stmt 0 view .LVU43
+ 174 005a 144B     		ldr	r3, .L13
+ 175 005c 1B68     		ldr	r3, [r3]
+ 176 005e 184A     		ldr	r2, .L13+20
+ 177              	.LVL4:
+  42:Core/Src/it_handlers1.c ****                 uint32_t duration = SysTickMs - BtnPressTime;
+ 178              		.loc 1 42 47 view .LVU44
+ 179 0060 1268     		ldr	r2, [r2]
+  42:Core/Src/it_handlers1.c ****                 uint32_t duration = SysTickMs - BtnPressTime;
+ 180              		.loc 1 42 26 view .LVU45
+ 181 0062 9B1A     		subs	r3, r3, r2
+ 182              	.LVL5:
+  43:Core/Src/it_handlers1.c ****                 Debug_Btn_HoldDuration = duration; // Сохраняем итоговое врем�
+ 183              		.loc 1 43 17 is_stmt 1 view .LVU46
+  43:Core/Src/it_handlers1.c ****                 Debug_Btn_HoldDuration = duration; // Сохраняем итоговое врем�
+ 184              		.loc 1 43 40 is_stmt 0 view .LVU47
+ 185 0064 184A     		ldr	r2, .L13+28
+ 186 0066 1360     		str	r3, [r2]
+ 187              	.LVL6:
+  46:Core/Src/it_handlers1.c ****                 if (!BtnHold4S_Triggered) {
+ 188              		.loc 1 46 17 is_stmt 1 view .LVU48
+  46:Core/Src/it_handlers1.c ****                 if (!BtnHold4S_Triggered) {
+ 189              		.loc 1 46 21 is_stmt 0 view .LVU49
+ 190 0068 164A     		ldr	r2, .L13+24
+ 191 006a 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+  46:Core/Src/it_handlers1.c ****                 if (!BtnHold4S_Triggered) {
+ 192              		.loc 1 46 20 view .LVU50
+ 193 006c 002A     		cmp	r2, #0
+ 194 006e ECD1     		bne	.L6
+  47:Core/Src/it_handlers1.c ****                     if (duration >= HOLD_2S_MS) {
+ 195              		.loc 1 47 21 is_stmt 1 view .LVU51
+  47:Core/Src/it_handlers1.c ****                     if (duration >= HOLD_2S_MS) {
+ 196              		.loc 1 47 24 is_stmt 0 view .LVU52
+ 197 0070 B3F5FA6F 		cmp	r3, #2000
+ 198 0074 03D3     		bcc	.L9
+  48:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_HOLD_2S;
+ 199              		.loc 1 48 25 is_stmt 1 view .LVU53
+  48:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_HOLD_2S;
+ 200              		.loc 1 48 34 is_stmt 0 view .LVU54
+ 201 0076 154B     		ldr	r3, .L13+32
+ 202              	.LVL7:
+  48:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_HOLD_2S;
+ 203              		.loc 1 48 34 view .LVU55
+ 204 0078 0222     		movs	r2, #2
+ 205 007a 1A70     		strb	r2, [r3]
+ 206              	.LVL8:
+  48:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_HOLD_2S;
+ 207              		.loc 1 48 34 view .LVU56
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s 			page 6
+
+
+ 208 007c E5E7     		b	.L6
+ 209              	.LVL9:
+ 210              	.L9:
+  50:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_SHORT;
+ 211              		.loc 1 50 25 is_stmt 1 view .LVU57
+  50:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_SHORT;
+ 212              		.loc 1 50 34 is_stmt 0 view .LVU58
+ 213 007e 134B     		ldr	r3, .L13+32
+ 214              	.LVL10:
+  50:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_SHORT;
+ 215              		.loc 1 50 34 view .LVU59
+ 216 0080 0122     		movs	r2, #1
+ 217 0082 1A70     		strb	r2, [r3]
+ 218              	.LVL11:
+  50:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_SHORT;
+ 219              		.loc 1 50 34 view .LVU60
+ 220 0084 E1E7     		b	.L6
+ 221              	.LVL12:
+ 222              	.L12:
+  50:Core/Src/it_handlers1.c ****                         BtnEvent = BTN_EVENT_SHORT;
+ 223              		.loc 1 50 34 view .LVU61
+ 224              	.LBE3:
+ 225              	.LBE4:
+  60:Core/Src/it_handlers1.c ****         if ((SysTickMs - BtnPressTime >= HOLD_4S_MS) && !BtnHold4S_Triggered) {
+ 226              		.loc 1 60 9 is_stmt 1 view .LVU62
+  60:Core/Src/it_handlers1.c ****         if ((SysTickMs - BtnPressTime >= HOLD_4S_MS) && !BtnHold4S_Triggered) {
+ 227              		.loc 1 60 24 is_stmt 0 view .LVU63
+ 228 0086 094B     		ldr	r3, .L13
+ 229 0088 1B68     		ldr	r3, [r3]
+ 230 008a 0D4A     		ldr	r2, .L13+20
+ 231 008c 1268     		ldr	r2, [r2]
+ 232 008e 9B1A     		subs	r3, r3, r2
+  60:Core/Src/it_handlers1.c ****         if ((SysTickMs - BtnPressTime >= HOLD_4S_MS) && !BtnHold4S_Triggered) {
+ 233              		.loc 1 60 12 view .LVU64
+ 234 0090 B3F57A6F 		cmp	r3, #4000
+ 235 0094 DED3     		bcc	.L5
+  60:Core/Src/it_handlers1.c ****         if ((SysTickMs - BtnPressTime >= HOLD_4S_MS) && !BtnHold4S_Triggered) {
+ 236              		.loc 1 60 57 discriminator 1 view .LVU65
+ 237 0096 0B4B     		ldr	r3, .L13+24
+ 238 0098 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  60:Core/Src/it_handlers1.c ****         if ((SysTickMs - BtnPressTime >= HOLD_4S_MS) && !BtnHold4S_Triggered) {
+ 239              		.loc 1 60 54 discriminator 1 view .LVU66
+ 240 009a 002B     		cmp	r3, #0
+ 241 009c DAD1     		bne	.L5
+  61:Core/Src/it_handlers1.c ****             BtnEvent = BTN_EVENT_HOLD_4S;
+ 242              		.loc 1 61 13 is_stmt 1 view .LVU67
+  61:Core/Src/it_handlers1.c ****             BtnEvent = BTN_EVENT_HOLD_4S;
+ 243              		.loc 1 61 22 is_stmt 0 view .LVU68
+ 244 009e 0B4B     		ldr	r3, .L13+32
+ 245 00a0 0322     		movs	r2, #3
+ 246 00a2 1A70     		strb	r2, [r3]
+  62:Core/Src/it_handlers1.c ****             BtnHold4S_Triggered = 1; // Блокируем повторное срабатыван�
+ 247              		.loc 1 62 13 is_stmt 1 view .LVU69
+  62:Core/Src/it_handlers1.c ****             BtnHold4S_Triggered = 1; // Блокируем повторное срабатыван�
+ 248              		.loc 1 62 33 is_stmt 0 view .LVU70
+ 249 00a4 074B     		ldr	r3, .L13+24
+ 250 00a6 0122     		movs	r2, #1
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s 			page 7
+
+
+ 251 00a8 1A70     		strb	r2, [r3]
+ 252              		.loc 1 65 1 view .LVU71
+ 253 00aa D3E7     		b	.L5
+ 254              	.L14:
+ 255              		.align	2
+ 256              	.L13:
+ 257 00ac 00000000 		.word	SysTickMs
+ 258 00b0 00000000 		.word	BtnEdgeFlag
+ 259 00b4 00000000 		.word	BtnEdgeTime
+ 260 00b8 00080240 		.word	1073874944
+ 261 00bc 00000000 		.word	BtnState
+ 262 00c0 00000000 		.word	BtnPressTime
+ 263 00c4 00000000 		.word	BtnHold4S_Triggered
+ 264 00c8 00000000 		.word	Debug_Btn_HoldDuration
+ 265 00cc 00000000 		.word	BtnEvent
+ 266              		.cfi_endproc
+ 267              	.LFE131:
+ 269              		.global	Debug_Btn_HoldDuration
+ 270              		.section	.bss.Debug_Btn_HoldDuration,"aw",%nobits
+ 271              		.align	2
+ 274              	Debug_Btn_HoldDuration:
+ 275 0000 00000000 		.space	4
+ 276              		.global	BtnHold4S_Triggered
+ 277              		.section	.bss.BtnHold4S_Triggered,"aw",%nobits
+ 280              	BtnHold4S_Triggered:
+ 281 0000 00       		.space	1
+ 282              		.section	.bss.BtnPressTime,"aw",%nobits
+ 283              		.align	2
+ 286              	BtnPressTime:
+ 287 0000 00000000 		.space	4
+ 288              		.section	.bss.BtnEdgeTime,"aw",%nobits
+ 289              		.align	2
+ 292              	BtnEdgeTime:
+ 293 0000 00000000 		.space	4
+ 294              		.section	.bss.BtnEdgeFlag,"aw",%nobits
+ 297              	BtnEdgeFlag:
+ 298 0000 00       		.space	1
+ 299              		.global	BtnState
+ 300              		.section	.bss.BtnState,"aw",%nobits
+ 303              	BtnState:
+ 304 0000 00       		.space	1
+ 305              		.global	BtnEvent
+ 306              		.section	.bss.BtnEvent,"aw",%nobits
+ 309              	BtnEvent:
+ 310 0000 00       		.space	1
+ 311              		.global	SysTickMs
+ 312              		.section	.bss.SysTickMs,"aw",%nobits
+ 313              		.align	2
+ 316              	SysTickMs:
+ 317 0000 00000000 		.space	4
+ 318              		.text
+ 319              	.Letext0:
+ 320              		.file 2 "C:/CMPT/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-arm-none-eabi-gcc-13.2.1-1.1/a
+ 321              		.file 3 "C:/CMPT/xpack-arm-none-eabi-gcc-13.2.1-1.1-win32-x64/xpack-arm-none-eabi-gcc-13.2.1-1.1/a
+ 322              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ 323              		.file 5 "Core/Inc/it_handlers1.h"
+ARM GAS  C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s 			page 8
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 it_handlers1.c
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:21     .text.EXTI15_10_IRQHandler:00000000 $t
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:27     .text.EXTI15_10_IRQHandler:00000000 EXTI15_10_IRQHandler
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:63     .text.EXTI15_10_IRQHandler:00000024 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:316    .bss.SysTickMs:00000000 SysTickMs
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:292    .bss.BtnEdgeTime:00000000 BtnEdgeTime
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:297    .bss.BtnEdgeFlag:00000000 BtnEdgeFlag
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:71     .text.SysTick_Handler:00000000 $t
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:77     .text.SysTick_Handler:00000000 SysTick_Handler
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:257    .text.SysTick_Handler:000000ac $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:303    .bss.BtnState:00000000 BtnState
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:286    .bss.BtnPressTime:00000000 BtnPressTime
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:280    .bss.BtnHold4S_Triggered:00000000 BtnHold4S_Triggered
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:274    .bss.Debug_Btn_HoldDuration:00000000 Debug_Btn_HoldDuration
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:309    .bss.BtnEvent:00000000 BtnEvent
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:271    .bss.Debug_Btn_HoldDuration:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:281    .bss.BtnHold4S_Triggered:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:283    .bss.BtnPressTime:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:289    .bss.BtnEdgeTime:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:298    .bss.BtnEdgeFlag:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:304    .bss.BtnState:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:310    .bss.BtnEvent:00000000 $d
+C:\Users\87A0~1\AppData\Local\Temp\ccu135Zn.s:313    .bss.SysTickMs:00000000 $d
+
+NO UNDEFINED SYMBOLS

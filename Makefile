@@ -134,7 +134,9 @@ endif
 # C sources
 C_SOURCES =  \
 $(SYS) \
-Core/Src/main.c \
+Core/Src/main1.c \
+Core/Src/init1.c \
+Core/Src/it_handlers1.c \
 
 # ASM sources
 ASM_SOURCES =  \
