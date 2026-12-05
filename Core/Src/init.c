@@ -87,12 +87,6 @@ void GPIO_Ini(void)
     CLEAR_BIT(GPIOF->MODER, GPIO_MODER_MODER0 | GPIO_MODER_MODER1);
     CLEAR_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD0 | GPIO_PUPDR_PUPD1);
     SET_BIT(GPIOF->PUPDR, GPIO_PUPDR_PUPD0_1 | GPIO_PUPDR_PUPD1_1);
-
-    // 5. Вывод тактовой частоты MCO2 на пин PC9 (для проверки осциллографом)
-    CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODER9);
-    SET_BIT(GPIOC->MODER, GPIO_MODER_MODER9_1);            // Альтернативный режим
-    SET_BIT(GPIOC->OSPEEDR, GPIO_OSPEEDER_OSPEEDR9);       // Максимальная скорость
-    MODIFY_REG(GPIOC->AFR[1], GPIO_AFRH_AFSEL9_Msk, 0x0U); // AF0 -> MCO2
 }
 
 void EXTI_ITR_Ini(void)

@@ -44,7 +44,7 @@ void SysTick_Handler(void)
                 BtnHoldTime++;
             }
 
-            // 3-я функция срабатывает сразу при достижении 4 секунд (видно глазами)
+            // 3-я функция срабатывает сразу при достижении 4 секунд
             if (BtnHoldTime >= HOLD_TIME_4S && BtnHold4sDone == 0U)
             {
                 BtnHold4sDone = 1U;
