@@ -51,9 +51,9 @@ int main(void) {
 
     Motor_Init(10000, 0.036, 3000);
 
-     NVIC_EnableIRQ(TIM2_IRQn);      
+    NVIC_EnableIRQ(TIM2_IRQn);      
     NVIC_EnableIRQ(TIM1_UP_TIM10_IRQn);      
-    SET_BIT
+  
 
     
     while (1) { 
