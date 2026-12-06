@@ -2,10 +2,9 @@
 #define DRIVER_H
 
 #include <stdint.h>
-#include "stm32f4xx_hal.h"  // Дает TIM_TypeDef и SystemCoreClock
+#include "stm32f4xx_hal.h"  
 #include "core_cm4.h"
 
-// Максимальное количество независимо управляемых таймеров (моторов)
 #define MOTOR_COUNT 2U
 
 typedef struct {
@@ -69,4 +68,4 @@ void Rotation_UGL_IRQHandler(TIM_TypeDef *TIMX, volatile uint32_t *CCR_reg);
 void delay_us(uint32_t us) __attribute__((weak));
 void delay_ms(uint32_t ms) __attribute__((weak));
 
-#endif /* DRIVER_H */
+#endif 
