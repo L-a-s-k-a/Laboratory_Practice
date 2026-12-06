@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 1
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -30,268 +30,1673 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 1
   28              	.LFB130:
    1:Core/Src/init.c **** #include "init.h"
    2:Core/Src/init.c **** 
-   3:Core/Src/init.c **** /* 1. Инициализация через прямое обращение к памяти */
-   4:Core/Src/init.c **** void ___init_with_mem(void) {
-  29              		.loc 1 4 29 view -0
+   3:Core/Src/init.c **** /* =========================================================================
+   4:Core/Src/init.c ****  * ВАРИАНТ 1: ПРЯМОЕ ОБРАЩЕНИЕ К ПАМЯТИ (БЕЗ CMSIS И МАКРОС�
+   5:Core/Src/init.c ****  * ========================================================================= */
+   6:Core/Src/init.c **** void ___init_with_mem(void) {
+  29              		.loc 1 6 29 view -0
   30              		.cfi_startproc
   31              		@ args = 0, pretend = 0, frame = 0
   32              		@ frame_needed = 0, uses_anonymous_args = 0
   33              		@ link register save eliminated.
-   5:Core/Src/init.c ****     /* Тактирование B, C, E */
-   6:Core/Src/init.c ****     *(volatile uint32_t *)0x40023830UL |= (1UL << 1) | (1UL << 2) | (1UL << 4);
-  34              		.loc 1 6 5 view .LVU1
-  35 0000 144A     		ldr	r2, .L2
+   7:Core/Src/init.c ****     *(uint32_t *)0x40023830UL |= (1UL << 1) | (1UL << 2) | (1UL << 4);
+  34              		.loc 1 7 5 view .LVU1
+  35 0000 124A     		ldr	r2, .L2
   36 0002 D2F83038 		ldr	r3, [r2, #2096]
-  37              		.loc 1 6 40 is_stmt 0 view .LVU2
+  37              		.loc 1 7 31 is_stmt 0 view .LVU2
   38 0006 43F01603 		orr	r3, r3, #22
   39 000a C2F83038 		str	r3, [r2, #2096]
-   7:Core/Src/init.c **** 
-   8:Core/Src/init.c ****     /* PB0, PB7, PB14 -> Output (01) */
-   9:Core/Src/init.c ****     *(volatile uint32_t *)0x40020400UL &= ~((3UL << 0) | (3UL << 14) | (3UL << 28));
+   8:Core/Src/init.c **** 
+   9:Core/Src/init.c ****     *(uint32_t *)0x40020400UL &= ~((3UL << 0) | (3UL << 14) | (3UL << 28));
   40              		.loc 1 9 5 is_stmt 1 view .LVU3
-  41 000e 124B     		ldr	r3, .L2+4
+  41 000e 104B     		ldr	r3, .L2+4
   42 0010 D3F80014 		ldr	r1, [r3, #1024]
-  43              		.loc 1 9 40 is_stmt 0 view .LVU4
-  44 0014 114A     		ldr	r2, .L2+8
+  43              		.loc 1 9 31 is_stmt 0 view .LVU4
+  44 0014 0F4A     		ldr	r2, .L2+8
   45 0016 0A40     		ands	r2, r2, r1
   46 0018 C3F80024 		str	r2, [r3, #1024]
-  10:Core/Src/init.c ****     *(volatile uint32_t *)0x40020400UL |=  ((1UL << 0) | (1UL << 14) | (1UL << 28));
+  10:Core/Src/init.c ****     *(uint32_t *)0x40020400UL |=  ((1UL << 0) | (1UL << 14) | (1UL << 28));
   47              		.loc 1 10 5 is_stmt 1 view .LVU5
-  48 001c D3F80014 		ldr	r1, [r3, #1024]
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 2
+  48              		.loc 1 10 31 is_stmt 0 view .LVU6
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 2
 
 
-  49              		.loc 1 10 40 is_stmt 0 view .LVU6
-  50 0020 0F4A     		ldr	r2, .L2+12
-  51 0022 0A43     		orrs	r2, r2, r1
-  52 0024 C3F80024 		str	r2, [r3, #1024]
+  49 001c 0E49     		ldr	r1, .L2+12
+  50 001e 1143     		orrs	r1, r1, r2
+  51 0020 C3F80014 		str	r1, [r3, #1024]
   11:Core/Src/init.c **** 
-  12:Core/Src/init.c ****     /* PC13 -> Input (00) */
-  13:Core/Src/init.c ****     *(volatile uint32_t *)0x40020800UL &= ~(3UL << 26);
-  53              		.loc 1 13 5 is_stmt 1 view .LVU7
-  54 0028 D3F80028 		ldr	r2, [r3, #2048]
-  55              		.loc 1 13 40 is_stmt 0 view .LVU8
-  56 002c 22F04062 		bic	r2, r2, #201326592
-  57 0030 C3F80028 		str	r2, [r3, #2048]
-  14:Core/Src/init.c **** 
-  15:Core/Src/init.c ****     /* PE2, PE4, PE5 -> Input (00) + Pull-Up (01) */
-  16:Core/Src/init.c ****     *(volatile uint32_t *)0x40021000UL &= ~((3UL << 4) | (3UL << 8) | (3UL << 10));
-  58              		.loc 1 16 5 is_stmt 1 view .LVU9
-  59 0034 03F58053 		add	r3, r3, #4096
-  60 0038 1A68     		ldr	r2, [r3]
-  61              		.loc 1 16 40 is_stmt 0 view .LVU10
-  62 003a 22F47362 		bic	r2, r2, #3888
-  63 003e 1A60     		str	r2, [r3]
-  17:Core/Src/init.c ****     *(volatile uint32_t *)0x4002100CUL &= ~((3UL << 4) | (3UL << 8) | (3UL << 10));
-  64              		.loc 1 17 5 is_stmt 1 view .LVU11
-  65 0040 DA68     		ldr	r2, [r3, #12]
-  66              		.loc 1 17 40 is_stmt 0 view .LVU12
-  67 0042 22F47362 		bic	r2, r2, #3888
-  68 0046 DA60     		str	r2, [r3, #12]
-  18:Core/Src/init.c ****     *(volatile uint32_t *)0x4002100CUL |=  ((1UL << 4) | (1UL << 8) | (1UL << 10));
-  69              		.loc 1 18 5 is_stmt 1 view .LVU13
-  70 0048 DA68     		ldr	r2, [r3, #12]
-  71              		.loc 1 18 40 is_stmt 0 view .LVU14
-  72 004a 42F4A262 		orr	r2, r2, #1296
-  73 004e DA60     		str	r2, [r3, #12]
-  19:Core/Src/init.c **** }
-  74              		.loc 1 19 1 view .LVU15
-  75 0050 7047     		bx	lr
-  76              	.L3:
-  77 0052 00BF     		.align	2
-  78              	.L2:
-  79 0054 00300240 		.word	1073885184
-  80 0058 00000240 		.word	1073872896
-  81 005c FC3FFFCF 		.word	-805355524
-  82 0060 01400010 		.word	268451841
-  83              		.cfi_endproc
-  84              	.LFE130:
-  86              		.section	.text.___init_with_macro,"ax",%progbits
-  87              		.align	1
-  88              		.global	___init_with_macro
-  89              		.syntax unified
-  90              		.thumb
-  91              		.thumb_func
-  93              	___init_with_macro:
-  94              	.LFB131:
-  20:Core/Src/init.c **** 
-  21:Core/Src/init.c **** /* 2. Инициализация с помощью макросов */
-  22:Core/Src/init.c **** void ___init_with_macro(void) {
-  95              		.loc 1 22 31 is_stmt 1 view -0
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 3
+  12:Core/Src/init.c ****     *(uint32_t *)0x40020800UL &= ~(3UL << 26);
+  52              		.loc 1 12 5 is_stmt 1 view .LVU7
+  53 0024 D3F80028 		ldr	r2, [r3, #2048]
+  54              		.loc 1 12 31 is_stmt 0 view .LVU8
+  55 0028 22F04062 		bic	r2, r2, #201326592
+  56 002c C3F80028 		str	r2, [r3, #2048]
+  13:Core/Src/init.c **** 
+  14:Core/Src/init.c ****     *(uint32_t *)0x40021000UL &= ~((3UL << 4) | (3UL << 8) | (3UL << 10));
+  57              		.loc 1 14 5 is_stmt 1 view .LVU9
+  58 0030 0A4A     		ldr	r2, .L2+16
+  59 0032 1368     		ldr	r3, [r2]
+  60              		.loc 1 14 31 is_stmt 0 view .LVU10
+  61 0034 23F47363 		bic	r3, r3, #3888
+  62 0038 1360     		str	r3, [r2]
+  15:Core/Src/init.c ****     *(uint32_t *)0x4002100CUL &= ~((3UL << 4) | (3UL << 8) | (3UL << 10));
+  63              		.loc 1 15 5 is_stmt 1 view .LVU11
+  64 003a D368     		ldr	r3, [r2, #12]
+  65              		.loc 1 15 31 is_stmt 0 view .LVU12
+  66 003c 23F47363 		bic	r3, r3, #3888
+  67 0040 D360     		str	r3, [r2, #12]
+  16:Core/Src/init.c ****     *(uint32_t *)0x4002100CUL |=  ((1UL << 4) | (1UL << 8) | (1UL << 10));
+  68              		.loc 1 16 5 is_stmt 1 view .LVU13
+  69              		.loc 1 16 31 is_stmt 0 view .LVU14
+  70 0042 43F4A263 		orr	r3, r3, #1296
+  71 0046 D360     		str	r3, [r2, #12]
+  17:Core/Src/init.c **** }
+  72              		.loc 1 17 1 view .LVU15
+  73 0048 7047     		bx	lr
+  74              	.L3:
+  75 004a 00BF     		.align	2
+  76              	.L2:
+  77 004c 00300240 		.word	1073885184
+  78 0050 00000240 		.word	1073872896
+  79 0054 FC3FFFCF 		.word	-805355524
+  80 0058 01400010 		.word	268451841
+  81 005c 00100240 		.word	1073876992
+  82              		.cfi_endproc
+  83              	.LFE130:
+  85              		.section	.text.___run_with_mem,"ax",%progbits
+  86              		.align	1
+  87              		.global	___run_with_mem
+  88              		.syntax unified
+  89              		.thumb
+  90              		.thumb_func
+  92              	___run_with_mem:
+  93              	.LFB131:
+  18:Core/Src/init.c **** 
+  19:Core/Src/init.c **** void ___run_with_mem(void) {
+  94              		.loc 1 19 28 is_stmt 1 view -0
+  95              		.cfi_startproc
+  96              		@ args = 0, pretend = 0, frame = 0
+  97              		@ frame_needed = 0, uses_anonymous_args = 0
+  98              		@ link register save eliminated.
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 3
 
 
-  96              		.cfi_startproc
-  97              		@ args = 0, pretend = 0, frame = 0
-  98              		@ frame_needed = 0, uses_anonymous_args = 0
-  99              		@ link register save eliminated.
-  23:Core/Src/init.c ****     BIT_SET(MY_RCC_AHB1ENR, RCC_GPIOB | RCC_GPIOC | RCC_GPIOE);
- 100              		.loc 1 23 5 view .LVU17
- 101 0000 144A     		ldr	r2, .L5
- 102 0002 D2F83038 		ldr	r3, [r2, #2096]
- 103 0006 43F01603 		orr	r3, r3, #22
- 104 000a C2F83038 		str	r3, [r2, #2096]
-  24:Core/Src/init.c **** 
-  25:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOB_MODER, (3UL << 0) | (3UL << 14) | (3UL << 28));
- 105              		.loc 1 25 5 view .LVU18
- 106 000e 124B     		ldr	r3, .L5+4
- 107 0010 D3F80014 		ldr	r1, [r3, #1024]
- 108 0014 114A     		ldr	r2, .L5+8
- 109 0016 0A40     		ands	r2, r2, r1
- 110 0018 C3F80024 		str	r2, [r3, #1024]
-  26:Core/Src/init.c ****     BIT_SET(MY_GPIOB_MODER,   (1UL << 0) | (1UL << 14) | (1UL << 28));
- 111              		.loc 1 26 5 view .LVU19
- 112 001c D3F80014 		ldr	r1, [r3, #1024]
- 113 0020 0F4A     		ldr	r2, .L5+12
- 114 0022 0A43     		orrs	r2, r2, r1
- 115 0024 C3F80024 		str	r2, [r3, #1024]
-  27:Core/Src/init.c **** 
-  28:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOC_MODER, (3UL << 26));
- 116              		.loc 1 28 5 view .LVU20
- 117 0028 D3F80028 		ldr	r2, [r3, #2048]
- 118 002c 22F04062 		bic	r2, r2, #201326592
- 119 0030 C3F80028 		str	r2, [r3, #2048]
-  29:Core/Src/init.c **** 
-  30:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOE_MODER, (3UL << 4) | (3UL << 8) | (3UL << 10));
- 120              		.loc 1 30 5 view .LVU21
- 121 0034 03F58053 		add	r3, r3, #4096
- 122 0038 1A68     		ldr	r2, [r3]
- 123 003a 22F47362 		bic	r2, r2, #3888
- 124 003e 1A60     		str	r2, [r3]
-  31:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOE_PUPDR, (3UL << 4) | (3UL << 8) | (3UL << 10));
- 125              		.loc 1 31 5 view .LVU22
- 126 0040 DA68     		ldr	r2, [r3, #12]
- 127 0042 22F47362 		bic	r2, r2, #3888
- 128 0046 DA60     		str	r2, [r3, #12]
-  32:Core/Src/init.c ****     BIT_SET(MY_GPIOE_PUPDR,   (1UL << 4) | (1UL << 8) | (1UL << 10));
- 129              		.loc 1 32 5 view .LVU23
- 130 0048 DA68     		ldr	r2, [r3, #12]
- 131 004a 42F4A262 		orr	r2, r2, #1296
- 132 004e DA60     		str	r2, [r3, #12]
-  33:Core/Src/init.c **** }
- 133              		.loc 1 33 1 is_stmt 0 view .LVU24
- 134 0050 7047     		bx	lr
- 135              	.L6:
- 136 0052 00BF     		.align	2
- 137              	.L5:
- 138 0054 00300240 		.word	1073885184
- 139 0058 00000240 		.word	1073872896
- 140 005c FC3FFFCF 		.word	-805355524
- 141 0060 01400010 		.word	268451841
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 4
+  99 0000 30B4     		push	{r4, r5}
+ 100              	.LCFI0:
+ 101              		.cfi_def_cfa_offset 8
+ 102              		.cfi_offset 4, -8
+ 103              		.cfi_offset 5, -4
+  20:Core/Src/init.c ****     int mode = 0;
+ 104              		.loc 1 20 5 view .LVU17
+ 105              	.LVL0:
+  21:Core/Src/init.c ****     int b4_prev = 0;
+ 106              		.loc 1 21 5 view .LVU18
+ 107              		.loc 1 21 9 is_stmt 0 view .LVU19
+ 108 0002 0023     		movs	r3, #0
+  20:Core/Src/init.c ****     int mode = 0;
+ 109              		.loc 1 20 9 view .LVU20
+ 110 0004 1846     		mov	r0, r3
+ 111 0006 2BE0     		b	.L12
+ 112              	.LVL1:
+ 113              	.L7:
+ 114              	.LBB2:
+ 115              	.LBB3:
+  22:Core/Src/init.c **** 
+  23:Core/Src/init.c ****     while (1) {
+  24:Core/Src/init.c ****         int b1 = (*(uint32_t *)0x40020810UL & (1UL << 13)) ? 1 : 0;
+  25:Core/Src/init.c ****         int b2 = (*(uint32_t *)0x40021010UL & (1UL << 2))  ? 0 : 1;
+  26:Core/Src/init.c ****         int b3 = (*(uint32_t *)0x40021010UL & (1UL << 4))  ? 0 : 1;
+  27:Core/Src/init.c ****         int b4 = (*(uint32_t *)0x40021010UL & (1UL << 5))  ? 0 : 1;
+  28:Core/Src/init.c **** 
+  29:Core/Src/init.c ****         if (b4 == 1 && b4_prev == 0) {
+  30:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __asm__("nop"); }
+ 116              		.loc 1 30 47 is_stmt 1 discriminator 3 view .LVU21
+ 117              		.syntax unified
+ 118              	@ 30 "Core/Src/init.c" 1
+ 119 0008 00BF     		nop
+ 120              	@ 0 "" 2
+ 121              		.loc 1 30 41 discriminator 3 view .LVU22
+ 122              		.thumb
+ 123              		.syntax unified
+ 124 000a 0133     		adds	r3, r3, #1
+ 125              	.LVL2:
+ 126              	.L6:
+ 127              		.loc 1 30 31 discriminator 1 view .LVU23
+ 128 000c 4CF24F32 		movw	r2, #49999
+ 129 0010 9342     		cmp	r3, r2
+ 130 0012 F9DD     		ble	.L7
+ 131              	.LBE3:
+  31:Core/Src/init.c ****             if (((*(uint32_t *)0x40021010UL & (1UL << 5)) ? 0 : 1) == 1) {
+ 132              		.loc 1 31 13 view .LVU24
+ 133              		.loc 1 31 19 is_stmt 0 view .LVU25
+ 134 0014 2A4B     		ldr	r3, .L19
+ 135              	.LVL3:
+ 136              		.loc 1 31 19 view .LVU26
+ 137 0016 1B69     		ldr	r3, [r3, #16]
+ 138              		.loc 1 31 16 view .LVU27
+ 139 0018 13F0200F 		tst	r3, #32
+ 140 001c 3DD1     		bne	.L5
+  32:Core/Src/init.c ****                 mode = (mode + 1) % 3;
+ 141              		.loc 1 32 17 is_stmt 1 view .LVU28
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 4
 
 
- 142              		.cfi_endproc
- 143              	.LFE131:
- 145              		.section	.text.___init_with_CMSIS,"ax",%progbits
- 146              		.align	1
- 147              		.global	___init_with_CMSIS
- 148              		.syntax unified
- 149              		.thumb
- 150              		.thumb_func
- 152              	___init_with_CMSIS:
- 153              	.LFB132:
-  34:Core/Src/init.c **** 
-  35:Core/Src/init.c **** /* 3. Инициализация через CMSIS */
-  36:Core/Src/init.c **** void ___init_with_CMSIS(void) {
- 154              		.loc 1 36 31 is_stmt 1 view -0
- 155              		.cfi_startproc
- 156              		@ args = 0, pretend = 0, frame = 0
- 157              		@ frame_needed = 0, uses_anonymous_args = 0
- 158              		@ link register save eliminated.
-  37:Core/Src/init.c ****     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIOEEN;
- 159              		.loc 1 37 5 view .LVU26
- 160              		.loc 1 37 8 is_stmt 0 view .LVU27
- 161 0000 104A     		ldr	r2, .L8
- 162 0002 136B     		ldr	r3, [r2, #48]
- 163              		.loc 1 37 18 view .LVU28
- 164 0004 43F01603 		orr	r3, r3, #22
- 165 0008 1363     		str	r3, [r2, #48]
-  38:Core/Src/init.c **** 
-  39:Core/Src/init.c ****     GPIOB->MODER &= ~(GPIO_MODER_MODER0 | GPIO_MODER_MODER7 | GPIO_MODER_MODER14);
- 166              		.loc 1 39 5 is_stmt 1 view .LVU29
- 167              		.loc 1 39 10 is_stmt 0 view .LVU30
- 168 000a 0F4B     		ldr	r3, .L8+4
- 169 000c 1968     		ldr	r1, [r3]
- 170              		.loc 1 39 18 view .LVU31
- 171 000e 0F4A     		ldr	r2, .L8+8
- 172 0010 0A40     		ands	r2, r2, r1
- 173 0012 1A60     		str	r2, [r3]
-  40:Core/Src/init.c ****     GPIOB->MODER |=  (GPIO_MODER_MODER0_0 | GPIO_MODER_MODER7_0 | GPIO_MODER_MODER14_0);
- 174              		.loc 1 40 5 is_stmt 1 view .LVU32
- 175              		.loc 1 40 10 is_stmt 0 view .LVU33
- 176 0014 1968     		ldr	r1, [r3]
- 177              		.loc 1 40 18 view .LVU34
- 178 0016 0E4A     		ldr	r2, .L8+12
- 179 0018 0A43     		orrs	r2, r2, r1
- 180 001a 1A60     		str	r2, [r3]
+ 142              		.loc 1 32 30 is_stmt 0 view .LVU29
+ 143 001e 431C     		adds	r3, r0, #1
+ 144              		.loc 1 32 22 view .LVU30
+ 145 0020 2848     		ldr	r0, .L19+4
+ 146              	.LVL4:
+ 147              		.loc 1 32 22 view .LVU31
+ 148 0022 80FB0320 		smull	r2, r0, r0, r3
+ 149 0026 A0EBE370 		sub	r0, r0, r3, asr #31
+ 150 002a 00EB4000 		add	r0, r0, r0, lsl #1
+ 151 002e 181A     		subs	r0, r3, r0
+ 152              	.LVL5:
+ 153              		.loc 1 32 22 view .LVU32
+ 154 0030 33E0     		b	.L5
+ 155              	.LVL6:
+ 156              	.L18:
+  33:Core/Src/init.c ****             }
+  34:Core/Src/init.c ****         }
+  35:Core/Src/init.c ****         b4_prev = b4;
+  36:Core/Src/init.c **** 
+  37:Core/Src/init.c ****         int green = 0, blue = 0, red = 0;
+  38:Core/Src/init.c ****         if (mode == 0)      { green = b1; blue = b2; red = b3; }
+  39:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 157              		.loc 1 39 17 view .LVU33
+ 158 0032 0B46     		mov	r3, r1
+ 159              		.loc 1 39 47 discriminator 1 view .LVU34
+ 160 0034 2946     		mov	r1, r5
+ 161              	.LVL7:
+ 162              		.loc 1 39 58 discriminator 1 view .LVU35
+ 163 0036 2546     		mov	r5, r4
+ 164              	.LVL8:
+ 165              		.loc 1 39 35 discriminator 1 view .LVU36
+ 166 0038 1C46     		mov	r4, r3
+ 167              	.LVL9:
+ 168              	.L8:
+  40:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
   41:Core/Src/init.c **** 
-  42:Core/Src/init.c ****     GPIOC->MODER &= ~GPIO_MODER_MODER13;
- 181              		.loc 1 42 5 is_stmt 1 view .LVU35
- 182              		.loc 1 42 10 is_stmt 0 view .LVU36
- 183 001c 0D4A     		ldr	r2, .L8+16
- 184 001e 1368     		ldr	r3, [r2]
- 185              		.loc 1 42 18 view .LVU37
- 186 0020 23F04063 		bic	r3, r3, #201326592
- 187 0024 1360     		str	r3, [r2]
-  43:Core/Src/init.c **** 
-  44:Core/Src/init.c ****     GPIOE->MODER &= ~(GPIO_MODER_MODER2 | GPIO_MODER_MODER4 | GPIO_MODER_MODER5);
- 188              		.loc 1 44 5 is_stmt 1 view .LVU38
- 189              		.loc 1 44 10 is_stmt 0 view .LVU39
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 5
+  42:Core/Src/init.c ****         *(uint32_t *)0x40020418UL = green ? (1UL << 0)  : (1UL << 16);
+ 169              		.loc 1 42 9 is_stmt 1 view .LVU37
+ 170              		.loc 1 42 57 is_stmt 0 view .LVU38
+ 171 003a 0029     		cmp	r1, #0
+ 172 003c 36D0     		beq	.L14
+ 173              		.loc 1 42 57 discriminator 1 view .LVU39
+ 174 003e 0122     		movs	r2, #1
+ 175              	.L9:
+ 176              		.loc 1 42 35 discriminator 4 view .LVU40
+ 177 0040 214B     		ldr	r3, .L19+8
+ 178              	.LVL10:
+ 179              		.loc 1 42 35 discriminator 4 view .LVU41
+ 180 0042 C3F81824 		str	r2, [r3, #1048]
+  43:Core/Src/init.c ****         *(uint32_t *)0x40020418UL = blue  ? (1UL << 7)  : (1UL << 23);
+ 181              		.loc 1 43 9 is_stmt 1 view .LVU42
+ 182              		.loc 1 43 57 is_stmt 0 view .LVU43
+ 183 0046 002D     		cmp	r5, #0
+ 184 0048 33D0     		beq	.L15
+ 185              		.loc 1 43 57 discriminator 1 view .LVU44
+ 186 004a 8022     		movs	r2, #128
+ 187              	.L10:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 5
 
 
- 190 0026 0C4B     		ldr	r3, .L8+20
- 191 0028 1A68     		ldr	r2, [r3]
- 192              		.loc 1 44 18 view .LVU40
- 193 002a 22F47362 		bic	r2, r2, #3888
- 194 002e 1A60     		str	r2, [r3]
-  45:Core/Src/init.c ****     GPIOE->PUPDR &= ~(GPIO_PUPDR_PUPD2 | GPIO_PUPDR_PUPD4 | GPIO_PUPDR_PUPD5);
- 195              		.loc 1 45 5 is_stmt 1 view .LVU41
- 196              		.loc 1 45 10 is_stmt 0 view .LVU42
- 197 0030 DA68     		ldr	r2, [r3, #12]
- 198              		.loc 1 45 18 view .LVU43
- 199 0032 22F47362 		bic	r2, r2, #3888
- 200 0036 DA60     		str	r2, [r3, #12]
-  46:Core/Src/init.c ****     GPIOE->PUPDR |=  (GPIO_PUPDR_PUPD2_0 | GPIO_PUPDR_PUPD4_0 | GPIO_PUPDR_PUPD5_0);
- 201              		.loc 1 46 5 is_stmt 1 view .LVU44
- 202              		.loc 1 46 10 is_stmt 0 view .LVU45
- 203 0038 DA68     		ldr	r2, [r3, #12]
- 204              		.loc 1 46 18 view .LVU46
- 205 003a 42F4A262 		orr	r2, r2, #1296
- 206 003e DA60     		str	r2, [r3, #12]
-  47:Core/Src/init.c **** }
- 207              		.loc 1 47 1 view .LVU47
- 208 0040 7047     		bx	lr
- 209              	.L9:
- 210 0042 00BF     		.align	2
- 211              	.L8:
- 212 0044 00380240 		.word	1073887232
- 213 0048 00040240 		.word	1073873920
- 214 004c FC3FFFCF 		.word	-805355524
- 215 0050 01400010 		.word	268451841
- 216 0054 00080240 		.word	1073874944
- 217 0058 00100240 		.word	1073876992
- 218              		.cfi_endproc
- 219              	.LFE132:
- 221              		.text
- 222              	.Letext0:
- 223              		.file 2 "C:/SysGCC/arm-eabi/arm-none-eabi/include/machine/_default_types.h"
- 224              		.file 3 "C:/SysGCC/arm-eabi/arm-none-eabi/include/sys/_stdint.h"
- 225              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s 			page 6
+ 188              		.loc 1 43 35 discriminator 4 view .LVU45
+ 189 004c 1E4B     		ldr	r3, .L19+8
+ 190              		.loc 1 43 35 discriminator 4 view .LVU46
+ 191 004e C3F81824 		str	r2, [r3, #1048]
+  44:Core/Src/init.c ****         *(uint32_t *)0x40020418UL = red   ? (1UL << 14) : (1UL << 30);
+ 192              		.loc 1 44 9 is_stmt 1 view .LVU47
+ 193              		.loc 1 44 57 is_stmt 0 view .LVU48
+ 194 0052 8CB3     		cbz	r4, .L16
+ 195              		.loc 1 44 57 discriminator 1 view .LVU49
+ 196 0054 4FF48042 		mov	r2, #16384
+ 197              	.L11:
+ 198              		.loc 1 44 35 discriminator 4 view .LVU50
+ 199 0058 1B4B     		ldr	r3, .L19+8
+ 200              		.loc 1 44 35 discriminator 4 view .LVU51
+ 201 005a C3F81824 		str	r2, [r3, #1048]
+ 202              	.LBE2:
+  23:Core/Src/init.c ****         int b1 = (*(uint32_t *)0x40020810UL & (1UL << 13)) ? 1 : 0;
+ 203              		.loc 1 23 11 is_stmt 1 view .LVU52
+ 204              	.LBB4:
+  35:Core/Src/init.c **** 
+ 205              		.loc 1 35 17 is_stmt 0 view .LVU53
+ 206 005e 6346     		mov	r3, ip
+ 207              	.LVL11:
+ 208              	.L12:
+  35:Core/Src/init.c **** 
+ 209              		.loc 1 35 17 view .LVU54
+ 210              	.LBE4:
+  23:Core/Src/init.c ****         int b1 = (*(uint32_t *)0x40020810UL & (1UL << 13)) ? 1 : 0;
+ 211              		.loc 1 23 5 is_stmt 1 view .LVU55
+ 212              	.LBB5:
+  24:Core/Src/init.c ****         int b2 = (*(uint32_t *)0x40021010UL & (1UL << 2))  ? 0 : 1;
+ 213              		.loc 1 24 9 view .LVU56
+  24:Core/Src/init.c ****         int b2 = (*(uint32_t *)0x40021010UL & (1UL << 2))  ? 0 : 1;
+ 214              		.loc 1 24 19 is_stmt 0 view .LVU57
+ 215 0060 194A     		ldr	r2, .L19+8
+ 216 0062 D2F81018 		ldr	r1, [r2, #2064]
+  24:Core/Src/init.c ****         int b2 = (*(uint32_t *)0x40021010UL & (1UL << 2))  ? 0 : 1;
+ 217              		.loc 1 24 13 view .LVU58
+ 218 0066 C1F34031 		ubfx	r1, r1, #13, #1
+ 219              	.LVL12:
+  25:Core/Src/init.c ****         int b3 = (*(uint32_t *)0x40021010UL & (1UL << 4))  ? 0 : 1;
+ 220              		.loc 1 25 9 is_stmt 1 view .LVU59
+  25:Core/Src/init.c ****         int b3 = (*(uint32_t *)0x40021010UL & (1UL << 4))  ? 0 : 1;
+ 221              		.loc 1 25 19 is_stmt 0 view .LVU60
+ 222 006a 02F58052 		add	r2, r2, #4096
+ 223 006e 1269     		ldr	r2, [r2, #16]
+  25:Core/Src/init.c ****         int b3 = (*(uint32_t *)0x40021010UL & (1UL << 4))  ? 0 : 1;
+ 224              		.loc 1 25 64 view .LVU61
+ 225 0070 12F0040F 		tst	r2, #4
+ 226 0074 0CBF     		ite	eq
+ 227 0076 0125     		moveq	r5, #1
+ 228 0078 0025     		movne	r5, #0
+ 229              	.LVL13:
+  26:Core/Src/init.c ****         int b4 = (*(uint32_t *)0x40021010UL & (1UL << 5))  ? 0 : 1;
+ 230              		.loc 1 26 9 is_stmt 1 view .LVU62
+  26:Core/Src/init.c ****         int b4 = (*(uint32_t *)0x40021010UL & (1UL << 5))  ? 0 : 1;
+ 231              		.loc 1 26 64 is_stmt 0 view .LVU63
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 6
+
+
+ 232 007a 12F0100F 		tst	r2, #16
+ 233 007e 0CBF     		ite	eq
+ 234 0080 0124     		moveq	r4, #1
+ 235 0082 0024     		movne	r4, #0
+ 236              	.LVL14:
+  27:Core/Src/init.c **** 
+ 237              		.loc 1 27 9 is_stmt 1 view .LVU64
+  27:Core/Src/init.c **** 
+ 238              		.loc 1 27 45 is_stmt 0 view .LVU65
+ 239 0084 02F02002 		and	r2, r2, #32
+  27:Core/Src/init.c **** 
+ 240              		.loc 1 27 64 view .LVU66
+ 241 0088 002A     		cmp	r2, #0
+ 242 008a 0CBF     		ite	eq
+ 243 008c 4FF0010C 		moveq	ip, #1
+ 244 0090 4FF0000C 		movne	ip, #0
+ 245              	.LVL15:
+  29:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __asm__("nop"); }
+ 246              		.loc 1 29 9 is_stmt 1 view .LVU67
+  29:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __asm__("nop"); }
+ 247              		.loc 1 29 12 is_stmt 0 view .LVU68
+ 248 0094 01D1     		bne	.L5
+  29:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __asm__("nop"); }
+ 249              		.loc 1 29 21 discriminator 1 view .LVU69
+ 250 0096 002B     		cmp	r3, #0
+ 251 0098 B8D0     		beq	.L6
+ 252              	.LVL16:
+ 253              	.L5:
+  35:Core/Src/init.c **** 
+ 254              		.loc 1 35 9 is_stmt 1 view .LVU70
+  37:Core/Src/init.c ****         if (mode == 0)      { green = b1; blue = b2; red = b3; }
+ 255              		.loc 1 37 9 view .LVU71
+  38:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 256              		.loc 1 38 9 view .LVU72
+  38:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 257              		.loc 1 38 12 is_stmt 0 view .LVU73
+ 258 009a 0028     		cmp	r0, #0
+ 259 009c CDD0     		beq	.L8
+  39:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
+ 260              		.loc 1 39 14 is_stmt 1 view .LVU74
+  39:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
+ 261              		.loc 1 39 17 is_stmt 0 view .LVU75
+ 262 009e 0128     		cmp	r0, #1
+ 263 00a0 C7D0     		beq	.L18
+ 264 00a2 0B46     		mov	r3, r1
+  40:Core/Src/init.c **** 
+ 265              		.loc 1 40 58 view .LVU76
+ 266 00a4 2146     		mov	r1, r4
+ 267              	.LVL17:
+  40:Core/Src/init.c **** 
+ 268              		.loc 1 40 46 view .LVU77
+ 269 00a6 2C46     		mov	r4, r5
+ 270              	.LVL18:
+  40:Core/Src/init.c **** 
+ 271              		.loc 1 40 36 view .LVU78
+ 272 00a8 1D46     		mov	r5, r3
+ 273              	.LVL19:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 7
+
+
+  40:Core/Src/init.c **** 
+ 274              		.loc 1 40 36 view .LVU79
+ 275 00aa C6E7     		b	.L8
+ 276              	.LVL20:
+ 277              	.L14:
+  42:Core/Src/init.c ****         *(uint32_t *)0x40020418UL = blue  ? (1UL << 7)  : (1UL << 23);
+ 278              		.loc 1 42 57 discriminator 2 view .LVU80
+ 279 00ac 4FF48032 		mov	r2, #65536
+ 280 00b0 C6E7     		b	.L9
+ 281              	.LVL21:
+ 282              	.L15:
+  43:Core/Src/init.c ****         *(uint32_t *)0x40020418UL = red   ? (1UL << 14) : (1UL << 30);
+ 283              		.loc 1 43 57 discriminator 2 view .LVU81
+ 284 00b2 4FF40002 		mov	r2, #8388608
+ 285 00b6 C9E7     		b	.L10
+ 286              	.L16:
+ 287              		.loc 1 44 57 discriminator 2 view .LVU82
+ 288 00b8 4FF08042 		mov	r2, #1073741824
+ 289 00bc CCE7     		b	.L11
+ 290              	.L20:
+ 291 00be 00BF     		.align	2
+ 292              	.L19:
+ 293 00c0 00100240 		.word	1073876992
+ 294 00c4 56555555 		.word	1431655766
+ 295 00c8 00000240 		.word	1073872896
+ 296              	.LBE5:
+ 297              		.cfi_endproc
+ 298              	.LFE131:
+ 300              		.section	.text.___init_with_macro,"ax",%progbits
+ 301              		.align	1
+ 302              		.global	___init_with_macro
+ 303              		.syntax unified
+ 304              		.thumb
+ 305              		.thumb_func
+ 307              	___init_with_macro:
+ 308              	.LFB132:
+  45:Core/Src/init.c ****     }
+  46:Core/Src/init.c **** }
+  47:Core/Src/init.c **** 
+  48:Core/Src/init.c **** /* =========================================================================
+  49:Core/Src/init.c ****  * ВАРИАНТ 2: С ИСПОЛЬЗОВАНИЕМ МАКРОСОВ
+  50:Core/Src/init.c ****  * ========================================================================= */
+  51:Core/Src/init.c **** void ___init_with_macro(void) {
+ 309              		.loc 1 51 31 is_stmt 1 view -0
+ 310              		.cfi_startproc
+ 311              		@ args = 0, pretend = 0, frame = 0
+ 312              		@ frame_needed = 0, uses_anonymous_args = 0
+ 313              		@ link register save eliminated.
+  52:Core/Src/init.c ****     BIT_SET(MY_RCC_AHB1ENR, RCC_GPIOB | RCC_GPIOC | RCC_GPIOE);
+ 314              		.loc 1 52 5 view .LVU84
+ 315 0000 124A     		ldr	r2, .L22
+ 316 0002 D2F83038 		ldr	r3, [r2, #2096]
+ 317 0006 43F01603 		orr	r3, r3, #22
+ 318 000a C2F83038 		str	r3, [r2, #2096]
+  53:Core/Src/init.c **** 
+  54:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOB_MODER, (3UL << 0) | (3UL << 14) | (3UL << 28));
+ 319              		.loc 1 54 5 view .LVU85
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 8
+
+
+ 320 000e 104B     		ldr	r3, .L22+4
+ 321 0010 D3F80014 		ldr	r1, [r3, #1024]
+ 322 0014 0F4A     		ldr	r2, .L22+8
+ 323 0016 0A40     		ands	r2, r2, r1
+ 324 0018 C3F80024 		str	r2, [r3, #1024]
+  55:Core/Src/init.c ****     BIT_SET(MY_GPIOB_MODER,   (1UL << 0) | (1UL << 14) | (1UL << 28));
+ 325              		.loc 1 55 5 view .LVU86
+ 326 001c 0E49     		ldr	r1, .L22+12
+ 327 001e 1143     		orrs	r1, r1, r2
+ 328 0020 C3F80014 		str	r1, [r3, #1024]
+  56:Core/Src/init.c **** 
+  57:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOC_MODER, (3UL << 26));
+ 329              		.loc 1 57 5 view .LVU87
+ 330 0024 D3F80028 		ldr	r2, [r3, #2048]
+ 331 0028 22F04062 		bic	r2, r2, #201326592
+ 332 002c C3F80028 		str	r2, [r3, #2048]
+  58:Core/Src/init.c **** 
+  59:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOE_MODER, (3UL << 4) | (3UL << 8) | (3UL << 10));
+ 333              		.loc 1 59 5 view .LVU88
+ 334 0030 0A4A     		ldr	r2, .L22+16
+ 335 0032 1368     		ldr	r3, [r2]
+ 336 0034 23F47363 		bic	r3, r3, #3888
+ 337 0038 1360     		str	r3, [r2]
+  60:Core/Src/init.c ****     BIT_CLEAR(MY_GPIOE_PUPDR, (3UL << 4) | (3UL << 8) | (3UL << 10));
+ 338              		.loc 1 60 5 view .LVU89
+ 339 003a D368     		ldr	r3, [r2, #12]
+ 340 003c 23F47363 		bic	r3, r3, #3888
+ 341 0040 D360     		str	r3, [r2, #12]
+  61:Core/Src/init.c ****     BIT_SET(MY_GPIOE_PUPDR,   (1UL << 4) | (1UL << 8) | (1UL << 10));
+ 342              		.loc 1 61 5 view .LVU90
+ 343 0042 43F4A263 		orr	r3, r3, #1296
+ 344 0046 D360     		str	r3, [r2, #12]
+  62:Core/Src/init.c **** }
+ 345              		.loc 1 62 1 is_stmt 0 view .LVU91
+ 346 0048 7047     		bx	lr
+ 347              	.L23:
+ 348 004a 00BF     		.align	2
+ 349              	.L22:
+ 350 004c 00300240 		.word	1073885184
+ 351 0050 00000240 		.word	1073872896
+ 352 0054 FC3FFFCF 		.word	-805355524
+ 353 0058 01400010 		.word	268451841
+ 354 005c 00100240 		.word	1073876992
+ 355              		.cfi_endproc
+ 356              	.LFE132:
+ 358              		.section	.text.___run_with_macro,"ax",%progbits
+ 359              		.align	1
+ 360              		.global	___run_with_macro
+ 361              		.syntax unified
+ 362              		.thumb
+ 363              		.thumb_func
+ 365              	___run_with_macro:
+ 366              	.LFB133:
+  63:Core/Src/init.c **** 
+  64:Core/Src/init.c **** void ___run_with_macro(void) {
+ 367              		.loc 1 64 30 is_stmt 1 view -0
+ 368              		.cfi_startproc
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 9
+
+
+ 369              		@ args = 0, pretend = 0, frame = 0
+ 370              		@ frame_needed = 0, uses_anonymous_args = 0
+ 371              		@ link register save eliminated.
+ 372 0000 30B4     		push	{r4, r5}
+ 373              	.LCFI1:
+ 374              		.cfi_def_cfa_offset 8
+ 375              		.cfi_offset 4, -8
+ 376              		.cfi_offset 5, -4
+  65:Core/Src/init.c ****     int mode = 0;
+ 377              		.loc 1 65 5 view .LVU93
+ 378              	.LVL22:
+  66:Core/Src/init.c ****     int b4_prev = 0;
+ 379              		.loc 1 66 5 view .LVU94
+ 380              		.loc 1 66 9 is_stmt 0 view .LVU95
+ 381 0002 0023     		movs	r3, #0
+  65:Core/Src/init.c ****     int mode = 0;
+ 382              		.loc 1 65 9 view .LVU96
+ 383 0004 1846     		mov	r0, r3
+ 384 0006 2BE0     		b	.L32
+ 385              	.LVL23:
+ 386              	.L27:
+ 387              	.LBB6:
+ 388              	.LBB7:
+  67:Core/Src/init.c **** 
+  68:Core/Src/init.c ****     while (1) {
+  69:Core/Src/init.c ****         int b1 = BIT_READ(MY_GPIOC_IDR, BTN1_MASK) ? 1 : 0;
+  70:Core/Src/init.c ****         int b2 = BIT_READ(MY_GPIOE_IDR, BTN2_MASK) ? 0 : 1;
+  71:Core/Src/init.c ****         int b3 = BIT_READ(MY_GPIOE_IDR, BTN3_MASK) ? 0 : 1;
+  72:Core/Src/init.c ****         int b4 = BIT_READ(MY_GPIOE_IDR, BTN4_MASK) ? 0 : 1;
+  73:Core/Src/init.c **** 
+  74:Core/Src/init.c ****         if (b4 == 1 && b4_prev == 0) {
+  75:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __asm__("nop"); }
+ 389              		.loc 1 75 47 is_stmt 1 discriminator 3 view .LVU97
+ 390              		.syntax unified
+ 391              	@ 75 "Core/Src/init.c" 1
+ 392 0008 00BF     		nop
+ 393              	@ 0 "" 2
+ 394              		.loc 1 75 41 discriminator 3 view .LVU98
+ 395              		.thumb
+ 396              		.syntax unified
+ 397 000a 0133     		adds	r3, r3, #1
+ 398              	.LVL24:
+ 399              	.L26:
+ 400              		.loc 1 75 31 discriminator 1 view .LVU99
+ 401 000c 4CF24F32 		movw	r2, #49999
+ 402 0010 9342     		cmp	r3, r2
+ 403 0012 F9DD     		ble	.L27
+ 404              	.LBE7:
+  76:Core/Src/init.c ****             if (!BIT_READ(MY_GPIOE_IDR, BTN4_MASK)) {
+ 405              		.loc 1 76 13 view .LVU100
+ 406              		.loc 1 76 18 is_stmt 0 view .LVU101
+ 407 0014 2A4B     		ldr	r3, .L39
+ 408              	.LVL25:
+ 409              		.loc 1 76 18 view .LVU102
+ 410 0016 1B69     		ldr	r3, [r3, #16]
+ 411              		.loc 1 76 16 view .LVU103
+ 412 0018 13F0200F 		tst	r3, #32
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 10
+
+
+ 413 001c 3DD1     		bne	.L25
+  77:Core/Src/init.c ****                 mode = (mode + 1) % 3;
+ 414              		.loc 1 77 17 is_stmt 1 view .LVU104
+ 415              		.loc 1 77 30 is_stmt 0 view .LVU105
+ 416 001e 431C     		adds	r3, r0, #1
+ 417              		.loc 1 77 22 view .LVU106
+ 418 0020 2848     		ldr	r0, .L39+4
+ 419              	.LVL26:
+ 420              		.loc 1 77 22 view .LVU107
+ 421 0022 80FB0320 		smull	r2, r0, r0, r3
+ 422 0026 A0EBE370 		sub	r0, r0, r3, asr #31
+ 423 002a 00EB4000 		add	r0, r0, r0, lsl #1
+ 424 002e 181A     		subs	r0, r3, r0
+ 425              	.LVL27:
+ 426              		.loc 1 77 22 view .LVU108
+ 427 0030 33E0     		b	.L25
+ 428              	.LVL28:
+ 429              	.L38:
+  78:Core/Src/init.c ****             }
+  79:Core/Src/init.c ****         }
+  80:Core/Src/init.c ****         b4_prev = b4;
+  81:Core/Src/init.c **** 
+  82:Core/Src/init.c ****         int green = 0, blue = 0, red = 0;
+  83:Core/Src/init.c ****         if (mode == 0)      { green = b1; blue = b2; red = b3; }
+  84:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 430              		.loc 1 84 17 view .LVU109
+ 431 0032 0B46     		mov	r3, r1
+ 432              		.loc 1 84 47 discriminator 1 view .LVU110
+ 433 0034 2946     		mov	r1, r5
+ 434              	.LVL29:
+ 435              		.loc 1 84 58 discriminator 1 view .LVU111
+ 436 0036 2546     		mov	r5, r4
+ 437              	.LVL30:
+ 438              		.loc 1 84 35 discriminator 1 view .LVU112
+ 439 0038 1C46     		mov	r4, r3
+ 440              	.LVL31:
+ 441              	.L28:
+  85:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
+  86:Core/Src/init.c **** 
+  87:Core/Src/init.c ****         MY_GPIOB_BSRR = green ? LED_GREEN_ON : LED_GREEN_OFF;
+ 442              		.loc 1 87 9 is_stmt 1 view .LVU113
+ 443              		.loc 1 87 46 is_stmt 0 view .LVU114
+ 444 003a 0029     		cmp	r1, #0
+ 445 003c 36D0     		beq	.L34
+ 446              		.loc 1 87 46 discriminator 1 view .LVU115
+ 447 003e 0122     		movs	r2, #1
+ 448              	.L29:
+ 449              		.loc 1 87 23 discriminator 4 view .LVU116
+ 450 0040 214B     		ldr	r3, .L39+8
+ 451              	.LVL32:
+ 452              		.loc 1 87 23 discriminator 4 view .LVU117
+ 453 0042 C3F81824 		str	r2, [r3, #1048]
+  88:Core/Src/init.c ****         MY_GPIOB_BSRR = blue  ? LED_BLUE_ON  : LED_BLUE_OFF;
+ 454              		.loc 1 88 9 is_stmt 1 view .LVU118
+ 455              		.loc 1 88 46 is_stmt 0 view .LVU119
+ 456 0046 002D     		cmp	r5, #0
+ 457 0048 33D0     		beq	.L35
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 11
+
+
+ 458              		.loc 1 88 46 discriminator 1 view .LVU120
+ 459 004a 8022     		movs	r2, #128
+ 460              	.L30:
+ 461              		.loc 1 88 23 discriminator 4 view .LVU121
+ 462 004c 1E4B     		ldr	r3, .L39+8
+ 463              		.loc 1 88 23 discriminator 4 view .LVU122
+ 464 004e C3F81824 		str	r2, [r3, #1048]
+  89:Core/Src/init.c ****         MY_GPIOB_BSRR = red   ? LED_RED_ON   : LED_RED_OFF;
+ 465              		.loc 1 89 9 is_stmt 1 view .LVU123
+ 466              		.loc 1 89 46 is_stmt 0 view .LVU124
+ 467 0052 8CB3     		cbz	r4, .L36
+ 468              		.loc 1 89 46 discriminator 1 view .LVU125
+ 469 0054 4FF48042 		mov	r2, #16384
+ 470              	.L31:
+ 471              		.loc 1 89 23 discriminator 4 view .LVU126
+ 472 0058 1B4B     		ldr	r3, .L39+8
+ 473              		.loc 1 89 23 discriminator 4 view .LVU127
+ 474 005a C3F81824 		str	r2, [r3, #1048]
+ 475              	.LBE6:
+  68:Core/Src/init.c ****         int b1 = BIT_READ(MY_GPIOC_IDR, BTN1_MASK) ? 1 : 0;
+ 476              		.loc 1 68 11 is_stmt 1 view .LVU128
+ 477              	.LBB8:
+  80:Core/Src/init.c **** 
+ 478              		.loc 1 80 17 is_stmt 0 view .LVU129
+ 479 005e 6346     		mov	r3, ip
+ 480              	.LVL33:
+ 481              	.L32:
+  80:Core/Src/init.c **** 
+ 482              		.loc 1 80 17 view .LVU130
+ 483              	.LBE8:
+  68:Core/Src/init.c ****         int b1 = BIT_READ(MY_GPIOC_IDR, BTN1_MASK) ? 1 : 0;
+ 484              		.loc 1 68 5 is_stmt 1 view .LVU131
+ 485              	.LBB9:
+  69:Core/Src/init.c ****         int b2 = BIT_READ(MY_GPIOE_IDR, BTN2_MASK) ? 0 : 1;
+ 486              		.loc 1 69 9 view .LVU132
+  69:Core/Src/init.c ****         int b2 = BIT_READ(MY_GPIOE_IDR, BTN2_MASK) ? 0 : 1;
+ 487              		.loc 1 69 18 is_stmt 0 view .LVU133
+ 488 0060 194A     		ldr	r2, .L39+8
+ 489 0062 D2F81018 		ldr	r1, [r2, #2064]
+  69:Core/Src/init.c ****         int b2 = BIT_READ(MY_GPIOE_IDR, BTN2_MASK) ? 0 : 1;
+ 490              		.loc 1 69 13 view .LVU134
+ 491 0066 C1F34031 		ubfx	r1, r1, #13, #1
+ 492              	.LVL34:
+  70:Core/Src/init.c ****         int b3 = BIT_READ(MY_GPIOE_IDR, BTN3_MASK) ? 0 : 1;
+ 493              		.loc 1 70 9 is_stmt 1 view .LVU135
+  70:Core/Src/init.c ****         int b3 = BIT_READ(MY_GPIOE_IDR, BTN3_MASK) ? 0 : 1;
+ 494              		.loc 1 70 18 is_stmt 0 view .LVU136
+ 495 006a 02F58052 		add	r2, r2, #4096
+ 496 006e 1269     		ldr	r2, [r2, #16]
+  70:Core/Src/init.c ****         int b3 = BIT_READ(MY_GPIOE_IDR, BTN3_MASK) ? 0 : 1;
+ 497              		.loc 1 70 56 view .LVU137
+ 498 0070 12F0040F 		tst	r2, #4
+ 499 0074 0CBF     		ite	eq
+ 500 0076 0125     		moveq	r5, #1
+ 501 0078 0025     		movne	r5, #0
+ 502              	.LVL35:
+  71:Core/Src/init.c ****         int b4 = BIT_READ(MY_GPIOE_IDR, BTN4_MASK) ? 0 : 1;
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 12
+
+
+ 503              		.loc 1 71 9 is_stmt 1 view .LVU138
+  71:Core/Src/init.c ****         int b4 = BIT_READ(MY_GPIOE_IDR, BTN4_MASK) ? 0 : 1;
+ 504              		.loc 1 71 56 is_stmt 0 view .LVU139
+ 505 007a 12F0100F 		tst	r2, #16
+ 506 007e 0CBF     		ite	eq
+ 507 0080 0124     		moveq	r4, #1
+ 508 0082 0024     		movne	r4, #0
+ 509              	.LVL36:
+  72:Core/Src/init.c **** 
+ 510              		.loc 1 72 9 is_stmt 1 view .LVU140
+  72:Core/Src/init.c **** 
+ 511              		.loc 1 72 18 is_stmt 0 view .LVU141
+ 512 0084 02F02002 		and	r2, r2, #32
+  72:Core/Src/init.c **** 
+ 513              		.loc 1 72 56 view .LVU142
+ 514 0088 002A     		cmp	r2, #0
+ 515 008a 0CBF     		ite	eq
+ 516 008c 4FF0010C 		moveq	ip, #1
+ 517 0090 4FF0000C 		movne	ip, #0
+ 518              	.LVL37:
+  74:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __asm__("nop"); }
+ 519              		.loc 1 74 9 is_stmt 1 view .LVU143
+  74:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __asm__("nop"); }
+ 520              		.loc 1 74 12 is_stmt 0 view .LVU144
+ 521 0094 01D1     		bne	.L25
+  74:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __asm__("nop"); }
+ 522              		.loc 1 74 21 discriminator 1 view .LVU145
+ 523 0096 002B     		cmp	r3, #0
+ 524 0098 B8D0     		beq	.L26
+ 525              	.LVL38:
+ 526              	.L25:
+  80:Core/Src/init.c **** 
+ 527              		.loc 1 80 9 is_stmt 1 view .LVU146
+  82:Core/Src/init.c ****         if (mode == 0)      { green = b1; blue = b2; red = b3; }
+ 528              		.loc 1 82 9 view .LVU147
+  83:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 529              		.loc 1 83 9 view .LVU148
+  83:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 530              		.loc 1 83 12 is_stmt 0 view .LVU149
+ 531 009a 0028     		cmp	r0, #0
+ 532 009c CDD0     		beq	.L28
+  84:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
+ 533              		.loc 1 84 14 is_stmt 1 view .LVU150
+  84:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
+ 534              		.loc 1 84 17 is_stmt 0 view .LVU151
+ 535 009e 0128     		cmp	r0, #1
+ 536 00a0 C7D0     		beq	.L38
+ 537 00a2 0B46     		mov	r3, r1
+  85:Core/Src/init.c **** 
+ 538              		.loc 1 85 58 view .LVU152
+ 539 00a4 2146     		mov	r1, r4
+ 540              	.LVL39:
+  85:Core/Src/init.c **** 
+ 541              		.loc 1 85 46 view .LVU153
+ 542 00a6 2C46     		mov	r4, r5
+ 543              	.LVL40:
+  85:Core/Src/init.c **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 13
+
+
+ 544              		.loc 1 85 36 view .LVU154
+ 545 00a8 1D46     		mov	r5, r3
+ 546              	.LVL41:
+  85:Core/Src/init.c **** 
+ 547              		.loc 1 85 36 view .LVU155
+ 548 00aa C6E7     		b	.L28
+ 549              	.LVL42:
+ 550              	.L34:
+  87:Core/Src/init.c ****         MY_GPIOB_BSRR = blue  ? LED_BLUE_ON  : LED_BLUE_OFF;
+ 551              		.loc 1 87 46 discriminator 2 view .LVU156
+ 552 00ac 4FF48032 		mov	r2, #65536
+ 553 00b0 C6E7     		b	.L29
+ 554              	.LVL43:
+ 555              	.L35:
+  88:Core/Src/init.c ****         MY_GPIOB_BSRR = red   ? LED_RED_ON   : LED_RED_OFF;
+ 556              		.loc 1 88 46 discriminator 2 view .LVU157
+ 557 00b2 4FF40002 		mov	r2, #8388608
+ 558 00b6 C9E7     		b	.L30
+ 559              	.L36:
+ 560              		.loc 1 89 46 discriminator 2 view .LVU158
+ 561 00b8 4FF08042 		mov	r2, #1073741824
+ 562 00bc CCE7     		b	.L31
+ 563              	.L40:
+ 564 00be 00BF     		.align	2
+ 565              	.L39:
+ 566 00c0 00100240 		.word	1073876992
+ 567 00c4 56555555 		.word	1431655766
+ 568 00c8 00000240 		.word	1073872896
+ 569              	.LBE9:
+ 570              		.cfi_endproc
+ 571              	.LFE133:
+ 573              		.section	.text.___init_with_CMSIS,"ax",%progbits
+ 574              		.align	1
+ 575              		.global	___init_with_CMSIS
+ 576              		.syntax unified
+ 577              		.thumb
+ 578              		.thumb_func
+ 580              	___init_with_CMSIS:
+ 581              	.LFB134:
+  90:Core/Src/init.c ****     }
+  91:Core/Src/init.c **** }
+  92:Core/Src/init.c **** 
+  93:Core/Src/init.c **** /* =========================================================================
+  94:Core/Src/init.c ****  * ВАРИАНТ 3: С ИСПОЛЬЗОВАНИЕМ CMSIS (ОСНОВНОЕ ЗАДАНИЕ)
+  95:Core/Src/init.c ****  * ========================================================================= */
+  96:Core/Src/init.c **** void ___init_with_CMSIS(void) {
+ 582              		.loc 1 96 31 is_stmt 1 view -0
+ 583              		.cfi_startproc
+ 584              		@ args = 0, pretend = 0, frame = 0
+ 585              		@ frame_needed = 0, uses_anonymous_args = 0
+ 586              		@ link register save eliminated.
+  97:Core/Src/init.c ****     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIOEEN;
+ 587              		.loc 1 97 5 view .LVU160
+ 588              		.loc 1 97 8 is_stmt 0 view .LVU161
+ 589 0000 104A     		ldr	r2, .L42
+ 590 0002 136B     		ldr	r3, [r2, #48]
+ 591              		.loc 1 97 18 view .LVU162
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 14
+
+
+ 592 0004 43F01603 		orr	r3, r3, #22
+ 593 0008 1363     		str	r3, [r2, #48]
+  98:Core/Src/init.c **** 
+  99:Core/Src/init.c ****     GPIOB->MODER &= ~(GPIO_MODER_MODER0 | GPIO_MODER_MODER7 | GPIO_MODER_MODER14);
+ 594              		.loc 1 99 5 is_stmt 1 view .LVU163
+ 595              		.loc 1 99 10 is_stmt 0 view .LVU164
+ 596 000a 0F4B     		ldr	r3, .L42+4
+ 597 000c 1968     		ldr	r1, [r3]
+ 598              		.loc 1 99 18 view .LVU165
+ 599 000e 0F4A     		ldr	r2, .L42+8
+ 600 0010 0A40     		ands	r2, r2, r1
+ 601 0012 1A60     		str	r2, [r3]
+ 100:Core/Src/init.c ****     GPIOB->MODER |=  (GPIO_MODER_MODER0_0 | GPIO_MODER_MODER7_0 | GPIO_MODER_MODER14_0);
+ 602              		.loc 1 100 5 is_stmt 1 view .LVU166
+ 603              		.loc 1 100 10 is_stmt 0 view .LVU167
+ 604 0014 1968     		ldr	r1, [r3]
+ 605              		.loc 1 100 18 view .LVU168
+ 606 0016 0E4A     		ldr	r2, .L42+12
+ 607 0018 0A43     		orrs	r2, r2, r1
+ 608 001a 1A60     		str	r2, [r3]
+ 101:Core/Src/init.c **** 
+ 102:Core/Src/init.c ****     GPIOC->MODER &= ~GPIO_MODER_MODER13;
+ 609              		.loc 1 102 5 is_stmt 1 view .LVU169
+ 610              		.loc 1 102 10 is_stmt 0 view .LVU170
+ 611 001c 0D4A     		ldr	r2, .L42+16
+ 612 001e 1368     		ldr	r3, [r2]
+ 613              		.loc 1 102 18 view .LVU171
+ 614 0020 23F04063 		bic	r3, r3, #201326592
+ 615 0024 1360     		str	r3, [r2]
+ 103:Core/Src/init.c **** 
+ 104:Core/Src/init.c ****     GPIOE->MODER &= ~(GPIO_MODER_MODER2 | GPIO_MODER_MODER4 | GPIO_MODER_MODER5);
+ 616              		.loc 1 104 5 is_stmt 1 view .LVU172
+ 617              		.loc 1 104 10 is_stmt 0 view .LVU173
+ 618 0026 0C4B     		ldr	r3, .L42+20
+ 619 0028 1A68     		ldr	r2, [r3]
+ 620              		.loc 1 104 18 view .LVU174
+ 621 002a 22F47362 		bic	r2, r2, #3888
+ 622 002e 1A60     		str	r2, [r3]
+ 105:Core/Src/init.c ****     GPIOE->PUPDR &= ~(GPIO_PUPDR_PUPD2 | GPIO_PUPDR_PUPD4 | GPIO_PUPDR_PUPD5);
+ 623              		.loc 1 105 5 is_stmt 1 view .LVU175
+ 624              		.loc 1 105 10 is_stmt 0 view .LVU176
+ 625 0030 DA68     		ldr	r2, [r3, #12]
+ 626              		.loc 1 105 18 view .LVU177
+ 627 0032 22F47362 		bic	r2, r2, #3888
+ 628 0036 DA60     		str	r2, [r3, #12]
+ 106:Core/Src/init.c ****     GPIOE->PUPDR |=  (GPIO_PUPDR_PUPD2_0 | GPIO_PUPDR_PUPD4_0 | GPIO_PUPDR_PUPD5_0);
+ 629              		.loc 1 106 5 is_stmt 1 view .LVU178
+ 630              		.loc 1 106 10 is_stmt 0 view .LVU179
+ 631 0038 DA68     		ldr	r2, [r3, #12]
+ 632              		.loc 1 106 18 view .LVU180
+ 633 003a 42F4A262 		orr	r2, r2, #1296
+ 634 003e DA60     		str	r2, [r3, #12]
+ 107:Core/Src/init.c **** }
+ 635              		.loc 1 107 1 view .LVU181
+ 636 0040 7047     		bx	lr
+ 637              	.L43:
+ 638 0042 00BF     		.align	2
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 15
+
+
+ 639              	.L42:
+ 640 0044 00380240 		.word	1073887232
+ 641 0048 00040240 		.word	1073873920
+ 642 004c FC3FFFCF 		.word	-805355524
+ 643 0050 01400010 		.word	268451841
+ 644 0054 00080240 		.word	1073874944
+ 645 0058 00100240 		.word	1073876992
+ 646              		.cfi_endproc
+ 647              	.LFE134:
+ 649              		.section	.text.___run_with_CMSIS,"ax",%progbits
+ 650              		.align	1
+ 651              		.global	___run_with_CMSIS
+ 652              		.syntax unified
+ 653              		.thumb
+ 654              		.thumb_func
+ 656              	___run_with_CMSIS:
+ 657              	.LFB135:
+ 108:Core/Src/init.c **** 
+ 109:Core/Src/init.c **** void ___run_with_CMSIS(void) {
+ 658              		.loc 1 109 30 is_stmt 1 view -0
+ 659              		.cfi_startproc
+ 660              		@ args = 0, pretend = 0, frame = 0
+ 661              		@ frame_needed = 0, uses_anonymous_args = 0
+ 662              		@ link register save eliminated.
+ 663 0000 30B4     		push	{r4, r5}
+ 664              	.LCFI2:
+ 665              		.cfi_def_cfa_offset 8
+ 666              		.cfi_offset 4, -8
+ 667              		.cfi_offset 5, -4
+ 110:Core/Src/init.c ****     int mode = 0;
+ 668              		.loc 1 110 5 view .LVU183
+ 669              	.LVL44:
+ 111:Core/Src/init.c ****     int b4_prev = 0;
+ 670              		.loc 1 111 5 view .LVU184
+ 671              		.loc 1 111 9 is_stmt 0 view .LVU185
+ 672 0002 0023     		movs	r3, #0
+ 110:Core/Src/init.c ****     int mode = 0;
+ 673              		.loc 1 110 9 view .LVU186
+ 674 0004 1846     		mov	r0, r3
+ 675 0006 29E0     		b	.L52
+ 676              	.LVL45:
+ 677              	.L47:
+ 678              	.LBB10:
+ 679              	.LBB11:
+ 112:Core/Src/init.c **** 
+ 113:Core/Src/init.c ****     while (1) {
+ 114:Core/Src/init.c ****         int b1 = (GPIOC->IDR & GPIO_IDR_ID13) ? 1 : 0;
+ 115:Core/Src/init.c ****         int b2 = (GPIOE->IDR & GPIO_IDR_ID2)  ? 0 : 1;
+ 116:Core/Src/init.c ****         int b3 = (GPIOE->IDR & GPIO_IDR_ID4)  ? 0 : 1;
+ 117:Core/Src/init.c ****         int b4 = (GPIOE->IDR & GPIO_IDR_ID5)  ? 0 : 1;
+ 118:Core/Src/init.c **** 
+ 119:Core/Src/init.c ****         if (b4 == 1 && b4_prev == 0) {
+ 120:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __NOP(); }
+ 680              		.loc 1 120 47 is_stmt 1 discriminator 3 view .LVU187
+ 681              		.syntax unified
+ 682              	@ 120 "Core/Src/init.c" 1
+ 683 0008 00BF     		nop
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 16
+
+
+ 684              	@ 0 "" 2
+ 685              		.loc 1 120 41 discriminator 3 view .LVU188
+ 686              		.thumb
+ 687              		.syntax unified
+ 688 000a 0133     		adds	r3, r3, #1
+ 689              	.LVL46:
+ 690              	.L46:
+ 691              		.loc 1 120 31 discriminator 1 view .LVU189
+ 692 000c 4CF24F32 		movw	r2, #49999
+ 693 0010 9342     		cmp	r3, r2
+ 694 0012 F9DD     		ble	.L47
+ 695              	.LBE11:
+ 121:Core/Src/init.c ****             if (!(GPIOE->IDR & GPIO_IDR_ID5)) {
+ 696              		.loc 1 121 13 view .LVU190
+ 697              		.loc 1 121 24 is_stmt 0 view .LVU191
+ 698 0014 294B     		ldr	r3, .L59
+ 699              	.LVL47:
+ 700              		.loc 1 121 24 view .LVU192
+ 701 0016 1B69     		ldr	r3, [r3, #16]
+ 702              		.loc 1 121 16 view .LVU193
+ 703 0018 13F0200F 		tst	r3, #32
+ 704 001c 3CD1     		bne	.L45
+ 122:Core/Src/init.c ****                 mode = (mode + 1) % 3;
+ 705              		.loc 1 122 17 is_stmt 1 view .LVU194
+ 706              		.loc 1 122 30 is_stmt 0 view .LVU195
+ 707 001e 431C     		adds	r3, r0, #1
+ 708              		.loc 1 122 22 view .LVU196
+ 709 0020 2748     		ldr	r0, .L59+4
+ 710              	.LVL48:
+ 711              		.loc 1 122 22 view .LVU197
+ 712 0022 80FB0320 		smull	r2, r0, r0, r3
+ 713 0026 A0EBE370 		sub	r0, r0, r3, asr #31
+ 714 002a 00EB4000 		add	r0, r0, r0, lsl #1
+ 715 002e 181A     		subs	r0, r3, r0
+ 716              	.LVL49:
+ 717              		.loc 1 122 22 view .LVU198
+ 718 0030 32E0     		b	.L45
+ 719              	.LVL50:
+ 720              	.L58:
+ 123:Core/Src/init.c ****             }
+ 124:Core/Src/init.c ****         }
+ 125:Core/Src/init.c ****         b4_prev = b4;
+ 126:Core/Src/init.c **** 
+ 127:Core/Src/init.c ****         int green = 0, blue = 0, red = 0;
+ 128:Core/Src/init.c ****         if (mode == 0)      { green = b1; blue = b2; red = b3; }
+ 129:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 721              		.loc 1 129 17 view .LVU199
+ 722 0032 0B46     		mov	r3, r1
+ 723              		.loc 1 129 47 discriminator 1 view .LVU200
+ 724 0034 2946     		mov	r1, r5
+ 725              	.LVL51:
+ 726              		.loc 1 129 58 discriminator 1 view .LVU201
+ 727 0036 2546     		mov	r5, r4
+ 728              	.LVL52:
+ 729              		.loc 1 129 35 discriminator 1 view .LVU202
+ 730 0038 1C46     		mov	r4, r3
+ 731              	.LVL53:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 17
+
+
+ 732              	.L48:
+ 130:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
+ 131:Core/Src/init.c **** 
+ 132:Core/Src/init.c ****         GPIOB->BSRR = green ? GPIO_BSRR_BS0  : GPIO_BSRR_BR0;
+ 733              		.loc 1 132 9 is_stmt 1 view .LVU203
+ 734              		.loc 1 132 46 is_stmt 0 view .LVU204
+ 735 003a 0029     		cmp	r1, #0
+ 736 003c 35D0     		beq	.L54
+ 737              		.loc 1 132 46 discriminator 1 view .LVU205
+ 738 003e 0122     		movs	r2, #1
+ 739              	.L49:
+ 740              		.loc 1 132 21 discriminator 4 view .LVU206
+ 741 0040 204B     		ldr	r3, .L59+8
+ 742 0042 9A61     		str	r2, [r3, #24]
+ 133:Core/Src/init.c ****         GPIOB->BSRR = blue  ? GPIO_BSRR_BS7  : GPIO_BSRR_BR7;
+ 743              		.loc 1 133 9 is_stmt 1 view .LVU207
+ 744              		.loc 1 133 46 is_stmt 0 view .LVU208
+ 745 0044 002D     		cmp	r5, #0
+ 746 0046 33D0     		beq	.L55
+ 747              		.loc 1 133 46 discriminator 1 view .LVU209
+ 748 0048 8022     		movs	r2, #128
+ 749              	.L50:
+ 750              		.loc 1 133 21 discriminator 4 view .LVU210
+ 751 004a 1E4B     		ldr	r3, .L59+8
+ 752 004c 9A61     		str	r2, [r3, #24]
+ 134:Core/Src/init.c ****         GPIOB->BSRR = red   ? GPIO_BSRR_BS14 : GPIO_BSRR_BR14;
+ 753              		.loc 1 134 9 is_stmt 1 view .LVU211
+ 754              		.loc 1 134 46 is_stmt 0 view .LVU212
+ 755 004e 002C     		cmp	r4, #0
+ 756 0050 31D0     		beq	.L56
+ 757              		.loc 1 134 46 discriminator 1 view .LVU213
+ 758 0052 4FF48042 		mov	r2, #16384
+ 759              	.L51:
+ 760              		.loc 1 134 21 discriminator 4 view .LVU214
+ 761 0056 1B4B     		ldr	r3, .L59+8
+ 762 0058 9A61     		str	r2, [r3, #24]
+ 763              	.LBE10:
+ 113:Core/Src/init.c ****         int b1 = (GPIOC->IDR & GPIO_IDR_ID13) ? 1 : 0;
+ 764              		.loc 1 113 11 is_stmt 1 view .LVU215
+ 765              	.LBB12:
+ 125:Core/Src/init.c **** 
+ 766              		.loc 1 125 17 is_stmt 0 view .LVU216
+ 767 005a 6346     		mov	r3, ip
+ 768              	.LVL54:
+ 769              	.L52:
+ 125:Core/Src/init.c **** 
+ 770              		.loc 1 125 17 view .LVU217
+ 771              	.LBE12:
+ 113:Core/Src/init.c ****         int b1 = (GPIOC->IDR & GPIO_IDR_ID13) ? 1 : 0;
+ 772              		.loc 1 113 5 is_stmt 1 view .LVU218
+ 773              	.LBB13:
+ 114:Core/Src/init.c ****         int b2 = (GPIOE->IDR & GPIO_IDR_ID2)  ? 0 : 1;
+ 774              		.loc 1 114 9 view .LVU219
+ 114:Core/Src/init.c ****         int b2 = (GPIOE->IDR & GPIO_IDR_ID2)  ? 0 : 1;
+ 775              		.loc 1 114 24 is_stmt 0 view .LVU220
+ 776 005c 1A4A     		ldr	r2, .L59+12
+ 777 005e 1169     		ldr	r1, [r2, #16]
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 18
+
+
+ 114:Core/Src/init.c ****         int b2 = (GPIOE->IDR & GPIO_IDR_ID2)  ? 0 : 1;
+ 778              		.loc 1 114 51 view .LVU221
+ 779 0060 C1F34031 		ubfx	r1, r1, #13, #1
+ 780              	.LVL55:
+ 115:Core/Src/init.c ****         int b3 = (GPIOE->IDR & GPIO_IDR_ID4)  ? 0 : 1;
+ 781              		.loc 1 115 9 is_stmt 1 view .LVU222
+ 115:Core/Src/init.c ****         int b3 = (GPIOE->IDR & GPIO_IDR_ID4)  ? 0 : 1;
+ 782              		.loc 1 115 24 is_stmt 0 view .LVU223
+ 783 0064 02F50062 		add	r2, r2, #2048
+ 784 0068 1469     		ldr	r4, [r2, #16]
+ 115:Core/Src/init.c ****         int b3 = (GPIOE->IDR & GPIO_IDR_ID4)  ? 0 : 1;
+ 785              		.loc 1 115 51 view .LVU224
+ 786 006a 14F0040F 		tst	r4, #4
+ 787 006e 0CBF     		ite	eq
+ 788 0070 0125     		moveq	r5, #1
+ 789 0072 0025     		movne	r5, #0
+ 790              	.LVL56:
+ 116:Core/Src/init.c ****         int b4 = (GPIOE->IDR & GPIO_IDR_ID5)  ? 0 : 1;
+ 791              		.loc 1 116 9 is_stmt 1 view .LVU225
+ 116:Core/Src/init.c ****         int b4 = (GPIOE->IDR & GPIO_IDR_ID5)  ? 0 : 1;
+ 792              		.loc 1 116 24 is_stmt 0 view .LVU226
+ 793 0074 1469     		ldr	r4, [r2, #16]
+ 116:Core/Src/init.c ****         int b4 = (GPIOE->IDR & GPIO_IDR_ID5)  ? 0 : 1;
+ 794              		.loc 1 116 51 view .LVU227
+ 795 0076 14F0100F 		tst	r4, #16
+ 796 007a 0CBF     		ite	eq
+ 797 007c 0124     		moveq	r4, #1
+ 798 007e 0024     		movne	r4, #0
+ 799              	.LVL57:
+ 117:Core/Src/init.c **** 
+ 800              		.loc 1 117 9 is_stmt 1 view .LVU228
+ 117:Core/Src/init.c **** 
+ 801              		.loc 1 117 24 is_stmt 0 view .LVU229
+ 802 0080 1269     		ldr	r2, [r2, #16]
+ 117:Core/Src/init.c **** 
+ 803              		.loc 1 117 30 view .LVU230
+ 804 0082 02F02002 		and	r2, r2, #32
+ 117:Core/Src/init.c **** 
+ 805              		.loc 1 117 51 view .LVU231
+ 806 0086 002A     		cmp	r2, #0
+ 807 0088 0CBF     		ite	eq
+ 808 008a 4FF0010C 		moveq	ip, #1
+ 809 008e 4FF0000C 		movne	ip, #0
+ 810              	.LVL58:
+ 119:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __NOP(); }
+ 811              		.loc 1 119 9 is_stmt 1 view .LVU232
+ 119:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __NOP(); }
+ 812              		.loc 1 119 12 is_stmt 0 view .LVU233
+ 813 0092 01D1     		bne	.L45
+ 119:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __NOP(); }
+ 814              		.loc 1 119 21 discriminator 1 view .LVU234
+ 815 0094 002B     		cmp	r3, #0
+ 816 0096 B9D0     		beq	.L46
+ 817              	.LVL59:
+ 818              	.L45:
+ 125:Core/Src/init.c **** 
+ 819              		.loc 1 125 9 is_stmt 1 view .LVU235
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 19
+
+
+ 127:Core/Src/init.c ****         if (mode == 0)      { green = b1; blue = b2; red = b3; }
+ 820              		.loc 1 127 9 view .LVU236
+ 128:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 821              		.loc 1 128 9 view .LVU237
+ 128:Core/Src/init.c ****         else if (mode == 1) { red = b1; green = b2; blue = b3; }
+ 822              		.loc 1 128 12 is_stmt 0 view .LVU238
+ 823 0098 0028     		cmp	r0, #0
+ 824 009a CED0     		beq	.L48
+ 129:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
+ 825              		.loc 1 129 14 is_stmt 1 view .LVU239
+ 129:Core/Src/init.c ****         else                { blue = b1; red = b2; green = b3; }
+ 826              		.loc 1 129 17 is_stmt 0 view .LVU240
+ 827 009c 0128     		cmp	r0, #1
+ 828 009e C8D0     		beq	.L58
+ 829 00a0 0B46     		mov	r3, r1
+ 130:Core/Src/init.c **** 
+ 830              		.loc 1 130 58 view .LVU241
+ 831 00a2 2146     		mov	r1, r4
+ 832              	.LVL60:
+ 130:Core/Src/init.c **** 
+ 833              		.loc 1 130 46 view .LVU242
+ 834 00a4 2C46     		mov	r4, r5
+ 835              	.LVL61:
+ 130:Core/Src/init.c **** 
+ 836              		.loc 1 130 36 view .LVU243
+ 837 00a6 1D46     		mov	r5, r3
+ 838              	.LVL62:
+ 130:Core/Src/init.c **** 
+ 839              		.loc 1 130 36 view .LVU244
+ 840 00a8 C7E7     		b	.L48
+ 841              	.LVL63:
+ 842              	.L54:
+ 132:Core/Src/init.c ****         GPIOB->BSRR = blue  ? GPIO_BSRR_BS7  : GPIO_BSRR_BR7;
+ 843              		.loc 1 132 46 discriminator 2 view .LVU245
+ 844 00aa 4FF48032 		mov	r2, #65536
+ 845 00ae C7E7     		b	.L49
+ 846              	.L55:
+ 133:Core/Src/init.c ****         GPIOB->BSRR = red   ? GPIO_BSRR_BS14 : GPIO_BSRR_BR14;
+ 847              		.loc 1 133 46 discriminator 2 view .LVU246
+ 848 00b0 4FF40002 		mov	r2, #8388608
+ 849 00b4 C9E7     		b	.L50
+ 850              	.L56:
+ 851              		.loc 1 134 46 discriminator 2 view .LVU247
+ 852 00b6 4FF08042 		mov	r2, #1073741824
+ 853 00ba CCE7     		b	.L51
+ 854              	.L60:
+ 855              		.align	2
+ 856              	.L59:
+ 857 00bc 00100240 		.word	1073876992
+ 858 00c0 56555555 		.word	1431655766
+ 859 00c4 00040240 		.word	1073873920
+ 860 00c8 00080240 		.word	1073874944
+ 861              	.LBE13:
+ 862              		.cfi_endproc
+ 863              	.LFE135:
+ 865              		.section	.text.___run_dop_task,"ax",%progbits
+ 866              		.align	1
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 20
+
+
+ 867              		.global	___run_dop_task
+ 868              		.syntax unified
+ 869              		.thumb
+ 870              		.thumb_func
+ 872              	___run_dop_task:
+ 873              	.LFB136:
+ 135:Core/Src/init.c ****     }
+ 136:Core/Src/init.c **** }
+ 137:Core/Src/init.c **** 
+ 138:Core/Src/init.c **** /* =========================================================================
+ 139:Core/Src/init.c ****  * ДОПОЛНИТЕЛЬНОЕ ЗАДАНИЕ (НА CMSIS)
+ 140:Core/Src/init.c ****  * ========================================================================= */
+ 141:Core/Src/init.c **** void ___run_dop_task(void) {
+ 874              		.loc 1 141 28 is_stmt 1 view -0
+ 875              		.cfi_startproc
+ 876              		@ args = 0, pretend = 0, frame = 0
+ 877              		@ frame_needed = 0, uses_anonymous_args = 0
+ 878 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 879              	.LCFI3:
+ 880              		.cfi_def_cfa_offset 36
+ 881              		.cfi_offset 4, -36
+ 882              		.cfi_offset 5, -32
+ 883              		.cfi_offset 6, -28
+ 884              		.cfi_offset 7, -24
+ 885              		.cfi_offset 8, -20
+ 886              		.cfi_offset 9, -16
+ 887              		.cfi_offset 10, -12
+ 888              		.cfi_offset 11, -8
+ 889              		.cfi_offset 14, -4
+ 142:Core/Src/init.c ****     int count = 0;
+ 890              		.loc 1 142 5 view .LVU249
+ 891              	.LVL64:
+ 143:Core/Src/init.c ****     int bright = 500;
+ 892              		.loc 1 143 5 view .LVU250
+ 144:Core/Src/init.c ****     int max_bright = 500;
+ 893              		.loc 1 144 5 view .LVU251
+ 145:Core/Src/init.c ****     int b1_prev = 0, b2_prev = 0, b3_prev = 0, b4_prev = 0;
+ 894              		.loc 1 145 5 view .LVU252
+ 895              		.loc 1 145 48 is_stmt 0 view .LVU253
+ 896 0004 0025     		movs	r5, #0
+ 897              		.loc 1 145 35 view .LVU254
+ 898 0006 A846     		mov	r8, r5
+ 899              		.loc 1 145 22 view .LVU255
+ 900 0008 2F46     		mov	r7, r5
+ 901              		.loc 1 145 9 view .LVU256
+ 902 000a 2E46     		mov	r6, r5
+ 143:Core/Src/init.c ****     int bright = 500;
+ 903              		.loc 1 143 9 view .LVU257
+ 904 000c 4FF4FA7E 		mov	lr, #500
+ 142:Core/Src/init.c ****     int bright = 500;
+ 905              		.loc 1 142 9 view .LVU258
+ 906 0010 2C46     		mov	r4, r5
+ 907 0012 41E0     		b	.L84
+ 908              	.LVL65:
+ 909              	.L88:
+ 910              	.LBB14:
+ 146:Core/Src/init.c **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 21
+
+
+ 147:Core/Src/init.c ****     while (1) {
+ 148:Core/Src/init.c ****         int b1 = (GPIOC->IDR & (1 << 13)) ? 1 : 0;
+ 149:Core/Src/init.c ****         int b2 = (GPIOE->IDR & (1 << 2))  ? 0 : 1;
+ 150:Core/Src/init.c ****         int b3 = (GPIOE->IDR & (1 << 4))  ? 0 : 1;
+ 151:Core/Src/init.c ****         int b4 = (GPIOE->IDR & (1 << 5))  ? 0 : 1;
+ 152:Core/Src/init.c **** 
+ 153:Core/Src/init.c ****         if (b1 == 1 && b1_prev == 0) {
+ 154:Core/Src/init.c ****             if (count < 3) count++;
+ 911              		.loc 1 154 13 is_stmt 1 view .LVU259
+ 912              		.loc 1 154 16 is_stmt 0 view .LVU260
+ 913 0014 022C     		cmp	r4, #2
+ 914 0016 03DC     		bgt	.L64
+ 915              		.loc 1 154 28 is_stmt 1 discriminator 1 view .LVU261
+ 916              		.loc 1 154 33 is_stmt 0 discriminator 1 view .LVU262
+ 917 0018 0134     		adds	r4, r4, #1
+ 918              	.LVL66:
+ 155:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __NOP(); }
+ 919              		.loc 1 155 13 is_stmt 1 view .LVU263
+ 920              	.LBB15:
+ 921              		.loc 1 155 18 view .LVU264
+ 922              		.loc 1 155 13 is_stmt 0 view .LVU265
+ 923 001a 01E0     		b	.L64
+ 924              	.LVL67:
+ 925              	.L65:
+ 926              		.loc 1 155 47 is_stmt 1 discriminator 3 view .LVU266
+ 927              		.syntax unified
+ 928              	@ 155 "Core/Src/init.c" 1
+ 929 001c 00BF     		nop
+ 930              	@ 0 "" 2
+ 931              		.loc 1 155 41 discriminator 3 view .LVU267
+ 932              		.thumb
+ 933              		.syntax unified
+ 934 001e 0130     		adds	r0, r0, #1
+ 935              	.LVL68:
+ 936              	.L64:
+ 937              		.loc 1 155 31 discriminator 1 view .LVU268
+ 938 0020 4CF24F3C 		movw	ip, #49999
+ 939 0024 6045     		cmp	r0, ip
+ 940 0026 F9DD     		ble	.L65
+ 941 0028 5AE0     		b	.L62
+ 942              	.LVL69:
+ 943              	.L89:
+ 944              		.loc 1 155 31 is_stmt 0 discriminator 1 view .LVU269
+ 945              	.LBE15:
+ 156:Core/Src/init.c ****         }
+ 157:Core/Src/init.c ****         if (b2 == 1 && b2_prev == 0) {
+ 158:Core/Src/init.c ****             if (count > 0) count--;
+ 946              		.loc 1 158 13 is_stmt 1 view .LVU270
+ 947              		.loc 1 158 16 is_stmt 0 view .LVU271
+ 948 002a 002C     		cmp	r4, #0
+ 949 002c 03DD     		ble	.L68
+ 950              		.loc 1 158 28 is_stmt 1 discriminator 1 view .LVU272
+ 951              		.loc 1 158 33 is_stmt 0 discriminator 1 view .LVU273
+ 952 002e 013C     		subs	r4, r4, #1
+ 953              	.LVL70:
+ 159:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __NOP(); }
+ 954              		.loc 1 159 13 is_stmt 1 view .LVU274
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 22
+
+
+ 955              	.LBB16:
+ 956              		.loc 1 159 18 view .LVU275
+ 957              		.loc 1 159 13 is_stmt 0 view .LVU276
+ 958 0030 01E0     		b	.L68
+ 959              	.LVL71:
+ 960              	.L69:
+ 961              		.loc 1 159 47 is_stmt 1 discriminator 3 view .LVU277
+ 962              		.syntax unified
+ 963              	@ 159 "Core/Src/init.c" 1
+ 964 0032 00BF     		nop
+ 965              	@ 0 "" 2
+ 966              		.loc 1 159 41 discriminator 3 view .LVU278
+ 967              		.thumb
+ 968              		.syntax unified
+ 969 0034 0131     		adds	r1, r1, #1
+ 970              	.LVL72:
+ 971              	.L68:
+ 972              		.loc 1 159 31 discriminator 1 view .LVU279
+ 973 0036 4CF24F30 		movw	r0, #49999
+ 974 003a 8142     		cmp	r1, r0
+ 975 003c F9DD     		ble	.L69
+ 976 003e 54E0     		b	.L66
+ 977              	.LVL73:
+ 978              	.L90:
+ 979              		.loc 1 159 31 is_stmt 0 discriminator 1 view .LVU280
+ 980              	.LBE16:
+ 160:Core/Src/init.c ****         }
+ 161:Core/Src/init.c ****         if (b3 == 1 && b3_prev == 0) {
+ 162:Core/Src/init.c ****             if (bright + 200 <= max_bright) {
+ 981              		.loc 1 162 13 is_stmt 1 view .LVU281
+ 982              		.loc 1 162 16 is_stmt 0 view .LVU282
+ 983 0040 BEF5967F 		cmp	lr, #300
+ 984 0044 02DC     		bgt	.L85
+ 163:Core/Src/init.c ****                 bright += 200;
+ 985              		.loc 1 163 17 is_stmt 1 view .LVU283
+ 986              		.loc 1 163 24 is_stmt 0 view .LVU284
+ 987 0046 0EF1C80E 		add	lr, lr, #200
+ 988              	.LVL74:
+ 989              		.loc 1 163 24 view .LVU285
+ 990 004a 04E0     		b	.L72
+ 991              	.L85:
+ 164:Core/Src/init.c ****             } else {
+ 165:Core/Src/init.c ****                 bright = max_bright;
+ 992              		.loc 1 165 24 view .LVU286
+ 993 004c 4FF4FA7E 		mov	lr, #500
+ 994              	.LVL75:
+ 166:Core/Src/init.c ****             }
+ 167:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __NOP(); }
+ 995              		.loc 1 167 13 is_stmt 1 view .LVU287
+ 996              	.LBB17:
+ 997              		.loc 1 167 18 view .LVU288
+ 998              		.loc 1 167 13 is_stmt 0 view .LVU289
+ 999 0050 01E0     		b	.L72
+ 1000              	.LVL76:
+ 1001              	.L73:
+ 1002              		.loc 1 167 47 is_stmt 1 discriminator 3 view .LVU290
+ 1003              		.syntax unified
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 23
+
+
+ 1004              	@ 167 "Core/Src/init.c" 1
+ 1005 0052 00BF     		nop
+ 1006              	@ 0 "" 2
+ 1007              		.loc 1 167 41 discriminator 3 view .LVU291
+ 1008              		.thumb
+ 1009              		.syntax unified
+ 1010 0054 0132     		adds	r2, r2, #1
+ 1011              	.LVL77:
+ 1012              	.L72:
+ 1013              		.loc 1 167 31 discriminator 1 view .LVU292
+ 1014 0056 4CF24F31 		movw	r1, #49999
+ 1015 005a 8A42     		cmp	r2, r1
+ 1016 005c F9DD     		ble	.L73
+ 1017 005e 49E0     		b	.L70
+ 1018              	.LVL78:
+ 1019              	.L91:
+ 1020              		.loc 1 167 31 is_stmt 0 discriminator 1 view .LVU293
+ 1021              	.LBE17:
+ 168:Core/Src/init.c ****         }
+ 169:Core/Src/init.c ****         if (b4 == 1 && b4_prev == 0) {
+ 170:Core/Src/init.c ****             if (bright - 200 >= 100) {
+ 1022              		.loc 1 170 13 is_stmt 1 view .LVU294
+ 1023              		.loc 1 170 16 is_stmt 0 view .LVU295
+ 1024 0060 BEF5967F 		cmp	lr, #300
+ 1025 0064 02DB     		blt	.L86
+ 171:Core/Src/init.c ****                 bright -= 200;
+ 1026              		.loc 1 171 17 is_stmt 1 view .LVU296
+ 1027              		.loc 1 171 24 is_stmt 0 view .LVU297
+ 1028 0066 AEF1C80E 		sub	lr, lr, #200
+ 1029              	.LVL79:
+ 1030              		.loc 1 171 24 view .LVU298
+ 1031 006a 04E0     		b	.L76
+ 1032              	.L86:
+ 172:Core/Src/init.c ****             } else {
+ 173:Core/Src/init.c ****                 bright = 100;
+ 1033              		.loc 1 173 24 view .LVU299
+ 1034 006c 4FF0640E 		mov	lr, #100
+ 1035              	.LVL80:
+ 174:Core/Src/init.c ****             }
+ 175:Core/Src/init.c ****             for (int d = 0; d < 50000; d++) { __NOP(); }
+ 1036              		.loc 1 175 13 is_stmt 1 view .LVU300
+ 1037              	.LBB18:
+ 1038              		.loc 1 175 18 view .LVU301
+ 1039              		.loc 1 175 13 is_stmt 0 view .LVU302
+ 1040 0070 01E0     		b	.L76
+ 1041              	.LVL81:
+ 1042              	.L77:
+ 1043              		.loc 1 175 47 is_stmt 1 discriminator 3 view .LVU303
+ 1044              		.syntax unified
+ 1045              	@ 175 "Core/Src/init.c" 1
+ 1046 0072 00BF     		nop
+ 1047              	@ 0 "" 2
+ 1048              		.loc 1 175 41 discriminator 3 view .LVU304
+ 1049              		.thumb
+ 1050              		.syntax unified
+ 1051 0074 0133     		adds	r3, r3, #1
+ 1052              	.LVL82:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 24
+
+
+ 1053              	.L76:
+ 1054              		.loc 1 175 31 discriminator 1 view .LVU305
+ 1055 0076 4CF24F32 		movw	r2, #49999
+ 1056 007a 9342     		cmp	r3, r2
+ 1057 007c F9DD     		ble	.L77
+ 1058 007e 3EE0     		b	.L74
+ 1059              	.LVL83:
+ 1060              	.L81:
+ 1061              		.loc 1 175 31 is_stmt 0 discriminator 1 view .LVU306
+ 1062              	.LBE18:
+ 1063              	.LBB19:
+ 176:Core/Src/init.c ****         }
+ 177:Core/Src/init.c **** 
+ 178:Core/Src/init.c ****         b1_prev = b1;
+ 179:Core/Src/init.c ****         b2_prev = b2;
+ 180:Core/Src/init.c ****         b3_prev = b3;
+ 181:Core/Src/init.c ****         b4_prev = b4;
+ 182:Core/Src/init.c **** 
+ 183:Core/Src/init.c ****         if (count >= 1) GPIOB->BSRR = (1 << 0);
+ 184:Core/Src/init.c ****         if (count >= 2) GPIOB->BSRR = (1 << 7);
+ 185:Core/Src/init.c ****         if (count >= 3) GPIOB->BSRR = (1 << 14);
+ 186:Core/Src/init.c **** 
+ 187:Core/Src/init.c ****         for (int i = 0; i < bright; i++) { __NOP(); }
+ 1064              		.loc 1 187 44 is_stmt 1 discriminator 3 view .LVU307
+ 1065              		.syntax unified
+ 1066              	@ 187 "Core/Src/init.c" 1
+ 1067 0080 00BF     		nop
+ 1068              	@ 0 "" 2
+ 1069              		.loc 1 187 38 discriminator 3 view .LVU308
+ 1070              		.thumb
+ 1071              		.syntax unified
+ 1072 0082 0133     		adds	r3, r3, #1
+ 1073              	.LVL84:
+ 1074              	.L80:
+ 1075              		.loc 1 187 27 discriminator 1 view .LVU309
+ 1076 0084 9E45     		cmp	lr, r3
+ 1077 0086 FBDC     		bgt	.L81
+ 1078              		.loc 1 187 27 is_stmt 0 discriminator 1 view .LVU310
+ 1079              	.LBE19:
+ 188:Core/Src/init.c **** 
+ 189:Core/Src/init.c ****         GPIOB->BSRR = (1 << 16) | (1 << 23) | (1 << 30);
+ 1080              		.loc 1 189 9 is_stmt 1 view .LVU311
+ 1081              		.loc 1 189 21 is_stmt 0 view .LVU312
+ 1082 0088 274B     		ldr	r3, .L92
+ 1083              	.LVL85:
+ 1084              		.loc 1 189 21 view .LVU313
+ 1085 008a 284A     		ldr	r2, .L92+4
+ 1086 008c 9A61     		str	r2, [r3, #24]
+ 190:Core/Src/init.c **** 
+ 191:Core/Src/init.c ****         for (int i = 0; i < (max_bright - bright); i++) { __NOP(); }
+ 1087              		.loc 1 191 9 is_stmt 1 view .LVU314
+ 1088              	.LBB20:
+ 1089              		.loc 1 191 14 view .LVU315
+ 1090              	.LVL86:
+ 1091              		.loc 1 191 18 is_stmt 0 view .LVU316
+ 1092 008e 0023     		movs	r3, #0
+ 1093              	.LVL87:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 25
+
+
+ 1094              	.L82:
+ 1095              		.loc 1 191 27 is_stmt 1 discriminator 1 view .LVU317
+ 1096              		.loc 1 191 41 is_stmt 0 discriminator 1 view .LVU318
+ 1097 0090 CEF5FA72 		rsb	r2, lr, #500
+ 1098              		.loc 1 191 27 discriminator 1 view .LVU319
+ 1099 0094 9A42     		cmp	r2, r3
+ 1100 0096 43DC     		bgt	.L83
+ 1101              	.LVL88:
+ 1102              	.L84:
+ 1103              		.loc 1 191 27 discriminator 1 view .LVU320
+ 1104              	.LBE20:
+ 1105              	.LBE14:
+ 147:Core/Src/init.c ****         int b1 = (GPIOC->IDR & (1 << 13)) ? 1 : 0;
+ 1106              		.loc 1 147 5 is_stmt 1 view .LVU321
+ 1107              	.LBB22:
+ 148:Core/Src/init.c ****         int b2 = (GPIOE->IDR & (1 << 2))  ? 0 : 1;
+ 1108              		.loc 1 148 9 view .LVU322
+ 148:Core/Src/init.c ****         int b2 = (GPIOE->IDR & (1 << 2))  ? 0 : 1;
+ 1109              		.loc 1 148 24 is_stmt 0 view .LVU323
+ 1110 0098 254B     		ldr	r3, .L92+8
+ 1111 009a 1B69     		ldr	r3, [r3, #16]
+ 148:Core/Src/init.c ****         int b2 = (GPIOE->IDR & (1 << 2))  ? 0 : 1;
+ 1112              		.loc 1 148 47 view .LVU324
+ 1113 009c 03F4005C 		and	ip, r3, #8192
+ 1114 00a0 3046     		mov	r0, r6
+ 148:Core/Src/init.c ****         int b2 = (GPIOE->IDR & (1 << 2))  ? 0 : 1;
+ 1115              		.loc 1 148 13 view .LVU325
+ 1116 00a2 C3F34036 		ubfx	r6, r3, #13, #1
+ 1117              	.LVL89:
+ 149:Core/Src/init.c ****         int b3 = (GPIOE->IDR & (1 << 4))  ? 0 : 1;
+ 1118              		.loc 1 149 9 is_stmt 1 view .LVU326
+ 149:Core/Src/init.c ****         int b3 = (GPIOE->IDR & (1 << 4))  ? 0 : 1;
+ 1119              		.loc 1 149 24 is_stmt 0 view .LVU327
+ 1120 00a6 234B     		ldr	r3, .L92+12
+ 1121 00a8 1A69     		ldr	r2, [r3, #16]
+ 149:Core/Src/init.c ****         int b3 = (GPIOE->IDR & (1 << 4))  ? 0 : 1;
+ 1122              		.loc 1 149 47 view .LVU328
+ 1123 00aa 12F0040B 		ands	fp, r2, #4
+ 1124 00ae 3946     		mov	r1, r7
+ 149:Core/Src/init.c ****         int b3 = (GPIOE->IDR & (1 << 4))  ? 0 : 1;
+ 1125              		.loc 1 149 13 view .LVU329
+ 1126 00b0 0CBF     		ite	eq
+ 1127 00b2 0127     		moveq	r7, #1
+ 1128              	.LVL90:
+ 149:Core/Src/init.c ****         int b3 = (GPIOE->IDR & (1 << 4))  ? 0 : 1;
+ 1129              		.loc 1 149 13 view .LVU330
+ 1130 00b4 0027     		movne	r7, #0
+ 1131              	.LVL91:
+ 150:Core/Src/init.c ****         int b4 = (GPIOE->IDR & (1 << 5))  ? 0 : 1;
+ 1132              		.loc 1 150 9 is_stmt 1 view .LVU331
+ 150:Core/Src/init.c ****         int b4 = (GPIOE->IDR & (1 << 5))  ? 0 : 1;
+ 1133              		.loc 1 150 24 is_stmt 0 view .LVU332
+ 1134 00b6 1A69     		ldr	r2, [r3, #16]
+ 150:Core/Src/init.c ****         int b4 = (GPIOE->IDR & (1 << 5))  ? 0 : 1;
+ 1135              		.loc 1 150 47 view .LVU333
+ 1136 00b8 12F0100A 		ands	r10, r2, #16
+ 1137              	.LVL92:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 26
+
+
+ 150:Core/Src/init.c ****         int b4 = (GPIOE->IDR & (1 << 5))  ? 0 : 1;
+ 1138              		.loc 1 150 47 view .LVU334
+ 1139 00bc 4246     		mov	r2, r8
+ 150:Core/Src/init.c ****         int b4 = (GPIOE->IDR & (1 << 5))  ? 0 : 1;
+ 1140              		.loc 1 150 13 view .LVU335
+ 1141 00be 0CBF     		ite	eq
+ 1142 00c0 4FF00108 		moveq	r8, #1
+ 1143              	.LVL93:
+ 150:Core/Src/init.c ****         int b4 = (GPIOE->IDR & (1 << 5))  ? 0 : 1;
+ 1144              		.loc 1 150 13 view .LVU336
+ 1145 00c4 4FF00008 		movne	r8, #0
+ 1146              	.LVL94:
+ 151:Core/Src/init.c **** 
+ 1147              		.loc 1 151 9 is_stmt 1 view .LVU337
+ 151:Core/Src/init.c **** 
+ 1148              		.loc 1 151 24 is_stmt 0 view .LVU338
+ 1149 00c8 1B69     		ldr	r3, [r3, #16]
+ 151:Core/Src/init.c **** 
+ 1150              		.loc 1 151 47 view .LVU339
+ 1151 00ca 13F02009 		ands	r9, r3, #32
+ 1152              	.LVL95:
+ 151:Core/Src/init.c **** 
+ 1153              		.loc 1 151 47 view .LVU340
+ 1154 00ce 2B46     		mov	r3, r5
+ 151:Core/Src/init.c **** 
+ 1155              		.loc 1 151 13 view .LVU341
+ 1156 00d0 0CBF     		ite	eq
+ 1157 00d2 0125     		moveq	r5, #1
+ 1158              	.LVL96:
+ 151:Core/Src/init.c **** 
+ 1159              		.loc 1 151 13 view .LVU342
+ 1160 00d4 0025     		movne	r5, #0
+ 1161              	.LVL97:
+ 153:Core/Src/init.c ****             if (count < 3) count++;
+ 1162              		.loc 1 153 9 is_stmt 1 view .LVU343
+ 153:Core/Src/init.c ****             if (count < 3) count++;
+ 1163              		.loc 1 153 12 is_stmt 0 view .LVU344
+ 1164 00d6 BCF1000F 		cmp	ip, #0
+ 1165 00da 01D0     		beq	.L62
+ 1166              	.LVL98:
+ 153:Core/Src/init.c ****             if (count < 3) count++;
+ 1167              		.loc 1 153 21 discriminator 1 view .LVU345
+ 1168 00dc 0028     		cmp	r0, #0
+ 1169 00de 99D0     		beq	.L88
+ 1170              	.LVL99:
+ 1171              	.L62:
+ 157:Core/Src/init.c ****             if (count > 0) count--;
+ 1172              		.loc 1 157 9 is_stmt 1 view .LVU346
+ 157:Core/Src/init.c ****             if (count > 0) count--;
+ 1173              		.loc 1 157 12 is_stmt 0 view .LVU347
+ 1174 00e0 BBF1000F 		cmp	fp, #0
+ 1175 00e4 01D1     		bne	.L66
+ 157:Core/Src/init.c ****             if (count > 0) count--;
+ 1176              		.loc 1 157 21 discriminator 1 view .LVU348
+ 1177 00e6 0029     		cmp	r1, #0
+ 1178 00e8 9FD0     		beq	.L89
+ 1179              	.LVL100:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 27
+
+
+ 1180              	.L66:
+ 161:Core/Src/init.c ****             if (bright + 200 <= max_bright) {
+ 1181              		.loc 1 161 9 is_stmt 1 view .LVU349
+ 161:Core/Src/init.c ****             if (bright + 200 <= max_bright) {
+ 1182              		.loc 1 161 12 is_stmt 0 view .LVU350
+ 1183 00ea BAF1000F 		cmp	r10, #0
+ 1184 00ee 01D1     		bne	.L70
+ 161:Core/Src/init.c ****             if (bright + 200 <= max_bright) {
+ 1185              		.loc 1 161 21 discriminator 1 view .LVU351
+ 1186 00f0 002A     		cmp	r2, #0
+ 1187 00f2 A5D0     		beq	.L90
+ 1188              	.LVL101:
+ 1189              	.L70:
+ 169:Core/Src/init.c ****             if (bright - 200 >= 100) {
+ 1190              		.loc 1 169 9 is_stmt 1 view .LVU352
+ 169:Core/Src/init.c ****             if (bright - 200 >= 100) {
+ 1191              		.loc 1 169 12 is_stmt 0 view .LVU353
+ 1192 00f4 B9F1000F 		cmp	r9, #0
+ 1193 00f8 01D1     		bne	.L74
+ 169:Core/Src/init.c ****             if (bright - 200 >= 100) {
+ 1194              		.loc 1 169 21 discriminator 1 view .LVU354
+ 1195 00fa 002B     		cmp	r3, #0
+ 1196 00fc B0D0     		beq	.L91
+ 1197              	.LVL102:
+ 1198              	.L74:
+ 178:Core/Src/init.c ****         b2_prev = b2;
+ 1199              		.loc 1 178 9 is_stmt 1 view .LVU355
+ 179:Core/Src/init.c ****         b3_prev = b3;
+ 1200              		.loc 1 179 9 view .LVU356
+ 180:Core/Src/init.c ****         b4_prev = b4;
+ 1201              		.loc 1 180 9 view .LVU357
+ 181:Core/Src/init.c **** 
+ 1202              		.loc 1 181 9 view .LVU358
+ 183:Core/Src/init.c ****         if (count >= 2) GPIOB->BSRR = (1 << 7);
+ 1203              		.loc 1 183 9 view .LVU359
+ 183:Core/Src/init.c ****         if (count >= 2) GPIOB->BSRR = (1 << 7);
+ 1204              		.loc 1 183 12 is_stmt 0 view .LVU360
+ 1205 00fe 002C     		cmp	r4, #0
+ 1206 0100 06DD     		ble	.L78
+ 183:Core/Src/init.c ****         if (count >= 2) GPIOB->BSRR = (1 << 7);
+ 1207              		.loc 1 183 25 is_stmt 1 discriminator 1 view .LVU361
+ 183:Core/Src/init.c ****         if (count >= 2) GPIOB->BSRR = (1 << 7);
+ 1208              		.loc 1 183 37 is_stmt 0 discriminator 1 view .LVU362
+ 1209 0102 094B     		ldr	r3, .L92
+ 1210 0104 0122     		movs	r2, #1
+ 1211 0106 9A61     		str	r2, [r3, #24]
+ 184:Core/Src/init.c ****         if (count >= 3) GPIOB->BSRR = (1 << 14);
+ 1212              		.loc 1 184 9 is_stmt 1 view .LVU363
+ 184:Core/Src/init.c ****         if (count >= 3) GPIOB->BSRR = (1 << 14);
+ 1213              		.loc 1 184 12 is_stmt 0 view .LVU364
+ 1214 0108 9442     		cmp	r4, r2
+ 1215 010a 07DD     		ble	.L79
+ 184:Core/Src/init.c ****         if (count >= 3) GPIOB->BSRR = (1 << 14);
+ 1216              		.loc 1 184 25 is_stmt 1 discriminator 1 view .LVU365
+ 184:Core/Src/init.c ****         if (count >= 3) GPIOB->BSRR = (1 << 14);
+ 1217              		.loc 1 184 37 is_stmt 0 discriminator 1 view .LVU366
+ 1218 010c 8022     		movs	r2, #128
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 28
+
+
+ 1219 010e 9A61     		str	r2, [r3, #24]
+ 1220              	.L78:
+ 185:Core/Src/init.c **** 
+ 1221              		.loc 1 185 9 is_stmt 1 view .LVU367
+ 185:Core/Src/init.c **** 
+ 1222              		.loc 1 185 12 is_stmt 0 view .LVU368
+ 1223 0110 022C     		cmp	r4, #2
+ 1224 0112 03DD     		ble	.L79
+ 185:Core/Src/init.c **** 
+ 1225              		.loc 1 185 25 is_stmt 1 discriminator 1 view .LVU369
+ 185:Core/Src/init.c **** 
+ 1226              		.loc 1 185 37 is_stmt 0 discriminator 1 view .LVU370
+ 1227 0114 044B     		ldr	r3, .L92
+ 1228 0116 4FF48042 		mov	r2, #16384
+ 1229 011a 9A61     		str	r2, [r3, #24]
+ 1230              	.L79:
+ 173:Core/Src/init.c ****             }
+ 1231              		.loc 1 173 24 view .LVU371
+ 1232 011c 0023     		movs	r3, #0
+ 1233 011e B1E7     		b	.L80
+ 1234              	.LVL103:
+ 1235              	.L83:
+ 1236              	.LBB21:
+ 1237              		.loc 1 191 59 is_stmt 1 discriminator 3 view .LVU372
+ 1238              		.syntax unified
+ 1239              	@ 191 "Core/Src/init.c" 1
+ 1240 0120 00BF     		nop
+ 1241              	@ 0 "" 2
+ 1242              		.loc 1 191 53 discriminator 3 view .LVU373
+ 1243              		.thumb
+ 1244              		.syntax unified
+ 1245 0122 0133     		adds	r3, r3, #1
+ 1246              	.LVL104:
+ 1247              		.loc 1 191 53 is_stmt 0 discriminator 3 view .LVU374
+ 1248 0124 B4E7     		b	.L82
+ 1249              	.L93:
+ 1250 0126 00BF     		.align	2
+ 1251              	.L92:
+ 1252 0128 00040240 		.word	1073873920
+ 1253 012c 00008140 		.word	1082195968
+ 1254 0130 00080240 		.word	1073874944
+ 1255 0134 00100240 		.word	1073876992
+ 1256              	.LBE21:
+ 1257              	.LBE22:
+ 1258              		.cfi_endproc
+ 1259              	.LFE136:
+ 1261              		.text
+ 1262              	.Letext0:
+ 1263              		.file 2 "C:/SysGCC/arm-eabi/arm-none-eabi/include/machine/_default_types.h"
+ 1264              		.file 3 "C:/SysGCC/arm-eabi/arm-none-eabi/include/sys/_stdint.h"
+ 1265              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s 			page 29
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 init.c
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:21     .text.___init_with_mem:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:27     .text.___init_with_mem:00000000 ___init_with_mem
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:79     .text.___init_with_mem:00000054 $d
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:87     .text.___init_with_macro:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:93     .text.___init_with_macro:00000000 ___init_with_macro
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:138    .text.___init_with_macro:00000054 $d
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:146    .text.___init_with_CMSIS:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:152    .text.___init_with_CMSIS:00000000 ___init_with_CMSIS
-C:\Users\C0BA~1\AppData\Local\Temp\ccTyCpq8.s:212    .text.___init_with_CMSIS:00000044 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:21     .text.___init_with_mem:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:27     .text.___init_with_mem:00000000 ___init_with_mem
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:77     .text.___init_with_mem:0000004c $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:86     .text.___run_with_mem:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:92     .text.___run_with_mem:00000000 ___run_with_mem
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:293    .text.___run_with_mem:000000c0 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:301    .text.___init_with_macro:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:307    .text.___init_with_macro:00000000 ___init_with_macro
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:350    .text.___init_with_macro:0000004c $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:359    .text.___run_with_macro:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:365    .text.___run_with_macro:00000000 ___run_with_macro
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:566    .text.___run_with_macro:000000c0 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:574    .text.___init_with_CMSIS:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:580    .text.___init_with_CMSIS:00000000 ___init_with_CMSIS
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:640    .text.___init_with_CMSIS:00000044 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:650    .text.___run_with_CMSIS:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:656    .text.___run_with_CMSIS:00000000 ___run_with_CMSIS
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:857    .text.___run_with_CMSIS:000000bc $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:866    .text.___run_dop_task:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:872    .text.___run_dop_task:00000000 ___run_dop_task
+C:\Users\C0BA~1\AppData\Local\Temp\ccxGxYpq.s:1252   .text.___run_dop_task:00000128 $d
 
 NO UNDEFINED SYMBOLS
