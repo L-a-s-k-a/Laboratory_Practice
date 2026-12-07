@@ -1,5 +1,5 @@
 #include "init.h"
-
+/* Something */
 uint8_t read_button1(void)
 {
     static uint8_t button1_pressed = 0;
