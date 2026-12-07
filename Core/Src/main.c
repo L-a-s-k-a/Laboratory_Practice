@@ -18,7 +18,7 @@ volatile uint8_t LedFreq[6] = {0U, 0U, 0U, 0U, 0U, 0U};  // 0 -> 0.4 Гц, 1 -> 
 volatile uint8_t LedState[6] = {1U, 1U, 1U, 1U, 1U, 1U}; // Текущее состояние мерцания (1 -> горит, 0 -> погашен)
 volatile uint32_t LedTick[6] = {0U, 0U, 0U, 0U, 0U, 0U}; // Счетчики мс для каждого светодиода
 
-// Переменные для выбранного светодиода (SelectedLed) — для графиков в MCUViewer
+// Переменные для выбранного светодиода для графиков в MCUViewer
 volatile uint8_t CurrentLedState = 0U; // Реальное свечение выбранного светодиода (0 -> выкл, 1 -> горит)
 volatile float CurrentLedFreq = 0.0f;  // Реальная частота в Гц (0.4, 1.1, 1.9; при свечении/выкл -> 0.0)
 volatile uint32_t CurrentLedTick = 0U; // Счетчик системного таймера SysTick для выбранного светодиода (мс)
@@ -28,7 +28,7 @@ volatile uint8_t BtnTracking = 0U;    // 1 -> 1-я кнопка сейчас н�
 volatile uint32_t BtnHoldTime = 0U;   // Время удержания 1-й кнопки (мс)
 volatile uint8_t BtnEvent = 0U;       // Событие 1-й кнопки (PF0): 0 -> нет, 1 -> клик, 2 -> 2 сек, 3 -> 4 сек
 volatile uint8_t BtnSelectEvent = 0U; // Событие 2-й кнопки (PF1): 1 -> выбрать следующий светодиод (1..6)
-
++
 int main(void)
 {
     RCC_Ini();      // Настройка тактирования на 180 МГц
