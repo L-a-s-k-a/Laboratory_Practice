@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccm1z1po.s 			page 1
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -30,63 +30,619 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccm1z1po.s 			page 1
   28              	.LFB130:
    1:Core/Src/main.c **** #include "init.h"
    2:Core/Src/main.c **** 
-   3:Core/Src/main.c **** int main(void) {
-  29              		.loc 1 3 16 view -0
-  30              		.cfi_startproc
-  31              		@ Volatile: function does not return.
-  32              		@ args = 0, pretend = 0, frame = 0
-  33              		@ frame_needed = 0, uses_anonymous_args = 0
-  34 0000 08B5     		push	{r3, lr}
-  35              	.LCFI0:
-  36              		.cfi_def_cfa_offset 8
-  37              		.cfi_offset 3, -8
-  38              		.cfi_offset 14, -4
-   4:Core/Src/main.c ****     /* Вариант 1 */
-   5:Core/Src/main.c ****     // ___init_with_mem();
-   6:Core/Src/main.c ****     // ___run_with_mem();
-   7:Core/Src/main.c **** 
-   8:Core/Src/main.c ****     /*Вариант 2*/
-   9:Core/Src/main.c ****     // ___init_with_macro();
-  10:Core/Src/main.c ****     // ___run_with_macro();
+   3:Core/Src/main.c **** /* Переменные состояния гирлянды */
+   4:Core/Src/main.c **** uint8_t current_mode = 0; // 0 - Режим 1, 1 - Режим 2
+   5:Core/Src/main.c **** 
+   6:Core/Src/main.c **** // Режим 1: периоды для частот 0.5 Гц (2000 мс), 1.7 Гц (588 мс), 2.2 
+   7:Core/Src/main.c **** const uint32_t MODE1_PERIODS[3] = {2000, 588, 455};
+   8:Core/Src/main.c **** uint8_t mode1_freq_idx = 0;
+   9:Core/Src/main.c **** uint8_t mode1_step = 0;
+  10:Core/Src/main.c **** uint32_t mode1_last_tick = 0;
   11:Core/Src/main.c **** 
-  12:Core/Src/main.c ****     /* Вариант 3*/
-  13:Core/Src/main.c ****     ___init_with_CMSIS();
-  39              		.loc 1 13 5 view .LVU1
-  40 0002 FFF7FEFF 		bl	___init_with_CMSIS
-  41              	.LVL0:
-  14:Core/Src/main.c ****     ___run_with_CMSIS();
-  42              		.loc 1 14 5 view .LVU2
-  43 0006 FFF7FEFF 		bl	___run_with_CMSIS
-  44              	.LVL1:
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccm1z1po.s 			page 2
+  12:Core/Src/main.c **** // Режим 2: полупериоды для частот 0.3 Гц (1667 мс), 0.8 Гц (625 м�
+  13:Core/Src/main.c **** const uint32_t MODE2_HALF_PERIODS[3] = {1667, 625, 357};
+  14:Core/Src/main.c **** uint8_t mode2_led_freq_idx[6] = {0, 0, 0, 0, 0, 0};
+  15:Core/Src/main.c **** uint8_t mode2_led_state[6]    = {0, 0, 0, 0, 0, 0};
+  16:Core/Src/main.c **** uint32_t mode2_last_tick[6]   = {0, 0, 0, 0, 0, 0};
+  17:Core/Src/main.c **** uint8_t selected_led = 0;
+  18:Core/Src/main.c **** 
+  19:Core/Src/main.c **** int main(void) {
+  29              		.loc 1 19 16 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 38B5     		push	{r3, r4, r5, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 16
+  36              		.cfi_offset 3, -16
+  37              		.cfi_offset 4, -12
+  38              		.cfi_offset 5, -8
+  39              		.cfi_offset 14, -4
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 2
 
 
-  45              	.L2:
-  15:Core/Src/main.c **** 
-  16:Core/Src/main.c ****     /* Доп задание*/
-  17:Core/Src/main.c ****     // ___init_with_CMSIS();
-  18:Core/Src/main.c ****     // ___run_dop_task();
-  19:Core/Src/main.c **** 
-  20:Core/Src/main.c ****     while (1) {
-  46              		.loc 1 20 5 view .LVU3
-  21:Core/Src/main.c ****     }
-  47              		.loc 1 21 5 view .LVU4
-  20:Core/Src/main.c ****     }
-  48              		.loc 1 20 11 view .LVU5
-  49 000a FEE7     		b	.L2
-  50              		.cfi_endproc
-  51              	.LFE130:
-  53              		.text
-  54              	.Letext0:
-  55              		.file 2 "Core/Inc/init.h"
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccm1z1po.s 			page 3
+  20:Core/Src/main.c ****     /* Вызов функций инициализации */
+  21:Core/Src/main.c ****     RCC_Init();
+  40              		.loc 1 21 5 view .LVU1
+  41 0002 FFF7FEFF 		bl	RCC_Init
+  42              	.LVL0:
+  22:Core/Src/main.c ****     GPIO_Init();
+  43              		.loc 1 22 5 view .LVU2
+  44 0006 FFF7FEFF 		bl	GPIO_Init
+  45              	.LVL1:
+  23:Core/Src/main.c ****     EXTI_Init();
+  46              		.loc 1 23 5 view .LVU3
+  47 000a FFF7FEFF 		bl	EXTI_Init
+  48              	.LVL2:
+  24:Core/Src/main.c ****     SysTick_Init();
+  49              		.loc 1 24 5 view .LVU4
+  50 000e FFF7FEFF 		bl	SysTick_Init
+  51              	.LVL3:
+  52 0012 41E0     		b	.L2
+  53              	.L18:
+  54              	.LBB2:
+  25:Core/Src/main.c **** 
+  26:Core/Src/main.c ****     while (1) {
+  27:Core/Src/main.c ****         /* 1. Обработка флагов нажатия кнопок из прерываний
+  28:Core/Src/main.c ****         if (btn1_pressed) {
+  29:Core/Src/main.c ****             btn1_pressed = 0;
+  55              		.loc 1 29 13 view .LVU5
+  56              		.loc 1 29 26 is_stmt 0 view .LVU6
+  57 0014 0024     		movs	r4, #0
+  58 0016 5B4B     		ldr	r3, .L21
+  59 0018 1C70     		strb	r4, [r3]
+  30:Core/Src/main.c ****             current_mode = (current_mode + 1) % 2;
+  60              		.loc 1 30 13 is_stmt 1 view .LVU7
+  61              		.loc 1 30 42 is_stmt 0 view .LVU8
+  62 001a 5B4A     		ldr	r2, .L21+4
+  63 001c 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+  64              		.loc 1 30 47 view .LVU9
+  65 001e 0133     		adds	r3, r3, #1
+  66 0020 03F00103 		and	r3, r3, #1
+  67 0024 48BF     		it	mi
+  68 0026 5B42     		rsbmi	r3, r3, #0
+  69              		.loc 1 30 26 view .LVU10
+  70 0028 1370     		strb	r3, [r2]
+  31:Core/Src/main.c ****             Clear_All_LEDs();
+  71              		.loc 1 31 13 is_stmt 1 view .LVU11
+  72 002a FFF7FEFF 		bl	Clear_All_LEDs
+  73              	.LVL4:
+  32:Core/Src/main.c ****             for (uint8_t i = 0; i < 6; i++) {
+  74              		.loc 1 32 13 view .LVU12
+  75              	.LBB3:
+  76              		.loc 1 32 18 view .LVU13
+  77              		.loc 1 32 26 is_stmt 0 view .LVU14
+  78 002e 2346     		mov	r3, r4
+  79              		.loc 1 32 13 view .LVU15
+  80 0030 09E0     		b	.L4
+  81              	.LVL5:
+  82              	.L5:
+  33:Core/Src/main.c ****                 mode2_led_state[i] = 0;
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 3
+
+
+  83              		.loc 1 33 17 is_stmt 1 view .LVU16
+  84              		.loc 1 33 36 is_stmt 0 view .LVU17
+  85 0032 564A     		ldr	r2, .L21+8
+  86 0034 0021     		movs	r1, #0
+  87 0036 D154     		strb	r1, [r2, r3]
+  34:Core/Src/main.c ****                 mode2_last_tick[i] = sys_ticks;
+  88              		.loc 1 34 17 is_stmt 1 view .LVU18
+  89              		.loc 1 34 36 is_stmt 0 view .LVU19
+  90 0038 554A     		ldr	r2, .L21+12
+  91 003a 1168     		ldr	r1, [r2]
+  92 003c 554A     		ldr	r2, .L21+16
+  93 003e 42F82310 		str	r1, [r2, r3, lsl #2]
+  32:Core/Src/main.c ****             for (uint8_t i = 0; i < 6; i++) {
+  94              		.loc 1 32 41 is_stmt 1 discriminator 3 view .LVU20
+  95 0042 0133     		adds	r3, r3, #1
+  96              	.LVL6:
+  32:Core/Src/main.c ****             for (uint8_t i = 0; i < 6; i++) {
+  97              		.loc 1 32 41 is_stmt 0 discriminator 3 view .LVU21
+  98 0044 DBB2     		uxtb	r3, r3
+  99              	.LVL7:
+ 100              	.L4:
+  32:Core/Src/main.c ****             for (uint8_t i = 0; i < 6; i++) {
+ 101              		.loc 1 32 35 is_stmt 1 discriminator 1 view .LVU22
+ 102 0046 052B     		cmp	r3, #5
+ 103 0048 F3D9     		bls	.L5
+ 104              	.LBE3:
+  35:Core/Src/main.c ****             }
+  36:Core/Src/main.c ****             mode1_step = 0;
+ 105              		.loc 1 36 13 view .LVU23
+ 106              		.loc 1 36 24 is_stmt 0 view .LVU24
+ 107 004a 534B     		ldr	r3, .L21+20
+ 108              	.LVL8:
+ 109              		.loc 1 36 24 view .LVU25
+ 110 004c 0022     		movs	r2, #0
+ 111 004e 1A70     		strb	r2, [r3]
+  37:Core/Src/main.c ****             mode1_last_tick = sys_ticks;
+ 112              		.loc 1 37 13 is_stmt 1 view .LVU26
+ 113              		.loc 1 37 29 is_stmt 0 view .LVU27
+ 114 0050 4F4B     		ldr	r3, .L21+12
+ 115 0052 1A68     		ldr	r2, [r3]
+ 116 0054 514B     		ldr	r3, .L21+24
+ 117 0056 1A60     		str	r2, [r3]
+ 118 0058 22E0     		b	.L3
+ 119              	.LVL9:
+ 120              	.L7:
+  38:Core/Src/main.c ****         }
+  39:Core/Src/main.c **** 
+  40:Core/Src/main.c ****         if (btn2_pressed) {
+  41:Core/Src/main.c ****             btn2_pressed = 0;
+  42:Core/Src/main.c ****             if (current_mode == 0) {
+  43:Core/Src/main.c ****                 mode1_freq_idx = (mode1_freq_idx + 1) % 3;
+  44:Core/Src/main.c ****             } else {
+  45:Core/Src/main.c ****                 mode2_led_freq_idx[selected_led] = (mode2_led_freq_idx[selected_led] + 1) % 3;
+ 121              		.loc 1 45 17 is_stmt 1 view .LVU28
+ 122              		.loc 1 45 71 is_stmt 0 view .LVU29
+ 123 005a 514B     		ldr	r3, .L21+28
+ 124 005c 1978     		ldrb	r1, [r3]	@ zero_extendqisi2
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 4
+
+
+ 125 005e 5148     		ldr	r0, .L21+32
+ 126 0060 425C     		ldrb	r2, [r0, r1]	@ zero_extendqisi2
+ 127              		.loc 1 45 86 view .LVU30
+ 128 0062 0132     		adds	r2, r2, #1
+ 129              		.loc 1 45 91 view .LVU31
+ 130 0064 504B     		ldr	r3, .L21+36
+ 131 0066 83FB0243 		smull	r4, r3, r3, r2
+ 132 006a 03EB4303 		add	r3, r3, r3, lsl #1
+ 133 006e D31A     		subs	r3, r2, r3
+ 134              		.loc 1 45 50 view .LVU32
+ 135 0070 4354     		strb	r3, [r0, r1]
+ 136 0072 2AE0     		b	.L6
+ 137              	.LVL10:
+ 138              	.L19:
+  46:Core/Src/main.c ****             }
+  47:Core/Src/main.c ****         }
+  48:Core/Src/main.c **** 
+  49:Core/Src/main.c ****         if (btn3_pressed) {
+  50:Core/Src/main.c ****             btn3_pressed = 0;
+  51:Core/Src/main.c ****             selected_led = (selected_led + 1) % 6;
+  52:Core/Src/main.c ****         }
+  53:Core/Src/main.c **** 
+  54:Core/Src/main.c ****         /* 2. Выполнение текущего режима работы гирлянды */
+  55:Core/Src/main.c ****         uint32_t now = sys_ticks;
+  56:Core/Src/main.c **** 
+  57:Core/Src/main.c ****         if (current_mode == 0) {
+  58:Core/Src/main.c ****             /* РЕЖИМ 1: пары (3,4) -> (2,5) -> (1,6) */
+  59:Core/Src/main.c ****             if (now - mode1_last_tick >= MODE1_PERIODS[mode1_freq_idx]) {
+  60:Core/Src/main.c ****                 mode1_last_tick = now;
+  61:Core/Src/main.c ****                 Clear_All_LEDs();
+  62:Core/Src/main.c **** 
+  63:Core/Src/main.c ****                 if (mode1_step == 0) {
+  64:Core/Src/main.c ****                     Set_LED(2, 1); Set_LED(3, 1); // 3-й и 4-й
+ 139              		.loc 1 64 21 is_stmt 1 view .LVU33
+ 140 0074 0121     		movs	r1, #1
+ 141 0076 0220     		movs	r0, #2
+ 142 0078 FFF7FEFF 		bl	Set_LED
+ 143              	.LVL11:
+ 144              		.loc 1 64 36 discriminator 1 view .LVU34
+ 145 007c 0121     		movs	r1, #1
+ 146 007e 0320     		movs	r0, #3
+ 147 0080 FFF7FEFF 		bl	Set_LED
+ 148              	.LVL12:
+ 149              	.L12:
+  65:Core/Src/main.c ****                 } else if (mode1_step == 1) {
+  66:Core/Src/main.c ****                     Set_LED(1, 1); Set_LED(4, 1); // 2-й и 5-й
+  67:Core/Src/main.c ****                 } else if (mode1_step == 2) {
+  68:Core/Src/main.c ****                     Set_LED(0, 1); Set_LED(5, 1); // 1-й и 6-й
+  69:Core/Src/main.c ****                 }
+  70:Core/Src/main.c **** 
+  71:Core/Src/main.c ****                 mode1_step = (mode1_step + 1) % 3;
+ 150              		.loc 1 71 17 view .LVU35
+ 151              		.loc 1 71 42 is_stmt 0 view .LVU36
+ 152 0084 4449     		ldr	r1, .L21+20
+ 153 0086 0A78     		ldrb	r2, [r1]	@ zero_extendqisi2
+ 154 0088 0132     		adds	r2, r2, #1
+ 155              		.loc 1 71 47 view .LVU37
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 5
+
+
+ 156 008a 474B     		ldr	r3, .L21+36
+ 157 008c 83FB0203 		smull	r0, r3, r3, r2
+ 158 0090 03EB4303 		add	r3, r3, r3, lsl #1
+ 159 0094 D31A     		subs	r3, r2, r3
+ 160              		.loc 1 71 28 view .LVU38
+ 161 0096 0B70     		strb	r3, [r1]
+ 162              	.LVL13:
+ 163              	.L2:
+ 164              		.loc 1 71 28 view .LVU39
+ 165              	.LBE2:
+  26:Core/Src/main.c ****         /* 1. Обработка флагов нажатия кнопок из прерываний
+ 166              		.loc 1 26 5 is_stmt 1 view .LVU40
+ 167              	.LBB6:
+  28:Core/Src/main.c ****             btn1_pressed = 0;
+ 168              		.loc 1 28 9 view .LVU41
+  28:Core/Src/main.c ****             btn1_pressed = 0;
+ 169              		.loc 1 28 13 is_stmt 0 view .LVU42
+ 170 0098 3A4B     		ldr	r3, .L21
+ 171 009a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  28:Core/Src/main.c ****             btn1_pressed = 0;
+ 172              		.loc 1 28 12 view .LVU43
+ 173 009c 002B     		cmp	r3, #0
+ 174 009e B9D1     		bne	.L18
+ 175              	.L3:
+  40:Core/Src/main.c ****             btn2_pressed = 0;
+ 176              		.loc 1 40 9 is_stmt 1 view .LVU44
+  40:Core/Src/main.c ****             btn2_pressed = 0;
+ 177              		.loc 1 40 13 is_stmt 0 view .LVU45
+ 178 00a0 424B     		ldr	r3, .L21+40
+ 179 00a2 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  40:Core/Src/main.c ****             btn2_pressed = 0;
+ 180              		.loc 1 40 12 view .LVU46
+ 181 00a4 8BB1     		cbz	r3, .L6
+  41:Core/Src/main.c ****             if (current_mode == 0) {
+ 182              		.loc 1 41 13 is_stmt 1 view .LVU47
+  41:Core/Src/main.c ****             if (current_mode == 0) {
+ 183              		.loc 1 41 26 is_stmt 0 view .LVU48
+ 184 00a6 414B     		ldr	r3, .L21+40
+ 185 00a8 0022     		movs	r2, #0
+ 186 00aa 1A70     		strb	r2, [r3]
+  42:Core/Src/main.c ****                 mode1_freq_idx = (mode1_freq_idx + 1) % 3;
+ 187              		.loc 1 42 13 is_stmt 1 view .LVU49
+  42:Core/Src/main.c ****                 mode1_freq_idx = (mode1_freq_idx + 1) % 3;
+ 188              		.loc 1 42 30 is_stmt 0 view .LVU50
+ 189 00ac 364B     		ldr	r3, .L21+4
+ 190 00ae 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  42:Core/Src/main.c ****                 mode1_freq_idx = (mode1_freq_idx + 1) % 3;
+ 191              		.loc 1 42 16 view .LVU51
+ 192 00b0 002B     		cmp	r3, #0
+ 193 00b2 D2D1     		bne	.L7
+  43:Core/Src/main.c ****             } else {
+ 194              		.loc 1 43 17 is_stmt 1 view .LVU52
+  43:Core/Src/main.c ****             } else {
+ 195              		.loc 1 43 50 is_stmt 0 view .LVU53
+ 196 00b4 3E49     		ldr	r1, .L21+44
+ 197 00b6 0A78     		ldrb	r2, [r1]	@ zero_extendqisi2
+ 198 00b8 0132     		adds	r2, r2, #1
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 6
+
+
+  43:Core/Src/main.c ****             } else {
+ 199              		.loc 1 43 55 view .LVU54
+ 200 00ba A3F1AA33 		sub	r3, r3, #-1431655766
+ 201 00be 83FB0203 		smull	r0, r3, r3, r2
+ 202 00c2 03EB4303 		add	r3, r3, r3, lsl #1
+ 203 00c6 D31A     		subs	r3, r2, r3
+  43:Core/Src/main.c ****             } else {
+ 204              		.loc 1 43 32 view .LVU55
+ 205 00c8 0B70     		strb	r3, [r1]
+ 206              	.L6:
+  49:Core/Src/main.c ****             btn3_pressed = 0;
+ 207              		.loc 1 49 9 is_stmt 1 view .LVU56
+  49:Core/Src/main.c ****             btn3_pressed = 0;
+ 208              		.loc 1 49 13 is_stmt 0 view .LVU57
+ 209 00ca 3A4B     		ldr	r3, .L21+48
+ 210 00cc 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  49:Core/Src/main.c ****             btn3_pressed = 0;
+ 211              		.loc 1 49 12 view .LVU58
+ 212 00ce 6BB1     		cbz	r3, .L8
+  50:Core/Src/main.c ****             selected_led = (selected_led + 1) % 6;
+ 213              		.loc 1 50 13 is_stmt 1 view .LVU59
+  50:Core/Src/main.c ****             selected_led = (selected_led + 1) % 6;
+ 214              		.loc 1 50 26 is_stmt 0 view .LVU60
+ 215 00d0 384B     		ldr	r3, .L21+48
+ 216 00d2 0022     		movs	r2, #0
+ 217 00d4 1A70     		strb	r2, [r3]
+  51:Core/Src/main.c ****         }
+ 218              		.loc 1 51 13 is_stmt 1 view .LVU61
+  51:Core/Src/main.c ****         }
+ 219              		.loc 1 51 42 is_stmt 0 view .LVU62
+ 220 00d6 3249     		ldr	r1, .L21+28
+ 221 00d8 0A78     		ldrb	r2, [r1]	@ zero_extendqisi2
+ 222 00da 0132     		adds	r2, r2, #1
+  51:Core/Src/main.c ****         }
+ 223              		.loc 1 51 47 view .LVU63
+ 224 00dc 364B     		ldr	r3, .L21+52
+ 225 00de 83FB0203 		smull	r0, r3, r3, r2
+ 226 00e2 03EB4303 		add	r3, r3, r3, lsl #1
+ 227 00e6 5800     		lsls	r0, r3, #1
+ 228 00e8 131A     		subs	r3, r2, r0
+  51:Core/Src/main.c ****         }
+ 229              		.loc 1 51 26 view .LVU64
+ 230 00ea 0B70     		strb	r3, [r1]
+ 231              	.L8:
+  55:Core/Src/main.c **** 
+ 232              		.loc 1 55 9 is_stmt 1 view .LVU65
+  55:Core/Src/main.c **** 
+ 233              		.loc 1 55 18 is_stmt 0 view .LVU66
+ 234 00ec 284B     		ldr	r3, .L21+12
+ 235 00ee 1D68     		ldr	r5, [r3]
+ 236              	.LVL14:
+  57:Core/Src/main.c ****             /* РЕЖИМ 1: пары (3,4) -> (2,5) -> (1,6) */
+ 237              		.loc 1 57 9 is_stmt 1 view .LVU67
+  57:Core/Src/main.c ****             /* РЕЖИМ 1: пары (3,4) -> (2,5) -> (1,6) */
+ 238              		.loc 1 57 26 is_stmt 0 view .LVU68
+ 239 00f0 254B     		ldr	r3, .L21+4
+ 240 00f2 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 7
+
+
+  57:Core/Src/main.c ****             /* РЕЖИМ 1: пары (3,4) -> (2,5) -> (1,6) */
+ 241              		.loc 1 57 12 view .LVU69
+ 242 00f4 002B     		cmp	r3, #0
+ 243 00f6 43D1     		bne	.L16
+  59:Core/Src/main.c ****                 mode1_last_tick = now;
+ 244              		.loc 1 59 13 is_stmt 1 view .LVU70
+  59:Core/Src/main.c ****                 mode1_last_tick = now;
+ 245              		.loc 1 59 21 is_stmt 0 view .LVU71
+ 246 00f8 284B     		ldr	r3, .L21+24
+ 247 00fa 1B68     		ldr	r3, [r3]
+ 248 00fc EB1A     		subs	r3, r5, r3
+  59:Core/Src/main.c ****                 mode1_last_tick = now;
+ 249              		.loc 1 59 55 view .LVU72
+ 250 00fe 2C4A     		ldr	r2, .L21+44
+ 251 0100 1178     		ldrb	r1, [r2]	@ zero_extendqisi2
+ 252 0102 2E4A     		ldr	r2, .L21+56
+ 253 0104 52F82120 		ldr	r2, [r2, r1, lsl #2]
+  59:Core/Src/main.c ****                 mode1_last_tick = now;
+ 254              		.loc 1 59 16 view .LVU73
+ 255 0108 9342     		cmp	r3, r2
+ 256 010a C5D3     		bcc	.L2
+  60:Core/Src/main.c ****                 Clear_All_LEDs();
+ 257              		.loc 1 60 17 is_stmt 1 view .LVU74
+  60:Core/Src/main.c ****                 Clear_All_LEDs();
+ 258              		.loc 1 60 33 is_stmt 0 view .LVU75
+ 259 010c 234B     		ldr	r3, .L21+24
+ 260 010e 1D60     		str	r5, [r3]
+  61:Core/Src/main.c **** 
+ 261              		.loc 1 61 17 is_stmt 1 view .LVU76
+ 262 0110 FFF7FEFF 		bl	Clear_All_LEDs
+ 263              	.LVL15:
+  63:Core/Src/main.c ****                     Set_LED(2, 1); Set_LED(3, 1); // 3-й и 4-й
+ 264              		.loc 1 63 17 view .LVU77
+  63:Core/Src/main.c ****                     Set_LED(2, 1); Set_LED(3, 1); // 3-й и 4-й
+ 265              		.loc 1 63 32 is_stmt 0 view .LVU78
+ 266 0114 204B     		ldr	r3, .L21+20
+ 267 0116 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  63:Core/Src/main.c ****                     Set_LED(2, 1); Set_LED(3, 1); // 3-й и 4-й
+ 268              		.loc 1 63 20 view .LVU79
+ 269 0118 002B     		cmp	r3, #0
+ 270 011a ABD0     		beq	.L19
+  65:Core/Src/main.c ****                     Set_LED(1, 1); Set_LED(4, 1); // 2-й и 5-й
+ 271              		.loc 1 65 24 is_stmt 1 view .LVU80
+  65:Core/Src/main.c ****                     Set_LED(1, 1); Set_LED(4, 1); // 2-й и 5-й
+ 272              		.loc 1 65 27 is_stmt 0 view .LVU81
+ 273 011c 012B     		cmp	r3, #1
+ 274 011e 0AD0     		beq	.L20
+  67:Core/Src/main.c ****                     Set_LED(0, 1); Set_LED(5, 1); // 1-й и 6-й
+ 275              		.loc 1 67 24 is_stmt 1 view .LVU82
+  67:Core/Src/main.c ****                     Set_LED(0, 1); Set_LED(5, 1); // 1-й и 6-й
+ 276              		.loc 1 67 27 is_stmt 0 view .LVU83
+ 277 0120 022B     		cmp	r3, #2
+ 278 0122 AFD1     		bne	.L12
+  68:Core/Src/main.c ****                 }
+ 279              		.loc 1 68 21 is_stmt 1 view .LVU84
+ 280 0124 0121     		movs	r1, #1
+ 281 0126 0020     		movs	r0, #0
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 8
+
+
+ 282 0128 FFF7FEFF 		bl	Set_LED
+ 283              	.LVL16:
+  68:Core/Src/main.c ****                 }
+ 284              		.loc 1 68 36 discriminator 1 view .LVU85
+ 285 012c 0121     		movs	r1, #1
+ 286 012e 0520     		movs	r0, #5
+ 287 0130 FFF7FEFF 		bl	Set_LED
+ 288              	.LVL17:
+ 289 0134 A6E7     		b	.L12
+ 290              	.L20:
+  66:Core/Src/main.c ****                 } else if (mode1_step == 2) {
+ 291              		.loc 1 66 21 view .LVU86
+ 292 0136 0121     		movs	r1, #1
+ 293 0138 0846     		mov	r0, r1
+ 294 013a FFF7FEFF 		bl	Set_LED
+ 295              	.LVL18:
+  66:Core/Src/main.c ****                 } else if (mode1_step == 2) {
+ 296              		.loc 1 66 36 discriminator 1 view .LVU87
+ 297 013e 0121     		movs	r1, #1
+ 298 0140 0420     		movs	r0, #4
+ 299 0142 FFF7FEFF 		bl	Set_LED
+ 300              	.LVL19:
+ 301 0146 9DE7     		b	.L12
+ 302              	.LVL20:
+ 303              	.L14:
+ 304              	.LBB4:
+  72:Core/Src/main.c ****             }
+  73:Core/Src/main.c ****         } else {
+  74:Core/Src/main.c ****             /* РЕЖИМ 2: независимое мерцание каждого светоди�
+  75:Core/Src/main.c ****             for (uint8_t i = 0; i < 6; i++) {
+ 305              		.loc 1 75 41 discriminator 2 view .LVU88
+ 306 0148 0134     		adds	r4, r4, #1
+ 307              	.LVL21:
+ 308              		.loc 1 75 41 is_stmt 0 discriminator 2 view .LVU89
+ 309 014a E4B2     		uxtb	r4, r4
+ 310              	.LVL22:
+ 311              	.L9:
+ 312              		.loc 1 75 35 is_stmt 1 discriminator 1 view .LVU90
+ 313 014c 052C     		cmp	r4, #5
+ 314 014e A3D8     		bhi	.L2
+ 315              	.LBB5:
+  76:Core/Src/main.c ****                 uint8_t f_idx = mode2_led_freq_idx[i];
+ 316              		.loc 1 76 17 view .LVU91
+ 317              		.loc 1 76 25 is_stmt 0 view .LVU92
+ 318 0150 144B     		ldr	r3, .L21+32
+ 319 0152 195D     		ldrb	r1, [r3, r4]	@ zero_extendqisi2
+ 320              	.LVL23:
+  77:Core/Src/main.c ****                 if (now - mode2_last_tick[i] >= MODE2_HALF_PERIODS[f_idx]) {
+ 321              		.loc 1 77 17 is_stmt 1 view .LVU93
+ 322              		.loc 1 77 42 is_stmt 0 view .LVU94
+ 323 0154 0F4B     		ldr	r3, .L21+16
+ 324              	.LVL24:
+ 325              		.loc 1 77 42 view .LVU95
+ 326 0156 53F82430 		ldr	r3, [r3, r4, lsl #2]
+ 327              		.loc 1 77 25 view .LVU96
+ 328 015a EB1A     		subs	r3, r5, r3
+ 329              		.loc 1 77 67 view .LVU97
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 9
+
+
+ 330 015c 184A     		ldr	r2, .L21+60
+ 331 015e 52F82120 		ldr	r2, [r2, r1, lsl #2]
+ 332              		.loc 1 77 20 view .LVU98
+ 333 0162 9342     		cmp	r3, r2
+ 334 0164 F0D3     		bcc	.L14
+  78:Core/Src/main.c ****                     mode2_last_tick[i] = now;
+ 335              		.loc 1 78 21 is_stmt 1 view .LVU99
+ 336              		.loc 1 78 40 is_stmt 0 view .LVU100
+ 337 0166 0B4B     		ldr	r3, .L21+16
+ 338 0168 43F82450 		str	r5, [r3, r4, lsl #2]
+  79:Core/Src/main.c ****                     mode2_led_state[i] = !mode2_led_state[i];
+ 339              		.loc 1 79 21 is_stmt 1 view .LVU101
+ 340              		.loc 1 79 58 is_stmt 0 view .LVU102
+ 341 016c 074B     		ldr	r3, .L21+8
+ 342 016e 195D     		ldrb	r1, [r3, r4]	@ zero_extendqisi2
+ 343              		.loc 1 79 42 view .LVU103
+ 344 0170 B1FA81F1 		clz	r1, r1
+ 345 0174 4909     		lsrs	r1, r1, #5
+ 346              		.loc 1 79 40 view .LVU104
+ 347 0176 1955     		strb	r1, [r3, r4]
+  80:Core/Src/main.c ****                     Set_LED(i, mode2_led_state[i]);
+ 348              		.loc 1 80 21 is_stmt 1 view .LVU105
+ 349 0178 2046     		mov	r0, r4
+ 350 017a FFF7FEFF 		bl	Set_LED
+ 351              	.LVL25:
+ 352              		.loc 1 80 21 is_stmt 0 view .LVU106
+ 353 017e E3E7     		b	.L14
+ 354              	.LVL26:
+ 355              	.L16:
+ 356              		.loc 1 80 21 view .LVU107
+ 357              	.LBE5:
+  75:Core/Src/main.c ****                 uint8_t f_idx = mode2_led_freq_idx[i];
+ 358              		.loc 1 75 26 view .LVU108
+ 359 0180 0024     		movs	r4, #0
+ 360 0182 E3E7     		b	.L9
+ 361              	.L22:
+ 362              		.align	2
+ 363              	.L21:
+ 364 0184 00000000 		.word	btn1_pressed
+ 365 0188 00000000 		.word	current_mode
+ 366 018c 00000000 		.word	mode2_led_state
+ 367 0190 00000000 		.word	sys_ticks
+ 368 0194 00000000 		.word	mode2_last_tick
+ 369 0198 00000000 		.word	mode1_step
+ 370 019c 00000000 		.word	mode1_last_tick
+ 371 01a0 00000000 		.word	selected_led
+ 372 01a4 00000000 		.word	mode2_led_freq_idx
+ 373 01a8 56555555 		.word	1431655766
+ 374 01ac 00000000 		.word	btn2_pressed
+ 375 01b0 00000000 		.word	mode1_freq_idx
+ 376 01b4 00000000 		.word	btn3_pressed
+ 377 01b8 ABAAAA2A 		.word	715827883
+ 378 01bc 00000000 		.word	MODE1_PERIODS
+ 379 01c0 00000000 		.word	MODE2_HALF_PERIODS
+ 380              	.LBE4:
+ 381              	.LBE6:
+ 382              		.cfi_endproc
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 10
+
+
+ 383              	.LFE130:
+ 385              		.global	selected_led
+ 386              		.section	.bss.selected_led,"aw",%nobits
+ 389              	selected_led:
+ 390 0000 00       		.space	1
+ 391              		.global	mode2_last_tick
+ 392              		.section	.bss.mode2_last_tick,"aw",%nobits
+ 393              		.align	2
+ 396              	mode2_last_tick:
+ 397 0000 00000000 		.space	24
+ 397      00000000 
+ 397      00000000 
+ 397      00000000 
+ 397      00000000 
+ 398              		.global	mode2_led_state
+ 399              		.section	.bss.mode2_led_state,"aw",%nobits
+ 400              		.align	2
+ 403              	mode2_led_state:
+ 404 0000 00000000 		.space	6
+ 404      0000
+ 405              		.global	mode2_led_freq_idx
+ 406              		.section	.bss.mode2_led_freq_idx,"aw",%nobits
+ 407              		.align	2
+ 410              	mode2_led_freq_idx:
+ 411 0000 00000000 		.space	6
+ 411      0000
+ 412              		.global	MODE2_HALF_PERIODS
+ 413              		.section	.rodata.MODE2_HALF_PERIODS,"a"
+ 414              		.align	2
+ 417              	MODE2_HALF_PERIODS:
+ 418 0000 83060000 		.word	1667
+ 419 0004 71020000 		.word	625
+ 420 0008 65010000 		.word	357
+ 421              		.global	mode1_last_tick
+ 422              		.section	.bss.mode1_last_tick,"aw",%nobits
+ 423              		.align	2
+ 426              	mode1_last_tick:
+ 427 0000 00000000 		.space	4
+ 428              		.global	mode1_step
+ 429              		.section	.bss.mode1_step,"aw",%nobits
+ 432              	mode1_step:
+ 433 0000 00       		.space	1
+ 434              		.global	mode1_freq_idx
+ 435              		.section	.bss.mode1_freq_idx,"aw",%nobits
+ 438              	mode1_freq_idx:
+ 439 0000 00       		.space	1
+ 440              		.global	MODE1_PERIODS
+ 441              		.section	.rodata.MODE1_PERIODS,"a"
+ 442              		.align	2
+ 445              	MODE1_PERIODS:
+ 446 0000 D0070000 		.word	2000
+ 447 0004 4C020000 		.word	588
+ 448 0008 C7010000 		.word	455
+ 449              		.global	current_mode
+ 450              		.section	.bss.current_mode,"aw",%nobits
+ 453              	current_mode:
+ 454 0000 00       		.space	1
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 11
+
+
+ 455              		.text
+ 456              	.Letext0:
+ 457              		.file 2 "C:/SysGCC/arm-eabi/arm-none-eabi/include/machine/_default_types.h"
+ 458              		.file 3 "C:/SysGCC/arm-eabi/arm-none-eabi/include/sys/_stdint.h"
+ 459              		.file 4 "Core/Inc/init.h"
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s 			page 12
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 main.c
-C:\Users\C0BA~1\AppData\Local\Temp\ccm1z1po.s:21     .text.main:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\ccm1z1po.s:27     .text.main:00000000 main
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:21     .text.main:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:27     .text.main:00000000 main
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:364    .text.main:00000184 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:453    .bss.current_mode:00000000 current_mode
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:403    .bss.mode2_led_state:00000000 mode2_led_state
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:396    .bss.mode2_last_tick:00000000 mode2_last_tick
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:432    .bss.mode1_step:00000000 mode1_step
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:426    .bss.mode1_last_tick:00000000 mode1_last_tick
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:389    .bss.selected_led:00000000 selected_led
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:410    .bss.mode2_led_freq_idx:00000000 mode2_led_freq_idx
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:438    .bss.mode1_freq_idx:00000000 mode1_freq_idx
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:445    .rodata.MODE1_PERIODS:00000000 MODE1_PERIODS
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:417    .rodata.MODE2_HALF_PERIODS:00000000 MODE2_HALF_PERIODS
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:390    .bss.selected_led:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:393    .bss.mode2_last_tick:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:400    .bss.mode2_led_state:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:407    .bss.mode2_led_freq_idx:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:414    .rodata.MODE2_HALF_PERIODS:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:423    .bss.mode1_last_tick:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:433    .bss.mode1_step:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:439    .bss.mode1_freq_idx:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:442    .rodata.MODE1_PERIODS:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccmkhLKs.s:454    .bss.current_mode:00000000 $d
 
 UNDEFINED SYMBOLS
-___init_with_CMSIS
-___run_with_CMSIS
+RCC_Init
+GPIO_Init
+EXTI_Init
+SysTick_Init
+Clear_All_LEDs
+Set_LED
+btn1_pressed
+sys_ticks
+btn2_pressed
+btn3_pressed

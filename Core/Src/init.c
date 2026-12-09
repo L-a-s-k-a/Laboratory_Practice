@@ -1,186 +1,171 @@
 #include "init.h"
 
-/* ТИП 1. ПРЯМОЕ ОБРАЩЕНИЕ К ПАМЯТИ*/
-void ___init_with_mem(void) {
-    *(uint32_t*)(0x40023800UL + 0x30UL) |= 0x16; //GPIOB
+volatile uint32_t sys_ticks = 0;
 
-    *(uint32_t*)(0x40020400UL + 0x00UL) &= ~0x3000C003; //пины PB0, PB7 и PB14 (регистр GPIOB_MODER)
-    *(uint32_t*)(0x40020400UL + 0x00UL) |= 0x10004001; //Output mode для пинов
+volatile uint8_t btn1_pressed = 0;
+volatile uint8_t btn2_pressed = 0;
+volatile uint8_t btn3_pressed = 0;
 
-    *(uint32_t*)(0x40020800UL + 0x00UL) &= ~0x0C000000; //Input mode для  PC13
+/* 1. Настройка системы тактирования на 180 МГц (Раздел 1.3 методички) */
+void RCC_Init(void) {
+    /* Предварительная очистка регистров RCC */
+    MODIFY_REG(RCC->CR, RCC_CR_HSITRIM, 0x80U);
+    CLEAR_REG(RCC->CFGR);
+    while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RESET);
+    
+    CLEAR_BIT(RCC->CR, RCC_CR_PLLON);
+    while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) != RESET);
+    
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEON | RCC_CR_CSSON);
+    while (READ_BIT(RCC->CR, RCC_CR_HSERDY) != RESET);
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
 
-    *(uint32_t*)(0x40021000UL + 0x00UL) &= ~0x00000F30; //PE2, PE4 и PE5 Input mode
+    /* Запуск внешнего кварцевого резонатора HSE (8 МГц на Nucleo) */
+    SET_BIT(RCC->CR, RCC_CR_HSEON);
+    while (READ_BIT(RCC->CR, RCC_CR_HSERDY) == RESET);
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
+    SET_BIT(RCC->CR, RCC_CR_CSSON);
 
-    *(uint32_t*)(0x40021000UL + 0x0CUL) &= ~0x00000F30; //регистр GPIOE_PUPDR
-    *(uint32_t*)(0x40021000UL + 0x0CUL) |= 0x00000510; //Pull-Up
+    /* Настройка PLL: (8 МГц / 4) * 180 / 2 = 180 МГц */
+    CLEAR_REG(RCC->PLLCFGR);
+    SET_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLM, RCC_PLLCFGR_PLLM_2); // PLLM = 4
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLN_Msk, (180U << RCC_PLLCFGR_PLLN_Pos)); // PLLN = 180
+    CLEAR_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLP_Msk); // PLLP = 2
+
+    /* Запуск PLL */
+    SET_BIT(RCC->CR, RCC_CR_PLLON);
+    while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) == RESET);
+
+    /* Настройка задержки Flash памяти (5 циклов ожидания для 180 МГц) */
+    MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, FLASH_ACR_LATENCY_5WS);
+
+    /* Выбор PLL в качестве SYSCLK и настройка делителей шин AHB, APB1, APB2 */
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_PLL);
+    while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
+
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_HPRE, RCC_CFGR_HPRE_DIV1);   // AHB = 180 МГц
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE1, RCC_CFGR_PPRE1_DIV4); // APB1 = 45 МГц
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE2, RCC_CFGR_PPRE2_DIV2); // APB2 = 90 МГц
 }
 
-void ___run_with_mem(void) {
-    int mode = 0;
-    int b4_prev = 0;
+/* 2. Настройка портов ввода-вывода GPIO */
+void GPIO_Init(void) {
+    /* Включение тактирования портов C, D, E, G на шине AHB1 */
+    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIODEN | 
+                          RCC_AHB1ENR_GPIOEEN | RCC_AHB1ENR_GPIOGEN);
 
-    while (1) {
-        int b1 = (*(uint32_t*)(0x40020800UL + 0x10UL) & 0x00002000) ? 1 : 0;
-        int b2 = (*(uint32_t*)(0x40021000UL + 0x10UL) & 0x00000004) ? 0 : 1;
-        int b3 = (*(uint32_t*)(0x40021000UL + 0x10UL) & 0x00000010) ? 0 : 1;
-        int b4 = (*(uint32_t*)(0x40021000UL + 0x10UL) & 0x00000020) ? 0 : 1;
+    /* Настройка светодиодов PE2..PE6 на выход (MODER = 01) */
+    MODIFY_REG(GPIOE->MODER,
+               GPIO_MODER_MODER2_Msk | GPIO_MODER_MODER3_Msk | GPIO_MODER_MODER4_Msk |
+               GPIO_MODER_MODER5_Msk | GPIO_MODER_MODER6_Msk,
+               GPIO_MODER_MODER2_0 | GPIO_MODER_MODER3_0 | GPIO_MODER_MODER4_0 |
+               GPIO_MODER_MODER5_0 | GPIO_MODER_MODER6_0);
 
-        if (b4 == 1 && b4_prev == 0) {
-            for (int d = 0; d < 50000; d++) { __asm__("nop"); }
-            if (((*(uint32_t*)(0x40021000UL + 0x10UL) & 0x00000020) ? 0 : 1) == 1) {
-                mode = (mode + 1) % 3;
-            }
+    /* Настройка светодиода PG2 на выход (MODER = 01) */
+    MODIFY_REG(GPIOG->MODER, GPIO_MODER_MODER2_Msk, GPIO_MODER_MODER2_0);
+
+    /* Кнопка 1: встроенная B1 (PC13) на вход (MODER = 00) */
+    CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODER13_Msk);
+
+    /* Кнопки 2 и 3 (PD4, PD5) на вход (MODER = 00) с подтяжкой Pull-Up (PUPDR = 01) */
+    CLEAR_BIT(GPIOD->MODER, GPIO_MODER_MODER4_Msk | GPIO_MODER_MODER5_Msk);
+    MODIFY_REG(GPIOD->PUPDR,
+               GPIO_PUPDR_PUPD4_Msk | GPIO_PUPDR_PUPD5_Msk,
+               GPIO_PUPDR_PUPD4_0 | GPIO_PUPDR_PUPD5_0);
+}
+
+/* 3. Настройка контроллера внешних прерываний EXTI и NVIC (Раздел 2.4 методички) */
+void EXTI_Init(void) {
+    /* Включение тактирования SYSCFG на шине APB2 */
+    SET_BIT(RCC->APB2ENR, RCC_APB2ENR_SYSCFGEN);
+
+    /* Привязка линий EXTI к соответствующим портам */
+    MODIFY_REG(SYSCFG->EXTICR[3], SYSCFG_EXTICR4_EXTI13_Msk, SYSCFG_EXTICR4_EXTI13_PC); // PC13 -> EXTI13
+    MODIFY_REG(SYSCFG->EXTICR[1], SYSCFG_EXTICR2_EXTI4_Msk,  SYSCFG_EXTICR2_EXTI4_PD);  // PD4  -> EXTI4
+    MODIFY_REG(SYSCFG->EXTICR[1], SYSCFG_EXTICR2_EXTI5_Msk,  SYSCFG_EXTICR2_EXTI5_PD);  // PD5  -> EXTI5
+
+    /* Разрешение прерываний по линиям 4, 5, 13 */
+    SET_BIT(EXTI->IMR, EXTI_IMR_MR4 | EXTI_IMR_MR5 | EXTI_IMR_MR13);
+
+    /* Для PC13 (B1 на Nucleo) нажатие дает фронт (Rising), для PD4 и PD5 — спад (Falling) */
+    SET_BIT(EXTI->RTSR, EXTI_RTSR_TR13);
+    SET_BIT(EXTI->FTSR, EXTI_FTSR_TR4 | EXTI_FTSR_TR5);
+
+    /* Разрешение векторов прерываний в NVIC и установка приоритетов */
+    NVIC_SetPriority(EXTI4_IRQn, 1);
+    NVIC_EnableIRQ(EXTI4_IRQn);
+
+    NVIC_SetPriority(EXTI9_5_IRQn, 1);
+    NVIC_EnableIRQ(EXTI9_5_IRQn);
+
+    NVIC_SetPriority(EXTI15_10_IRQn, 1);
+    NVIC_EnableIRQ(EXTI15_10_IRQn);
+}
+
+/* 4. Настройка системного таймера SysTick на 1 мс при частоте 180 МГц (Раздел 3.3 методички) */
+void SysTick_Init(void) {
+    SysTick->LOAD = 180000 - 1; // 180 000 000 Гц / 1000 = 180 000 тактов на 1 мс
+    SysTick->VAL  = 0;
+    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk | 
+                    SysTick_CTRL_TICKINT_Msk   | 
+                    SysTick_CTRL_ENABLE_Msk;
+}
+
+/* Обработчик прерывания системного таймера SysTick */
+void SysTick_Handler(void) {
+    sys_ticks++;
+}
+
+/* Обработчик прерывания Кнопки 2 (PD4 -> EXTI4) с защитой от дребезга */
+void EXTI4_IRQHandler(void) {
+    static uint32_t last_time = 0;
+    if (READ_BIT(EXTI->PR, EXTI_PR_PR4)) {
+        SET_BIT(EXTI->PR, EXTI_PR_PR4); // Сброс флага прерывания записью 1
+        if (sys_ticks - last_time > 50) { // Антидребезг 50 мс
+            last_time = sys_ticks;
+            btn2_pressed = 1;
         }
-        b4_prev = b4;
-
-        int green = 0, blue = 0, red = 0;
-        if (mode == 0) { green = b1; blue = b2; red = b3; }
-        else if (mode == 1) { red = b1; green = b2; blue = b3; }
-        else { blue = b1; red = b2; green = b3; }
-
-        *(uint32_t*)(0x40020400UL + 0x18UL) = green ? 0x00000001 : 0x00010000;
-        *(uint32_t*)(0x40020400UL + 0x18UL) = blue ? 0x00000080 : 0x00800000;
-        *(uint32_t*)(0x40020400UL + 0x18UL) = red ? 0x00004000 : 0x40000000;
     }
 }
 
-/* ТИП 2.С ИСПОЛЬЗОВАНИЕМ МАКРОСОВ*/
-void ___init_with_macro(void) {
-    BIT_SET(MY_RCC_AHB1ENR, RCC_GPIOB | RCC_GPIOC | RCC_GPIOE);
-
-    BIT_CLEAR(MY_GPIOB_MODER, (3UL << 0) | (3UL << 14) | (3UL << 28));
-    BIT_SET(MY_GPIOB_MODER,   (1UL << 0) | (1UL << 14) | (1UL << 28));
-
-    BIT_CLEAR(MY_GPIOC_MODER, (3UL << 26));
-
-    BIT_CLEAR(MY_GPIOE_MODER, (3UL << 4) | (3UL << 8) | (3UL << 10));
-    BIT_CLEAR(MY_GPIOE_PUPDR, (3UL << 4) | (3UL << 8) | (3UL << 10));
-    BIT_SET(MY_GPIOE_PUPDR,   (1UL << 4) | (1UL << 8) | (1UL << 10));
-}
-
-void ___run_with_macro(void) {
-    int mode = 0;
-    int b4_prev = 0;
-
-    while (1) {
-        int b1 = BIT_READ(MY_GPIOC_IDR, BTN1_MASK) ? 1 : 0;
-        int b2 = BIT_READ(MY_GPIOE_IDR, BTN2_MASK) ? 0 : 1;
-        int b3 = BIT_READ(MY_GPIOE_IDR, BTN3_MASK) ? 0 : 1;
-        int b4 = BIT_READ(MY_GPIOE_IDR, BTN4_MASK) ? 0 : 1;
-
-        if (b4 == 1 && b4_prev == 0) {
-            for (int d = 0; d < 50000; d++) { __asm__("nop"); }
-            if (!BIT_READ(MY_GPIOE_IDR, BTN4_MASK)) {
-                mode = (mode + 1) % 3;
-            }
+/* Обработчик прерывания Кнопки 3 (PD5 -> EXTI5) с защитой от дребезга */
+void EXTI9_5_IRQHandler(void) {
+    static uint32_t last_time = 0;
+    if (READ_BIT(EXTI->PR, EXTI_PR_PR5)) {
+        SET_BIT(EXTI->PR, EXTI_PR_PR5); // Сброс флага прерывания
+        if (sys_ticks - last_time > 50) {
+            last_time = sys_ticks;
+            btn3_pressed = 1;
         }
-        b4_prev = b4;
-
-        int green = 0, blue = 0, red = 0;
-        if (mode == 0) { green = b1; blue = b2; red = b3; }
-        else if (mode == 1) { red = b1; green = b2; blue = b3; }
-        else { blue = b1; red = b2; green = b3; }
-
-        MY_GPIOB_BSRR = green ? LED_GREEN_ON : LED_GREEN_OFF;
-        MY_GPIOB_BSRR = blue  ? LED_BLUE_ON  : LED_BLUE_OFF;
-        MY_GPIOB_BSRR = red   ? LED_RED_ON   : LED_RED_OFF;
     }
 }
 
-/* ТИП 3. С ИСПОЛЬЗОВАНИЕМ CMSIS*/
-void ___init_with_CMSIS(void) {
-    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIOEEN;
-
-    GPIOB->MODER &= ~(GPIO_MODER_MODER0 | GPIO_MODER_MODER7 | GPIO_MODER_MODER14);
-    GPIOB->MODER |=  (GPIO_MODER_MODER0_0 | GPIO_MODER_MODER7_0 | GPIO_MODER_MODER14_0);
-
-    GPIOC->MODER &= ~GPIO_MODER_MODER13;
-
-    GPIOE->MODER &= ~(GPIO_MODER_MODER2 | GPIO_MODER_MODER4 | GPIO_MODER_MODER5);
-    GPIOE->PUPDR &= ~(GPIO_PUPDR_PUPD2 | GPIO_PUPDR_PUPD4 | GPIO_PUPDR_PUPD5);
-    GPIOE->PUPDR |=  (GPIO_PUPDR_PUPD2_0 | GPIO_PUPDR_PUPD4_0 | GPIO_PUPDR_PUPD5_0);
-}
-
-void ___run_with_CMSIS(void) {
-    int mode = 0;
-    int b4_prev = 0;
-
-    while (1) {
-        int b1 = (GPIOC->IDR & GPIO_IDR_ID13) ? 1 : 0;
-        int b2 = (GPIOE->IDR & GPIO_IDR_ID2)  ? 0 : 1;
-        int b3 = (GPIOE->IDR & GPIO_IDR_ID4)  ? 0 : 1;
-        int b4 = (GPIOE->IDR & GPIO_IDR_ID5)  ? 0 : 1;
-
-        if (b4 == 1 && b4_prev == 0) {
-            for (int d = 0; d < 50000; d++) { __NOP(); }
-            if (!(GPIOE->IDR & GPIO_IDR_ID5)) {
-                mode = (mode + 1) % 3;
-            }
+/* Обработчик прерывания Кнопки 1 (PC13 -> EXTI13) с защитой от дребезга */
+void EXTI15_10_IRQHandler(void) {
+    static uint32_t last_time = 0;
+    if (READ_BIT(EXTI->PR, EXTI_PR_PR13)) {
+        SET_BIT(EXTI->PR, EXTI_PR_PR13); // Сброс флага прерывания
+        if (sys_ticks - last_time > 50) {
+            last_time = sys_ticks;
+            btn1_pressed = 1;
         }
-        b4_prev = b4;
-
-        int green = 0, blue = 0, red = 0;
-        if (mode == 0) { green = b1; blue = b2; red = b3; }
-        else if (mode == 1) { red = b1; green = b2; blue = b3; }
-        else { blue = b1; red = b2; green = b3; }
-
-        GPIOB->BSRR = green ? GPIO_BSRR_BS0  : GPIO_BSRR_BR0;
-        GPIOB->BSRR = blue  ? GPIO_BSRR_BS7  : GPIO_BSRR_BR7;
-        GPIOB->BSRR = red   ? GPIO_BSRR_BS14 : GPIO_BSRR_BR14;
     }
 }
 
-/* ДОП ЗАДАНИЕ*/
-void ___run_dop_task(void) {
-    int count = 0;
-    int bright = 500;
-    int max_bright = 500;
-    int b1_prev = 0, b2_prev = 0, b3_prev = 0, b4_prev = 0;
+/* Управление светодиодами (индексы 0..5 -> LED 1..6) */
+void Set_LED(uint8_t led_idx, uint8_t state) {
+    if (led_idx < 5) {
+        uint32_t pin = (1U << (led_idx + 2));
+        GPIOE->BSRR = state ? pin : (pin << 16);
+    } else if (led_idx == 5) {
+        uint32_t pin = (1U << 2);
+        GPIOG->BSRR = state ? pin : (pin << 16);
+    }
+}
 
-    while (1) {
-        int b1 = (GPIOC->IDR & (1 << 13)) ? 1 : 0;
-        int b2 = (GPIOE->IDR & (1 << 2))  ? 0 : 1;
-        int b3 = (GPIOE->IDR & (1 << 4))  ? 0 : 1;
-        int b4 = (GPIOE->IDR & (1 << 5))  ? 0 : 1;
-
-        if (b1 == 1 && b1_prev == 0) {
-            if (count < 3) count++;
-            for (int d = 0; d < 50000; d++) { __NOP(); }
-        }
-        if (b2 == 1 && b2_prev == 0) {
-            if (count > 0) count--;
-            for (int d = 0; d < 50000; d++) { __NOP(); }
-        }
-        if (b3 == 1 && b3_prev == 0) {
-            if (bright + 200 <= max_bright) {
-                bright += 200;
-            } else {
-                bright = max_bright;
-            }
-            for (int d = 0; d < 50000; d++) { __NOP(); }
-        }
-        if (b4 == 1 && b4_prev == 0) {
-            if (bright - 200 >= 100) {
-                bright -= 200;
-            } else {
-                bright = 100;
-            }
-            for (int d = 0; d < 50000; d++) { __NOP(); }
-        }
-
-        b1_prev = b1;
-        b2_prev = b2;
-        b3_prev = b3;
-        b4_prev = b4;
-
-        if (count >= 1) GPIOB->BSRR = (1 << 0);
-        if (count >= 2) GPIOB->BSRR = (1 << 7);
-        if (count >= 3) GPIOB->BSRR = (1 << 14);
-
-        for (int i = 0; i < bright; i++) { __NOP(); }
-
-        GPIOB->BSRR = (1 << 16) | (1 << 23) | (1 << 30);
-
-        for (int i = 0; i < (max_bright - bright); i++) { __NOP(); }
+void Clear_All_LEDs(void) {
+    for (uint8_t i = 0; i < 6; i++) {
+        Set_LED(i, 0);
     }
 }
