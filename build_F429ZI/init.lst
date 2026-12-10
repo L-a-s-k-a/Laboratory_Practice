@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -30,165 +30,165 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
   28              	.LFB130:
    1:Core/Src/init.c **** #include "init.h"
    2:Core/Src/init.c **** 
-   3:Core/Src/init.c **** volatile uint32_t sys_ticks = 0;
+   3:Core/Src/init.c **** uint32_t sys_ticks = 0;
    4:Core/Src/init.c **** 
-   5:Core/Src/init.c **** volatile uint8_t btn1_pressed = 0;
-   6:Core/Src/init.c **** volatile uint8_t btn2_pressed = 0;
-   7:Core/Src/init.c **** volatile uint8_t btn3_pressed = 0;
+   5:Core/Src/init.c **** uint8_t btn1_pressed = 0;
+   6:Core/Src/init.c **** uint8_t btn2_pressed = 0;
+   7:Core/Src/init.c **** uint8_t btn3_pressed = 0;
    8:Core/Src/init.c **** 
-   9:Core/Src/init.c **** /* 1. Настройка системы тактирования на 180 МГц (Раздел 1.3 
-  10:Core/Src/init.c **** void RCC_Init(void) {
-  29              		.loc 1 10 21 view -0
+   9:Core/Src/init.c **** uint32_t btn1_last_time = 0;
+  10:Core/Src/init.c **** uint32_t btn2_last_time = 0;
+  11:Core/Src/init.c **** uint32_t btn3_last_time = 0;
+  12:Core/Src/init.c **** 
+  13:Core/Src/init.c **** 
+  14:Core/Src/init.c **** void RCC_Init(void) {
+  29              		.loc 1 14 21 view -0
   30              		.cfi_startproc
   31              		@ args = 0, pretend = 0, frame = 0
   32              		@ frame_needed = 0, uses_anonymous_args = 0
   33              		@ link register save eliminated.
-  11:Core/Src/init.c ****     /* Предварительная очистка регистров RCC */
-  12:Core/Src/init.c ****     MODIFY_REG(RCC->CR, RCC_CR_HSITRIM, 0x80U);
-  34              		.loc 1 12 5 view .LVU1
+  15:Core/Src/init.c ****     
+  16:Core/Src/init.c ****     MODIFY_REG(RCC->CR, RCC_CR_HSITRIM, 0x80U);
+  34              		.loc 1 16 5 view .LVU1
   35 0000 3F4A     		ldr	r2, .L8
   36 0002 1368     		ldr	r3, [r2]
   37 0004 23F0F803 		bic	r3, r3, #248
   38 0008 43F08003 		orr	r3, r3, #128
   39 000c 1360     		str	r3, [r2]
-  13:Core/Src/init.c ****     CLEAR_REG(RCC->CFGR);
-  40              		.loc 1 13 5 view .LVU2
+  17:Core/Src/init.c ****     CLEAR_REG(RCC->CFGR);
+  40              		.loc 1 17 5 view .LVU2
   41 000e 0023     		movs	r3, #0
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 2
+
+
   42 0010 9360     		str	r3, [r2, #8]
-  14:Core/Src/init.c ****     while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RESET);
-  43              		.loc 1 14 5 view .LVU3
+  18:Core/Src/init.c ****     while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RESET);
+  43              		.loc 1 18 5 view .LVU3
   44              	.L2:
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 2
-
-
-  45              		.loc 1 14 46 discriminator 1 view .LVU4
-  46              		.loc 1 14 12 is_stmt 0 discriminator 1 view .LVU5
+  45              		.loc 1 18 46 discriminator 1 view .LVU4
+  46              		.loc 1 18 12 is_stmt 0 discriminator 1 view .LVU5
   47 0012 3B4B     		ldr	r3, .L8
   48 0014 9B68     		ldr	r3, [r3, #8]
-  49              		.loc 1 14 46 discriminator 1 view .LVU6
+  49              		.loc 1 18 46 discriminator 1 view .LVU6
   50 0016 13F00C0F 		tst	r3, #12
   51 001a FAD1     		bne	.L2
-  15:Core/Src/init.c ****     
-  16:Core/Src/init.c ****     CLEAR_BIT(RCC->CR, RCC_CR_PLLON);
-  52              		.loc 1 16 5 is_stmt 1 view .LVU7
+  19:Core/Src/init.c ****     
+  20:Core/Src/init.c ****     CLEAR_BIT(RCC->CR, RCC_CR_PLLON);
+  52              		.loc 1 20 5 is_stmt 1 view .LVU7
   53 001c 384A     		ldr	r2, .L8
   54 001e 1368     		ldr	r3, [r2]
   55 0020 23F08073 		bic	r3, r3, #16777216
   56 0024 1360     		str	r3, [r2]
-  17:Core/Src/init.c ****     while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) != RESET);
-  57              		.loc 1 17 5 view .LVU8
+  21:Core/Src/init.c ****     while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) != RESET);
+  57              		.loc 1 21 5 view .LVU8
   58              	.L3:
-  59              		.loc 1 17 45 discriminator 1 view .LVU9
-  60              		.loc 1 17 12 is_stmt 0 discriminator 1 view .LVU10
+  59              		.loc 1 21 45 discriminator 1 view .LVU9
+  60              		.loc 1 21 12 is_stmt 0 discriminator 1 view .LVU10
   61 0026 364B     		ldr	r3, .L8
   62 0028 1B68     		ldr	r3, [r3]
-  63              		.loc 1 17 45 discriminator 1 view .LVU11
+  63              		.loc 1 21 45 discriminator 1 view .LVU11
   64 002a 13F0007F 		tst	r3, #33554432
   65 002e FAD1     		bne	.L3
-  18:Core/Src/init.c ****     
-  19:Core/Src/init.c ****     CLEAR_BIT(RCC->CR, RCC_CR_HSEON | RCC_CR_CSSON);
-  66              		.loc 1 19 5 is_stmt 1 view .LVU12
+  22:Core/Src/init.c ****     
+  23:Core/Src/init.c ****     CLEAR_BIT(RCC->CR, RCC_CR_HSEON | RCC_CR_CSSON);
+  66              		.loc 1 23 5 is_stmt 1 view .LVU12
   67 0030 334A     		ldr	r2, .L8
   68 0032 1368     		ldr	r3, [r2]
   69 0034 23F41023 		bic	r3, r3, #589824
   70 0038 1360     		str	r3, [r2]
-  20:Core/Src/init.c ****     while (READ_BIT(RCC->CR, RCC_CR_HSERDY) != RESET);
-  71              		.loc 1 20 5 view .LVU13
+  24:Core/Src/init.c ****     while (READ_BIT(RCC->CR, RCC_CR_HSERDY) != RESET);
+  71              		.loc 1 24 5 view .LVU13
   72              	.L4:
-  73              		.loc 1 20 45 discriminator 1 view .LVU14
-  74              		.loc 1 20 12 is_stmt 0 discriminator 1 view .LVU15
+  73              		.loc 1 24 45 discriminator 1 view .LVU14
+  74              		.loc 1 24 12 is_stmt 0 discriminator 1 view .LVU15
   75 003a 314B     		ldr	r3, .L8
   76 003c 1B68     		ldr	r3, [r3]
-  77              		.loc 1 20 45 discriminator 1 view .LVU16
+  77              		.loc 1 24 45 discriminator 1 view .LVU16
   78 003e 13F4003F 		tst	r3, #131072
   79 0042 FAD1     		bne	.L4
-  21:Core/Src/init.c ****     CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
-  80              		.loc 1 21 5 is_stmt 1 view .LVU17
+  25:Core/Src/init.c ****     CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
+  80              		.loc 1 25 5 is_stmt 1 view .LVU17
   81 0044 2E4B     		ldr	r3, .L8
   82 0046 1A68     		ldr	r2, [r3]
   83 0048 22F48022 		bic	r2, r2, #262144
   84 004c 1A60     		str	r2, [r3]
-  22:Core/Src/init.c **** 
-  23:Core/Src/init.c ****     /* Запуск внешнего кварцевого резонатора HSE (8 МГц на N
-  24:Core/Src/init.c ****     SET_BIT(RCC->CR, RCC_CR_HSEON);
-  85              		.loc 1 24 5 view .LVU18
+  26:Core/Src/init.c **** 
+  27:Core/Src/init.c ****     SET_BIT(RCC->CR, RCC_CR_HSEBYP);
+  85              		.loc 1 27 5 view .LVU18
   86 004e 1A68     		ldr	r2, [r3]
-  87 0050 42F48032 		orr	r2, r2, #65536
+  87 0050 42F48022 		orr	r2, r2, #262144
   88 0054 1A60     		str	r2, [r3]
-  25:Core/Src/init.c ****     while (READ_BIT(RCC->CR, RCC_CR_HSERDY) == RESET);
-  89              		.loc 1 25 5 view .LVU19
-  90              	.L5:
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 3
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 3
 
 
-  91              		.loc 1 25 45 discriminator 1 view .LVU20
-  92              		.loc 1 25 12 is_stmt 0 discriminator 1 view .LVU21
-  93 0056 2A4B     		ldr	r3, .L8
-  94 0058 1B68     		ldr	r3, [r3]
-  95              		.loc 1 25 45 discriminator 1 view .LVU22
-  96 005a 13F4003F 		tst	r3, #131072
-  97 005e FAD0     		beq	.L5
-  26:Core/Src/init.c ****     CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
-  98              		.loc 1 26 5 is_stmt 1 view .LVU23
-  99 0060 274B     		ldr	r3, .L8
- 100 0062 1A68     		ldr	r2, [r3]
- 101 0064 22F48022 		bic	r2, r2, #262144
- 102 0068 1A60     		str	r2, [r3]
-  27:Core/Src/init.c ****     SET_BIT(RCC->CR, RCC_CR_CSSON);
- 103              		.loc 1 27 5 view .LVU24
+  28:Core/Src/init.c ****     SET_BIT(RCC->CR, RCC_CR_HSEON);
+  89              		.loc 1 28 5 view .LVU19
+  90 0056 1A68     		ldr	r2, [r3]
+  91 0058 42F48032 		orr	r2, r2, #65536
+  92 005c 1A60     		str	r2, [r3]
+  29:Core/Src/init.c ****     while (READ_BIT(RCC->CR, RCC_CR_HSERDY) == RESET);
+  93              		.loc 1 29 5 view .LVU20
+  94              	.L5:
+  95              		.loc 1 29 45 discriminator 1 view .LVU21
+  96              		.loc 1 29 12 is_stmt 0 discriminator 1 view .LVU22
+  97 005e 284B     		ldr	r3, .L8
+  98 0060 1B68     		ldr	r3, [r3]
+  99              		.loc 1 29 45 discriminator 1 view .LVU23
+ 100 0062 13F4003F 		tst	r3, #131072
+ 101 0066 FAD0     		beq	.L5
+  30:Core/Src/init.c ****     SET_BIT(RCC->CR, RCC_CR_CSSON);
+ 102              		.loc 1 30 5 is_stmt 1 view .LVU24
+ 103 0068 254B     		ldr	r3, .L8
  104 006a 1A68     		ldr	r2, [r3]
  105 006c 42F40022 		orr	r2, r2, #524288
  106 0070 1A60     		str	r2, [r3]
-  28:Core/Src/init.c **** 
-  29:Core/Src/init.c ****     /* Настройка PLL: (8 МГц / 4) * 180 / 2 = 180 МГц */
-  30:Core/Src/init.c ****     CLEAR_REG(RCC->PLLCFGR);
- 107              		.loc 1 30 5 view .LVU25
+  31:Core/Src/init.c **** 
+  32:Core/Src/init.c ****     CLEAR_REG(RCC->PLLCFGR);
+ 107              		.loc 1 32 5 view .LVU25
  108 0072 0022     		movs	r2, #0
  109 0074 5A60     		str	r2, [r3, #4]
-  31:Core/Src/init.c ****     SET_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
- 110              		.loc 1 31 5 view .LVU26
+  33:Core/Src/init.c ****     SET_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
+ 110              		.loc 1 33 5 view .LVU26
  111 0076 5A68     		ldr	r2, [r3, #4]
  112 0078 42F48002 		orr	r2, r2, #4194304
  113 007c 5A60     		str	r2, [r3, #4]
-  32:Core/Src/init.c ****     MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLM, RCC_PLLCFGR_PLLM_2); // PLLM = 4
- 114              		.loc 1 32 5 view .LVU27
+  34:Core/Src/init.c ****     MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLM, RCC_PLLCFGR_PLLM_2); // PLLM = 4
+ 114              		.loc 1 34 5 view .LVU27
  115 007e 5A68     		ldr	r2, [r3, #4]
  116 0080 22F03F02 		bic	r2, r2, #63
  117 0084 42F00402 		orr	r2, r2, #4
  118 0088 5A60     		str	r2, [r3, #4]
-  33:Core/Src/init.c ****     MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLN_Msk, (180U << RCC_PLLCFGR_PLLN_Pos)); // PLLN = 180
- 119              		.loc 1 33 5 view .LVU28
+  35:Core/Src/init.c ****     MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLN_Msk, (180U << RCC_PLLCFGR_PLLN_Pos)); // PLLN = 180
+ 119              		.loc 1 35 5 view .LVU28
  120 008a 5A68     		ldr	r2, [r3, #4]
  121 008c 6FF38E12 		bfc	r2, #6, #9
  122 0090 42F43452 		orr	r2, r2, #11520
  123 0094 5A60     		str	r2, [r3, #4]
-  34:Core/Src/init.c ****     CLEAR_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLP_Msk); // PLLP = 2
- 124              		.loc 1 34 5 view .LVU29
+  36:Core/Src/init.c ****     CLEAR_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLP_Msk); // PLLP = 2
+ 124              		.loc 1 36 5 view .LVU29
  125 0096 5A68     		ldr	r2, [r3, #4]
  126 0098 22F44032 		bic	r2, r2, #196608
  127 009c 5A60     		str	r2, [r3, #4]
-  35:Core/Src/init.c **** 
-  36:Core/Src/init.c ****     /* Запуск PLL */
-  37:Core/Src/init.c ****     SET_BIT(RCC->CR, RCC_CR_PLLON);
- 128              		.loc 1 37 5 view .LVU30
+  37:Core/Src/init.c **** 
+  38:Core/Src/init.c ****     SET_BIT(RCC->CR, RCC_CR_PLLON);
+ 128              		.loc 1 38 5 view .LVU30
  129 009e 1A68     		ldr	r2, [r3]
  130 00a0 42F08072 		orr	r2, r2, #16777216
  131 00a4 1A60     		str	r2, [r3]
-  38:Core/Src/init.c ****     while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) == RESET);
- 132              		.loc 1 38 5 view .LVU31
+  39:Core/Src/init.c ****     while (READ_BIT(RCC->CR, RCC_CR_PLLRDY) == RESET);
+ 132              		.loc 1 39 5 view .LVU31
  133              	.L6:
- 134              		.loc 1 38 45 discriminator 1 view .LVU32
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 4
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 4
 
 
- 135              		.loc 1 38 12 is_stmt 0 discriminator 1 view .LVU33
+ 134              		.loc 1 39 45 discriminator 1 view .LVU32
+ 135              		.loc 1 39 12 is_stmt 0 discriminator 1 view .LVU33
  136 00a6 164B     		ldr	r3, .L8
  137 00a8 1B68     		ldr	r3, [r3]
- 138              		.loc 1 38 45 discriminator 1 view .LVU34
+ 138              		.loc 1 39 45 discriminator 1 view .LVU34
  139 00aa 13F0007F 		tst	r3, #33554432
  140 00ae FAD0     		beq	.L6
-  39:Core/Src/init.c **** 
-  40:Core/Src/init.c ****     /* Настройка задержки Flash памяти (5 циклов ожидания дл
+  40:Core/Src/init.c **** 
   41:Core/Src/init.c ****     MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, FLASH_ACR_LATENCY_5WS);
  141              		.loc 1 41 5 is_stmt 1 view .LVU35
  142 00b0 144A     		ldr	r2, .L8+4
@@ -197,51 +197,50 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  145 00b8 43F00503 		orr	r3, r3, #5
  146 00bc 1360     		str	r3, [r2]
   42:Core/Src/init.c **** 
-  43:Core/Src/init.c ****     /* Выбор PLL в качестве SYSCLK и настройка делителей шин AH
-  44:Core/Src/init.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_PLL);
- 147              		.loc 1 44 5 view .LVU36
+  43:Core/Src/init.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_PLL);
+ 147              		.loc 1 43 5 view .LVU36
  148 00be A2F58062 		sub	r2, r2, #1024
  149 00c2 9368     		ldr	r3, [r2, #8]
  150 00c4 23F00303 		bic	r3, r3, #3
  151 00c8 43F00203 		orr	r3, r3, #2
  152 00cc 9360     		str	r3, [r2, #8]
-  45:Core/Src/init.c ****     while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
- 153              		.loc 1 45 5 view .LVU37
+  44:Core/Src/init.c ****     while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
+ 153              		.loc 1 44 5 view .LVU37
  154              	.L7:
- 155              		.loc 1 45 46 discriminator 1 view .LVU38
- 156              		.loc 1 45 12 is_stmt 0 discriminator 1 view .LVU39
+ 155              		.loc 1 44 46 discriminator 1 view .LVU38
+ 156              		.loc 1 44 12 is_stmt 0 discriminator 1 view .LVU39
  157 00ce 0C4B     		ldr	r3, .L8
  158 00d0 9B68     		ldr	r3, [r3, #8]
  159 00d2 03F00C03 		and	r3, r3, #12
- 160              		.loc 1 45 46 discriminator 1 view .LVU40
+ 160              		.loc 1 44 46 discriminator 1 view .LVU40
  161 00d6 082B     		cmp	r3, #8
  162 00d8 F9D1     		bne	.L7
-  46:Core/Src/init.c **** 
-  47:Core/Src/init.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_HPRE, RCC_CFGR_HPRE_DIV1);   // AHB = 180 МГц
- 163              		.loc 1 47 5 is_stmt 1 view .LVU41
+  45:Core/Src/init.c **** 
+  46:Core/Src/init.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_HPRE, RCC_CFGR_HPRE_DIV1);   // AHB = 180 МГц
+ 163              		.loc 1 46 5 is_stmt 1 view .LVU41
  164 00da 094B     		ldr	r3, .L8
  165 00dc 9A68     		ldr	r2, [r3, #8]
  166 00de 22F0F002 		bic	r2, r2, #240
  167 00e2 9A60     		str	r2, [r3, #8]
-  48:Core/Src/init.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE1, RCC_CFGR_PPRE1_DIV4); // APB1 = 45 МГц
- 168              		.loc 1 48 5 view .LVU42
+  47:Core/Src/init.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE1, RCC_CFGR_PPRE1_DIV4); // APB1 = 45 МГц
+ 168              		.loc 1 47 5 view .LVU42
  169 00e4 9A68     		ldr	r2, [r3, #8]
  170 00e6 22F4E052 		bic	r2, r2, #7168
  171 00ea 42F4A052 		orr	r2, r2, #5120
  172 00ee 9A60     		str	r2, [r3, #8]
-  49:Core/Src/init.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE2, RCC_CFGR_PPRE2_DIV2); // APB2 = 90 МГц
- 173              		.loc 1 49 5 view .LVU43
+  48:Core/Src/init.c ****     MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE2, RCC_CFGR_PPRE2_DIV2); // APB2 = 90 МГц
+ 173              		.loc 1 48 5 view .LVU43
  174 00f0 9A68     		ldr	r2, [r3, #8]
  175 00f2 22F46042 		bic	r2, r2, #57344
  176 00f6 42F40042 		orr	r2, r2, #32768
  177 00fa 9A60     		str	r2, [r3, #8]
-  50:Core/Src/init.c **** }
- 178              		.loc 1 50 1 is_stmt 0 view .LVU44
+  49:Core/Src/init.c **** }
+ 178              		.loc 1 49 1 is_stmt 0 view .LVU44
  179 00fc 7047     		bx	lr
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 5
-
-
  180              	.L9:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 5
+
+
  181 00fe 00BF     		.align	2
  182              	.L8:
  183 0100 00380240 		.word	1073887232
@@ -256,157 +255,146 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  193              		.thumb_func
  195              	GPIO_Init:
  196              	.LFB131:
-  51:Core/Src/init.c **** 
-  52:Core/Src/init.c **** /* 2. Настройка портов ввода-вывода GPIO */
-  53:Core/Src/init.c **** void GPIO_Init(void) {
- 197              		.loc 1 53 22 is_stmt 1 view -0
+  50:Core/Src/init.c **** 
+  51:Core/Src/init.c **** void GPIO_Init(void) {
+ 197              		.loc 1 51 22 is_stmt 1 view -0
  198              		.cfi_startproc
  199              		@ args = 0, pretend = 0, frame = 0
  200              		@ frame_needed = 0, uses_anonymous_args = 0
  201              		@ link register save eliminated.
-  54:Core/Src/init.c ****     /* Включение тактирования портов C, D, E, G на шине AHB1 */
-  55:Core/Src/init.c ****     SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIODEN | 
- 202              		.loc 1 55 5 view .LVU46
- 203 0000 144A     		ldr	r2, .L11
+  52:Core/Src/init.c ****     SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIODEN | 
+ 202              		.loc 1 52 5 view .LVU46
+ 203 0000 134A     		ldr	r2, .L11
  204 0002 136B     		ldr	r3, [r2, #48]
- 205 0004 43F05C03 		orr	r3, r3, #92
+ 205 0004 43F03C03 		orr	r3, r3, #60
  206 0008 1363     		str	r3, [r2, #48]
-  56:Core/Src/init.c ****                           RCC_AHB1ENR_GPIOEEN | RCC_AHB1ENR_GPIOGEN);
-  57:Core/Src/init.c **** 
-  58:Core/Src/init.c ****     /* Настройка светодиодов PE2..PE6 на выход (MODER = 01) */
-  59:Core/Src/init.c ****     MODIFY_REG(GPIOE->MODER,
- 207              		.loc 1 59 5 view .LVU47
+  53:Core/Src/init.c ****                           RCC_AHB1ENR_GPIOEEN | RCC_AHB1ENR_GPIOFEN);
+  54:Core/Src/init.c **** 
+  55:Core/Src/init.c ****     MODIFY_REG(GPIOE->MODER,
+ 207              		.loc 1 55 5 view .LVU47
  208 000a A2F52052 		sub	r2, r2, #10240
  209 000e 1368     		ldr	r3, [r2]
- 210 0010 6FF30D13 		bfc	r3, #4, #10
+ 210 0010 23F47F53 		bic	r3, r3, #16320
  211 0014 43F4AA53 		orr	r3, r3, #5440
- 212 0018 43F01003 		orr	r3, r3, #16
- 213 001c 1360     		str	r3, [r2]
-  60:Core/Src/init.c ****                GPIO_MODER_MODER2_Msk | GPIO_MODER_MODER3_Msk | GPIO_MODER_MODER4_Msk |
-  61:Core/Src/init.c ****                GPIO_MODER_MODER5_Msk | GPIO_MODER_MODER6_Msk,
-  62:Core/Src/init.c ****                GPIO_MODER_MODER2_0 | GPIO_MODER_MODER3_0 | GPIO_MODER_MODER4_0 |
-  63:Core/Src/init.c ****                GPIO_MODER_MODER5_0 | GPIO_MODER_MODER6_0);
+ 212 0018 1360     		str	r3, [r2]
+  56:Core/Src/init.c ****                GPIO_MODER_MODER3_Msk | GPIO_MODER_MODER4_Msk |
+  57:Core/Src/init.c ****                GPIO_MODER_MODER5_Msk | GPIO_MODER_MODER6_Msk,
+  58:Core/Src/init.c ****                GPIO_MODER_MODER3_0 | GPIO_MODER_MODER4_0 |
+  59:Core/Src/init.c ****                GPIO_MODER_MODER5_0 | GPIO_MODER_MODER6_0);
+  60:Core/Src/init.c **** 
+  61:Core/Src/init.c ****     MODIFY_REG(GPIOF->MODER,
+ 213              		.loc 1 61 5 view .LVU48
+ 214 001a 02F58062 		add	r2, r2, #1024
+ 215 001e 1368     		ldr	r3, [r2]
+ 216 0020 23F47023 		bic	r3, r3, #983040
+ 217 0024 43F4A023 		orr	r3, r3, #327680
+ 218 0028 1360     		str	r3, [r2]
+  62:Core/Src/init.c ****                GPIO_MODER_MODER8_Msk | GPIO_MODER_MODER9_Msk,
+  63:Core/Src/init.c ****                GPIO_MODER_MODER8_0 | GPIO_MODER_MODER9_0);
   64:Core/Src/init.c **** 
-  65:Core/Src/init.c ****     /* Настройка светодиода PG2 на выход (MODER = 01) */
-  66:Core/Src/init.c ****     MODIFY_REG(GPIOG->MODER, GPIO_MODER_MODER2_Msk, GPIO_MODER_MODER2_0);
- 214              		.loc 1 66 5 view .LVU48
- 215 001e 02F50062 		add	r2, r2, #2048
- 216 0022 1368     		ldr	r3, [r2]
- 217 0024 23F03003 		bic	r3, r3, #48
- 218 0028 43F01003 		orr	r3, r3, #16
- 219 002c 1360     		str	r3, [r2]
-  67:Core/Src/init.c **** 
-  68:Core/Src/init.c ****     /* Кнопка 1: встроенная B1 (PC13) на вход (MODER = 00) */
-  69:Core/Src/init.c ****     CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODER13_Msk);
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 6
+  65:Core/Src/init.c ****     CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODER13_Msk);
+ 219              		.loc 1 65 5 view .LVU49
+ 220 002a A2F54062 		sub	r2, r2, #3072
+ 221 002e 1368     		ldr	r3, [r2]
+ 222 0030 23F04063 		bic	r3, r3, #201326592
+ 223 0034 1360     		str	r3, [r2]
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 6
 
 
- 220              		.loc 1 69 5 view .LVU49
- 221 002e A2F58052 		sub	r2, r2, #4096
- 222 0032 1368     		ldr	r3, [r2]
- 223 0034 23F04063 		bic	r3, r3, #201326592
- 224 0038 1360     		str	r3, [r2]
-  70:Core/Src/init.c **** 
-  71:Core/Src/init.c ****     /* Кнопки 2 и 3 (PD4, PD5) на вход (MODER = 00) с подтяжкой Pull-Up (PUP
-  72:Core/Src/init.c ****     CLEAR_BIT(GPIOD->MODER, GPIO_MODER_MODER4_Msk | GPIO_MODER_MODER5_Msk);
- 225              		.loc 1 72 5 view .LVU50
- 226 003a 02F58062 		add	r2, r2, #1024
- 227 003e 1368     		ldr	r3, [r2]
- 228 0040 23F47063 		bic	r3, r3, #3840
- 229 0044 1360     		str	r3, [r2]
-  73:Core/Src/init.c ****     MODIFY_REG(GPIOD->PUPDR,
- 230              		.loc 1 73 5 view .LVU51
- 231 0046 D368     		ldr	r3, [r2, #12]
- 232 0048 23F47063 		bic	r3, r3, #3840
- 233 004c 43F4A063 		orr	r3, r3, #1280
- 234 0050 D360     		str	r3, [r2, #12]
-  74:Core/Src/init.c ****                GPIO_PUPDR_PUPD4_Msk | GPIO_PUPDR_PUPD5_Msk,
-  75:Core/Src/init.c ****                GPIO_PUPDR_PUPD4_0 | GPIO_PUPDR_PUPD5_0);
-  76:Core/Src/init.c **** }
- 235              		.loc 1 76 1 is_stmt 0 view .LVU52
- 236 0052 7047     		bx	lr
- 237              	.L12:
- 238              		.align	2
- 239              	.L11:
- 240 0054 00380240 		.word	1073887232
- 241              		.cfi_endproc
- 242              	.LFE131:
- 244              		.section	.text.EXTI_Init,"ax",%progbits
- 245              		.align	1
- 246              		.global	EXTI_Init
- 247              		.syntax unified
- 248              		.thumb
- 249              		.thumb_func
- 251              	EXTI_Init:
- 252              	.LFB132:
-  77:Core/Src/init.c **** 
-  78:Core/Src/init.c **** /* 3. Настройка контроллера внешних прерываний EXTI и NVIC (�
-  79:Core/Src/init.c **** void EXTI_Init(void) {
- 253              		.loc 1 79 22 is_stmt 1 view -0
- 254              		.cfi_startproc
- 255              		@ args = 0, pretend = 0, frame = 0
- 256              		@ frame_needed = 0, uses_anonymous_args = 0
- 257              		@ link register save eliminated.
-  80:Core/Src/init.c ****     /* Включение тактирования SYSCFG на шине APB2 */
-  81:Core/Src/init.c ****     SET_BIT(RCC->APB2ENR, RCC_APB2ENR_SYSCFGEN);
- 258              		.loc 1 81 5 view .LVU54
- 259 0000 1C4A     		ldr	r2, .L14
- 260 0002 536C     		ldr	r3, [r2, #68]
- 261 0004 43F48043 		orr	r3, r3, #16384
- 262 0008 5364     		str	r3, [r2, #68]
-  82:Core/Src/init.c **** 
-  83:Core/Src/init.c ****     /* Привязка линий EXTI к соответствующим портам */
-  84:Core/Src/init.c ****     MODIFY_REG(SYSCFG->EXTICR[3], SYSCFG_EXTICR4_EXTI13_Msk, SYSCFG_EXTICR4_EXTI13_PC); // PC13 -> 
- 263              		.loc 1 84 5 view .LVU55
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 7
+  66:Core/Src/init.c **** 
+  67:Core/Src/init.c ****     CLEAR_BIT(GPIOD->MODER, GPIO_MODER_MODER4_Msk | GPIO_MODER_MODER5_Msk);
+ 224              		.loc 1 67 5 view .LVU50
+ 225 0036 02F58062 		add	r2, r2, #1024
+ 226 003a 1368     		ldr	r3, [r2]
+ 227 003c 23F47063 		bic	r3, r3, #3840
+ 228 0040 1360     		str	r3, [r2]
+  68:Core/Src/init.c ****     MODIFY_REG(GPIOD->PUPDR,
+ 229              		.loc 1 68 5 view .LVU51
+ 230 0042 D368     		ldr	r3, [r2, #12]
+ 231 0044 23F47063 		bic	r3, r3, #3840
+ 232 0048 43F4A063 		orr	r3, r3, #1280
+ 233 004c D360     		str	r3, [r2, #12]
+  69:Core/Src/init.c ****                GPIO_PUPDR_PUPD4_Msk | GPIO_PUPDR_PUPD5_Msk,
+  70:Core/Src/init.c ****                GPIO_PUPDR_PUPD4_0 | GPIO_PUPDR_PUPD5_0);
+  71:Core/Src/init.c **** }
+ 234              		.loc 1 71 1 is_stmt 0 view .LVU52
+ 235 004e 7047     		bx	lr
+ 236              	.L12:
+ 237              		.align	2
+ 238              	.L11:
+ 239 0050 00380240 		.word	1073887232
+ 240              		.cfi_endproc
+ 241              	.LFE131:
+ 243              		.section	.text.EXTI_Init,"ax",%progbits
+ 244              		.align	1
+ 245              		.global	EXTI_Init
+ 246              		.syntax unified
+ 247              		.thumb
+ 248              		.thumb_func
+ 250              	EXTI_Init:
+ 251              	.LFB132:
+  72:Core/Src/init.c **** 
+  73:Core/Src/init.c **** void EXTI_Init(void) {
+ 252              		.loc 1 73 22 is_stmt 1 view -0
+ 253              		.cfi_startproc
+ 254              		@ args = 0, pretend = 0, frame = 0
+ 255              		@ frame_needed = 0, uses_anonymous_args = 0
+ 256              		@ link register save eliminated.
+  74:Core/Src/init.c ****     SET_BIT(RCC->APB2ENR, RCC_APB2ENR_SYSCFGEN);
+ 257              		.loc 1 74 5 view .LVU54
+ 258 0000 1C4A     		ldr	r2, .L14
+ 259 0002 536C     		ldr	r3, [r2, #68]
+ 260 0004 43F48043 		orr	r3, r3, #16384
+ 261 0008 5364     		str	r3, [r2, #68]
+  75:Core/Src/init.c **** 
+  76:Core/Src/init.c ****     MODIFY_REG(SYSCFG->EXTICR[3], SYSCFG_EXTICR4_EXTI13_Msk, SYSCFG_EXTICR4_EXTI13_PC); // PC13 -> 
+ 262              		.loc 1 76 5 view .LVU55
+ 263 000a 1B4B     		ldr	r3, .L14+4
+ 264 000c 5A69     		ldr	r2, [r3, #20]
+ 265 000e 22F0F002 		bic	r2, r2, #240
+ 266 0012 42F02002 		orr	r2, r2, #32
+ 267 0016 5A61     		str	r2, [r3, #20]
+  77:Core/Src/init.c ****     MODIFY_REG(SYSCFG->EXTICR[1], SYSCFG_EXTICR2_EXTI4_Msk,  SYSCFG_EXTICR2_EXTI4_PD);  // PD4  -> 
+ 268              		.loc 1 77 5 view .LVU56
+ 269 0018 DA68     		ldr	r2, [r3, #12]
+ 270 001a 22F00F02 		bic	r2, r2, #15
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 7
 
 
- 264 000a 1B4B     		ldr	r3, .L14+4
- 265 000c 5A69     		ldr	r2, [r3, #20]
- 266 000e 22F0F002 		bic	r2, r2, #240
- 267 0012 42F02002 		orr	r2, r2, #32
- 268 0016 5A61     		str	r2, [r3, #20]
-  85:Core/Src/init.c ****     MODIFY_REG(SYSCFG->EXTICR[1], SYSCFG_EXTICR2_EXTI4_Msk,  SYSCFG_EXTICR2_EXTI4_PD);  // PD4  -> 
- 269              		.loc 1 85 5 view .LVU56
- 270 0018 DA68     		ldr	r2, [r3, #12]
- 271 001a 22F00F02 		bic	r2, r2, #15
- 272 001e 42F00302 		orr	r2, r2, #3
- 273 0022 DA60     		str	r2, [r3, #12]
-  86:Core/Src/init.c ****     MODIFY_REG(SYSCFG->EXTICR[1], SYSCFG_EXTICR2_EXTI5_Msk,  SYSCFG_EXTICR2_EXTI5_PD);  // PD5  -> 
- 274              		.loc 1 86 5 view .LVU57
- 275 0024 DA68     		ldr	r2, [r3, #12]
- 276 0026 22F0F002 		bic	r2, r2, #240
- 277 002a 42F03002 		orr	r2, r2, #48
- 278 002e DA60     		str	r2, [r3, #12]
-  87:Core/Src/init.c **** 
-  88:Core/Src/init.c ****     /* Разрешение прерываний по линиям 4, 5, 13 */
-  89:Core/Src/init.c ****     SET_BIT(EXTI->IMR, EXTI_IMR_MR4 | EXTI_IMR_MR5 | EXTI_IMR_MR13);
- 279              		.loc 1 89 5 view .LVU58
- 280 0030 03F58063 		add	r3, r3, #1024
- 281 0034 1A68     		ldr	r2, [r3]
- 282 0036 42F40052 		orr	r2, r2, #8192
- 283 003a 42F03002 		orr	r2, r2, #48
- 284 003e 1A60     		str	r2, [r3]
-  90:Core/Src/init.c **** 
-  91:Core/Src/init.c ****     /* Для PC13 (B1 на Nucleo) нажатие дает фронт (Rising), для PD4 и PD5 
-  92:Core/Src/init.c ****     SET_BIT(EXTI->RTSR, EXTI_RTSR_TR13);
- 285              		.loc 1 92 5 view .LVU59
- 286 0040 9A68     		ldr	r2, [r3, #8]
- 287 0042 42F40052 		orr	r2, r2, #8192
- 288 0046 9A60     		str	r2, [r3, #8]
-  93:Core/Src/init.c ****     SET_BIT(EXTI->FTSR, EXTI_FTSR_TR4 | EXTI_FTSR_TR5);
- 289              		.loc 1 93 5 view .LVU60
- 290 0048 DA68     		ldr	r2, [r3, #12]
- 291 004a 42F03002 		orr	r2, r2, #48
- 292 004e DA60     		str	r2, [r3, #12]
-  94:Core/Src/init.c **** 
-  95:Core/Src/init.c ****     /* Разрешение векторов прерываний в NVIC и установка п�
-  96:Core/Src/init.c ****     NVIC_SetPriority(EXTI4_IRQn, 1);
- 293              		.loc 1 96 5 view .LVU61
- 294              	.LVL0:
- 295              	.LBB14:
- 296              	.LBI14:
- 297              		.file 2 "CMSIS/Include/../include/core_cm4.h"
+ 271 001e 42F00302 		orr	r2, r2, #3
+ 272 0022 DA60     		str	r2, [r3, #12]
+  78:Core/Src/init.c ****     MODIFY_REG(SYSCFG->EXTICR[1], SYSCFG_EXTICR2_EXTI5_Msk,  SYSCFG_EXTICR2_EXTI5_PD);  // PD5  -> 
+ 273              		.loc 1 78 5 view .LVU57
+ 274 0024 DA68     		ldr	r2, [r3, #12]
+ 275 0026 22F0F002 		bic	r2, r2, #240
+ 276 002a 42F03002 		orr	r2, r2, #48
+ 277 002e DA60     		str	r2, [r3, #12]
+  79:Core/Src/init.c **** 
+  80:Core/Src/init.c ****     SET_BIT(EXTI->IMR, EXTI_IMR_MR4 | EXTI_IMR_MR5 | EXTI_IMR_MR13);
+ 278              		.loc 1 80 5 view .LVU58
+ 279 0030 03F58063 		add	r3, r3, #1024
+ 280 0034 1A68     		ldr	r2, [r3]
+ 281 0036 42F40052 		orr	r2, r2, #8192
+ 282 003a 42F03002 		orr	r2, r2, #48
+ 283 003e 1A60     		str	r2, [r3]
+  81:Core/Src/init.c **** 
+  82:Core/Src/init.c ****     SET_BIT(EXTI->RTSR, EXTI_RTSR_TR13);
+ 284              		.loc 1 82 5 view .LVU59
+ 285 0040 9A68     		ldr	r2, [r3, #8]
+ 286 0042 42F40052 		orr	r2, r2, #8192
+ 287 0046 9A60     		str	r2, [r3, #8]
+  83:Core/Src/init.c ****     SET_BIT(EXTI->FTSR, EXTI_FTSR_TR4 | EXTI_FTSR_TR5);
+ 288              		.loc 1 83 5 view .LVU60
+ 289 0048 DA68     		ldr	r2, [r3, #12]
+ 290 004a 42F03002 		orr	r2, r2, #48
+ 291 004e DA60     		str	r2, [r3, #12]
+  84:Core/Src/init.c **** 
+  85:Core/Src/init.c ****     NVIC_SetPriority(EXTI4_IRQn, 1);
+ 292              		.loc 1 85 5 view .LVU61
+ 293              	.LVL0:
+ 294              	.LBB14:
+ 295              	.LBI14:
+ 296              		.file 2 "CMSIS/Include/../include/core_cm4.h"
    1:CMSIS/Include/../include/core_cm4.h **** /**************************************************************************//**
    2:CMSIS/Include/../include/core_cm4.h ****  * @file     core_cm4.h
    3:CMSIS/Include/../include/core_cm4.h ****  * @brief    CMSIS Cortex-M4 Core Peripheral Access Layer Header File
@@ -418,9 +406,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
    9:CMSIS/Include/../include/core_cm4.h ****  *
   10:CMSIS/Include/../include/core_cm4.h ****  * SPDX-License-Identifier: Apache-2.0
   11:CMSIS/Include/../include/core_cm4.h ****  *
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 8
-
-
   12:CMSIS/Include/../include/core_cm4.h ****  * Licensed under the Apache License, Version 2.0 (the License); you may
   13:CMSIS/Include/../include/core_cm4.h ****  * not use this file except in compliance with the License.
   14:CMSIS/Include/../include/core_cm4.h ****  * You may obtain a copy of the License at
@@ -433,6 +418,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
   21:CMSIS/Include/../include/core_cm4.h ****  * See the License for the specific language governing permissions and
   22:CMSIS/Include/../include/core_cm4.h ****  * limitations under the License.
   23:CMSIS/Include/../include/core_cm4.h ****  */
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 8
+
+
   24:CMSIS/Include/../include/core_cm4.h **** 
   25:CMSIS/Include/../include/core_cm4.h **** #if   defined ( __ICCARM__ )
   26:CMSIS/Include/../include/core_cm4.h ****   #pragma system_include         /* treat file as system include file for MISRA check */
@@ -478,9 +466,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
   66:CMSIS/Include/../include/core_cm4.h **** #define __CM4_CMSIS_VERSION_MAIN  (__CM_CMSIS_VERSION_MAIN)              /*!< \deprecated [31:16] C
   67:CMSIS/Include/../include/core_cm4.h **** #define __CM4_CMSIS_VERSION_SUB   (__CM_CMSIS_VERSION_SUB)               /*!< \deprecated [15:0]  C
   68:CMSIS/Include/../include/core_cm4.h **** #define __CM4_CMSIS_VERSION       ((__CM4_CMSIS_VERSION_MAIN << 16U) | \
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 9
-
-
   69:CMSIS/Include/../include/core_cm4.h ****                                     __CM4_CMSIS_VERSION_SUB           )  /*!< \deprecated CMSIS HAL
   70:CMSIS/Include/../include/core_cm4.h **** 
   71:CMSIS/Include/../include/core_cm4.h **** #define __CORTEX_M                (4U)                                   /*!< Cortex-M Core */
@@ -493,6 +478,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
   78:CMSIS/Include/../include/core_cm4.h ****     #if defined (__FPU_PRESENT) && (__FPU_PRESENT == 1U)
   79:CMSIS/Include/../include/core_cm4.h ****       #define __FPU_USED       1U
   80:CMSIS/Include/../include/core_cm4.h ****     #else
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 9
+
+
   81:CMSIS/Include/../include/core_cm4.h ****       #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)
   82:CMSIS/Include/../include/core_cm4.h ****       #define __FPU_USED       0U
   83:CMSIS/Include/../include/core_cm4.h ****     #endif
@@ -538,9 +526,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  123:CMSIS/Include/../include/core_cm4.h **** 
  124:CMSIS/Include/../include/core_cm4.h **** #elif defined ( __TI_ARM__ )
  125:CMSIS/Include/../include/core_cm4.h ****   #if defined __TI_VFP_SUPPORT__
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 10
-
-
  126:CMSIS/Include/../include/core_cm4.h ****     #if defined (__FPU_PRESENT) && (__FPU_PRESENT == 1U)
  127:CMSIS/Include/../include/core_cm4.h ****       #define __FPU_USED       1U
  128:CMSIS/Include/../include/core_cm4.h ****     #else
@@ -553,6 +538,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  135:CMSIS/Include/../include/core_cm4.h **** 
  136:CMSIS/Include/../include/core_cm4.h **** #elif defined ( __TASKING__ )
  137:CMSIS/Include/../include/core_cm4.h ****   #if defined __FPU_VFP__
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 10
+
+
  138:CMSIS/Include/../include/core_cm4.h ****     #if defined (__FPU_PRESENT) && (__FPU_PRESENT == 1U)
  139:CMSIS/Include/../include/core_cm4.h ****       #define __FPU_USED       1U
  140:CMSIS/Include/../include/core_cm4.h ****     #else
@@ -598,9 +586,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  180:CMSIS/Include/../include/core_cm4.h **** /* check device defines and use defaults */
  181:CMSIS/Include/../include/core_cm4.h **** #if defined __CHECK_DEVICE_DEFINES
  182:CMSIS/Include/../include/core_cm4.h ****   #ifndef __CM4_REV
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 11
-
-
  183:CMSIS/Include/../include/core_cm4.h ****     #define __CM4_REV               0x0000U
  184:CMSIS/Include/../include/core_cm4.h ****     #warning "__CM4_REV not defined in device header file; using default!"
  185:CMSIS/Include/../include/core_cm4.h ****   #endif
@@ -613,6 +598,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  192:CMSIS/Include/../include/core_cm4.h ****   #ifndef __MPU_PRESENT
  193:CMSIS/Include/../include/core_cm4.h ****     #define __MPU_PRESENT             0U
  194:CMSIS/Include/../include/core_cm4.h ****     #warning "__MPU_PRESENT not defined in device header file; using default!"
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 11
+
+
  195:CMSIS/Include/../include/core_cm4.h ****   #endif
  196:CMSIS/Include/../include/core_cm4.h **** 
  197:CMSIS/Include/../include/core_cm4.h ****   #ifndef __NVIC_PRIO_BITS
@@ -658,9 +646,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  237:CMSIS/Include/../include/core_cm4.h ****   - Core NVIC Register
  238:CMSIS/Include/../include/core_cm4.h ****   - Core SCB Register
  239:CMSIS/Include/../include/core_cm4.h ****   - Core SysTick Register
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 12
-
-
  240:CMSIS/Include/../include/core_cm4.h ****   - Core Debug Register
  241:CMSIS/Include/../include/core_cm4.h ****   - Core MPU Register
  242:CMSIS/Include/../include/core_cm4.h ****   - Core FPU Register
@@ -673,6 +658,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  249:CMSIS/Include/../include/core_cm4.h **** /**
  250:CMSIS/Include/../include/core_cm4.h ****   \ingroup    CMSIS_core_register
  251:CMSIS/Include/../include/core_cm4.h ****   \defgroup   CMSIS_CORE  Status and Control Registers
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 12
+
+
  252:CMSIS/Include/../include/core_cm4.h ****   \brief      Core Register type definitions.
  253:CMSIS/Include/../include/core_cm4.h ****   @{
  254:CMSIS/Include/../include/core_cm4.h ****  */
@@ -718,9 +706,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  294:CMSIS/Include/../include/core_cm4.h **** 
  295:CMSIS/Include/../include/core_cm4.h **** /**
  296:CMSIS/Include/../include/core_cm4.h ****   \brief  Union type to access the Interrupt Program Status Register (IPSR).
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 13
-
-
  297:CMSIS/Include/../include/core_cm4.h ****  */
  298:CMSIS/Include/../include/core_cm4.h **** typedef union
  299:CMSIS/Include/../include/core_cm4.h **** {
@@ -733,6 +718,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  306:CMSIS/Include/../include/core_cm4.h **** } IPSR_Type;
  307:CMSIS/Include/../include/core_cm4.h **** 
  308:CMSIS/Include/../include/core_cm4.h **** /* IPSR Register Definitions */
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 13
+
+
  309:CMSIS/Include/../include/core_cm4.h **** #define IPSR_ISR_Pos                        0U                                            /*!< IPSR
  310:CMSIS/Include/../include/core_cm4.h **** #define IPSR_ISR_Msk                       (0x1FFUL /*<< IPSR_ISR_Pos*/)                  /*!< IPSR
  311:CMSIS/Include/../include/core_cm4.h **** 
@@ -778,9 +766,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  351:CMSIS/Include/../include/core_cm4.h **** 
  352:CMSIS/Include/../include/core_cm4.h **** #define xPSR_ICI_IT_2_Pos                  25U                                            /*!< xPSR
  353:CMSIS/Include/../include/core_cm4.h **** #define xPSR_ICI_IT_2_Msk                  (3UL << xPSR_ICI_IT_2_Pos)                     /*!< xPSR
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 14
-
-
  354:CMSIS/Include/../include/core_cm4.h **** 
  355:CMSIS/Include/../include/core_cm4.h **** #define xPSR_T_Pos                         24U                                            /*!< xPSR
  356:CMSIS/Include/../include/core_cm4.h **** #define xPSR_T_Msk                         (1UL << xPSR_T_Pos)                            /*!< xPSR
@@ -793,6 +778,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  363:CMSIS/Include/../include/core_cm4.h **** 
  364:CMSIS/Include/../include/core_cm4.h **** #define xPSR_ISR_Pos                        0U                                            /*!< xPSR
  365:CMSIS/Include/../include/core_cm4.h **** #define xPSR_ISR_Msk                       (0x1FFUL /*<< xPSR_ISR_Pos*/)                  /*!< xPSR
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 14
+
+
  366:CMSIS/Include/../include/core_cm4.h **** 
  367:CMSIS/Include/../include/core_cm4.h **** 
  368:CMSIS/Include/../include/core_cm4.h **** /**
@@ -838,9 +826,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  408:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t ISER[8U];               /*!< Offset: 0x000 (R/W)  Interrupt Set Enable Register */
  409:CMSIS/Include/../include/core_cm4.h ****         uint32_t RESERVED0[24U];
  410:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t ICER[8U];               /*!< Offset: 0x080 (R/W)  Interrupt Clear Enable Register 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 15
-
-
  411:CMSIS/Include/../include/core_cm4.h ****         uint32_t RSERVED1[24U];
  412:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t ISPR[8U];               /*!< Offset: 0x100 (R/W)  Interrupt Set Pending Register *
  413:CMSIS/Include/../include/core_cm4.h ****         uint32_t RESERVED2[24U];
@@ -853,6 +838,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  420:CMSIS/Include/../include/core_cm4.h ****   __OM  uint32_t STIR;                   /*!< Offset: 0xE00 ( /W)  Software Trigger Interrupt Regis
  421:CMSIS/Include/../include/core_cm4.h **** }  NVIC_Type;
  422:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 15
+
+
  423:CMSIS/Include/../include/core_cm4.h **** /* Software Triggered Interrupt Register Definitions */
  424:CMSIS/Include/../include/core_cm4.h **** #define NVIC_STIR_INTID_Pos                 0U                                         /*!< STIR: I
  425:CMSIS/Include/../include/core_cm4.h **** #define NVIC_STIR_INTID_Msk                (0x1FFUL /*<< NVIC_STIR_INTID_Pos*/)        /*!< STIR: I
@@ -898,9 +886,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  465:CMSIS/Include/../include/core_cm4.h **** /* SCB CPUID Register Definitions */
  466:CMSIS/Include/../include/core_cm4.h **** #define SCB_CPUID_IMPLEMENTER_Pos          24U                                            /*!< SCB 
  467:CMSIS/Include/../include/core_cm4.h **** #define SCB_CPUID_IMPLEMENTER_Msk          (0xFFUL << SCB_CPUID_IMPLEMENTER_Pos)          /*!< SCB 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 16
-
-
  468:CMSIS/Include/../include/core_cm4.h **** 
  469:CMSIS/Include/../include/core_cm4.h **** #define SCB_CPUID_VARIANT_Pos              20U                                            /*!< SCB 
  470:CMSIS/Include/../include/core_cm4.h **** #define SCB_CPUID_VARIANT_Msk              (0xFUL << SCB_CPUID_VARIANT_Pos)               /*!< SCB 
@@ -913,6 +898,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  477:CMSIS/Include/../include/core_cm4.h **** 
  478:CMSIS/Include/../include/core_cm4.h **** #define SCB_CPUID_REVISION_Pos              0U                                            /*!< SCB 
  479:CMSIS/Include/../include/core_cm4.h **** #define SCB_CPUID_REVISION_Msk             (0xFUL /*<< SCB_CPUID_REVISION_Pos*/)          /*!< SCB 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 16
+
+
  480:CMSIS/Include/../include/core_cm4.h **** 
  481:CMSIS/Include/../include/core_cm4.h **** /* SCB Interrupt Control State Register Definitions */
  482:CMSIS/Include/../include/core_cm4.h **** #define SCB_ICSR_NMIPENDSET_Pos            31U                                            /*!< SCB 
@@ -958,9 +946,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  522:CMSIS/Include/../include/core_cm4.h **** 
  523:CMSIS/Include/../include/core_cm4.h **** #define SCB_AIRCR_ENDIANESS_Pos            15U                                            /*!< SCB 
  524:CMSIS/Include/../include/core_cm4.h **** #define SCB_AIRCR_ENDIANESS_Msk            (1UL << SCB_AIRCR_ENDIANESS_Pos)               /*!< SCB 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 17
-
-
  525:CMSIS/Include/../include/core_cm4.h **** 
  526:CMSIS/Include/../include/core_cm4.h **** #define SCB_AIRCR_PRIGROUP_Pos              8U                                            /*!< SCB 
  527:CMSIS/Include/../include/core_cm4.h **** #define SCB_AIRCR_PRIGROUP_Msk             (7UL << SCB_AIRCR_PRIGROUP_Pos)                /*!< SCB 
@@ -973,6 +958,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  534:CMSIS/Include/../include/core_cm4.h **** 
  535:CMSIS/Include/../include/core_cm4.h **** #define SCB_AIRCR_VECTRESET_Pos             0U                                            /*!< SCB 
  536:CMSIS/Include/../include/core_cm4.h **** #define SCB_AIRCR_VECTRESET_Msk            (1UL /*<< SCB_AIRCR_VECTRESET_Pos*/)           /*!< SCB 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 17
+
+
  537:CMSIS/Include/../include/core_cm4.h **** 
  538:CMSIS/Include/../include/core_cm4.h **** /* SCB System Control Register Definitions */
  539:CMSIS/Include/../include/core_cm4.h **** #define SCB_SCR_SEVONPEND_Pos               4U                                            /*!< SCB 
@@ -1018,9 +1006,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  579:CMSIS/Include/../include/core_cm4.h **** 
  580:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_BUSFAULTPENDED_Pos       14U                                            /*!< SCB 
  581:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_BUSFAULTPENDED_Msk       (1UL << SCB_SHCSR_BUSFAULTPENDED_Pos)          /*!< SCB 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 18
-
-
  582:CMSIS/Include/../include/core_cm4.h **** 
  583:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_MEMFAULTPENDED_Pos       13U                                            /*!< SCB 
  584:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_MEMFAULTPENDED_Msk       (1UL << SCB_SHCSR_MEMFAULTPENDED_Pos)          /*!< SCB 
@@ -1033,6 +1018,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  591:CMSIS/Include/../include/core_cm4.h **** 
  592:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_PENDSVACT_Pos            10U                                            /*!< SCB 
  593:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_PENDSVACT_Msk            (1UL << SCB_SHCSR_PENDSVACT_Pos)               /*!< SCB 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 18
+
+
  594:CMSIS/Include/../include/core_cm4.h **** 
  595:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_MONITORACT_Pos            8U                                            /*!< SCB 
  596:CMSIS/Include/../include/core_cm4.h **** #define SCB_SHCSR_MONITORACT_Msk           (1UL << SCB_SHCSR_MONITORACT_Pos)              /*!< SCB 
@@ -1078,9 +1066,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  636:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_IACCVIOL_Pos              (SCB_SHCSR_MEMFAULTACT_Pos + 0U)               /*!< SCB 
  637:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_IACCVIOL_Msk              (1UL /*<< SCB_CFSR_IACCVIOL_Pos*/)             /*!< SCB 
  638:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 19
-
-
  639:CMSIS/Include/../include/core_cm4.h **** /* BusFault Status Register (part of SCB Configurable Fault Status Register) */
  640:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_BFARVALID_Pos            (SCB_CFSR_BUSFAULTSR_Pos + 7U)                  /*!< SCB 
  641:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_BFARVALID_Msk            (1UL << SCB_CFSR_BFARVALID_Pos)                 /*!< SCB 
@@ -1093,6 +1078,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  648:CMSIS/Include/../include/core_cm4.h **** 
  649:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_UNSTKERR_Pos             (SCB_CFSR_BUSFAULTSR_Pos + 3U)                  /*!< SCB 
  650:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_UNSTKERR_Msk             (1UL << SCB_CFSR_UNSTKERR_Pos)                  /*!< SCB 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 19
+
+
  651:CMSIS/Include/../include/core_cm4.h **** 
  652:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_IMPRECISERR_Pos          (SCB_CFSR_BUSFAULTSR_Pos + 2U)                  /*!< SCB 
  653:CMSIS/Include/../include/core_cm4.h **** #define SCB_CFSR_IMPRECISERR_Msk          (1UL << SCB_CFSR_IMPRECISERR_Pos)               /*!< SCB 
@@ -1138,9 +1126,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  693:CMSIS/Include/../include/core_cm4.h **** 
  694:CMSIS/Include/../include/core_cm4.h **** #define SCB_DFSR_VCATCH_Pos                 3U                                            /*!< SCB 
  695:CMSIS/Include/../include/core_cm4.h **** #define SCB_DFSR_VCATCH_Msk                (1UL << SCB_DFSR_VCATCH_Pos)                   /*!< SCB 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 20
-
-
  696:CMSIS/Include/../include/core_cm4.h **** 
  697:CMSIS/Include/../include/core_cm4.h **** #define SCB_DFSR_DWTTRAP_Pos                2U                                            /*!< SCB 
  698:CMSIS/Include/../include/core_cm4.h **** #define SCB_DFSR_DWTTRAP_Msk               (1UL << SCB_DFSR_DWTTRAP_Pos)                  /*!< SCB 
@@ -1153,6 +1138,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  705:CMSIS/Include/../include/core_cm4.h **** 
  706:CMSIS/Include/../include/core_cm4.h **** /*@} end of group CMSIS_SCB */
  707:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 20
+
+
  708:CMSIS/Include/../include/core_cm4.h **** 
  709:CMSIS/Include/../include/core_cm4.h **** /**
  710:CMSIS/Include/../include/core_cm4.h ****   \ingroup  CMSIS_core_register
@@ -1198,9 +1186,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  750:CMSIS/Include/../include/core_cm4.h ****   \ingroup  CMSIS_core_register
  751:CMSIS/Include/../include/core_cm4.h ****   \defgroup CMSIS_SysTick     System Tick Timer (SysTick)
  752:CMSIS/Include/../include/core_cm4.h ****   \brief    Type definitions for the System Timer Registers.
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 21
-
-
  753:CMSIS/Include/../include/core_cm4.h ****   @{
  754:CMSIS/Include/../include/core_cm4.h ****  */
  755:CMSIS/Include/../include/core_cm4.h **** 
@@ -1213,6 +1198,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  762:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t LOAD;                   /*!< Offset: 0x004 (R/W)  SysTick Reload Value Register */
  763:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t VAL;                    /*!< Offset: 0x008 (R/W)  SysTick Current Value Register *
  764:CMSIS/Include/../include/core_cm4.h ****   __IM  uint32_t CALIB;                  /*!< Offset: 0x00C (R/ )  SysTick Calibration Register */
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 21
+
+
  765:CMSIS/Include/../include/core_cm4.h **** } SysTick_Type;
  766:CMSIS/Include/../include/core_cm4.h **** 
  767:CMSIS/Include/../include/core_cm4.h **** /* SysTick Control / Status Register Definitions */
@@ -1258,9 +1246,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  807:CMSIS/Include/../include/core_cm4.h **** 
  808:CMSIS/Include/../include/core_cm4.h **** /**
  809:CMSIS/Include/../include/core_cm4.h ****   \brief  Structure type to access the Instrumentation Trace Macrocell Register (ITM).
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 22
-
-
  810:CMSIS/Include/../include/core_cm4.h ****  */
  811:CMSIS/Include/../include/core_cm4.h **** typedef struct
  812:CMSIS/Include/../include/core_cm4.h **** {
@@ -1273,6 +1258,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  819:CMSIS/Include/../include/core_cm4.h ****         uint32_t RESERVED0[864U];
  820:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t TER;                    /*!< Offset: 0xE00 (R/W)  ITM Trace Enable Register */
  821:CMSIS/Include/../include/core_cm4.h ****         uint32_t RESERVED1[15U];
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 22
+
+
  822:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t TPR;                    /*!< Offset: 0xE40 (R/W)  ITM Trace Privilege Register */
  823:CMSIS/Include/../include/core_cm4.h ****         uint32_t RESERVED2[15U];
  824:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t TCR;                    /*!< Offset: 0xE80 (R/W)  ITM Trace Control Register */
@@ -1318,9 +1306,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  864:CMSIS/Include/../include/core_cm4.h **** #define ITM_TCR_SWOENA_Pos                  4U                                            /*!< ITM 
  865:CMSIS/Include/../include/core_cm4.h **** #define ITM_TCR_SWOENA_Msk                 (1UL << ITM_TCR_SWOENA_Pos)                    /*!< ITM 
  866:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 23
-
-
  867:CMSIS/Include/../include/core_cm4.h **** #define ITM_TCR_DWTENA_Pos                  3U                                            /*!< ITM 
  868:CMSIS/Include/../include/core_cm4.h **** #define ITM_TCR_DWTENA_Msk                 (1UL << ITM_TCR_DWTENA_Pos)                    /*!< ITM 
  869:CMSIS/Include/../include/core_cm4.h **** 
@@ -1333,6 +1318,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  876:CMSIS/Include/../include/core_cm4.h **** #define ITM_TCR_ITMENA_Pos                  0U                                            /*!< ITM 
  877:CMSIS/Include/../include/core_cm4.h **** #define ITM_TCR_ITMENA_Msk                 (1UL /*<< ITM_TCR_ITMENA_Pos*/)                /*!< ITM 
  878:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 23
+
+
  879:CMSIS/Include/../include/core_cm4.h **** /* ITM Integration Write Register Definitions */
  880:CMSIS/Include/../include/core_cm4.h **** #define ITM_IWR_ATVALIDM_Pos                0U                                            /*!< ITM 
  881:CMSIS/Include/../include/core_cm4.h **** #define ITM_IWR_ATVALIDM_Msk               (1UL /*<< ITM_IWR_ATVALIDM_Pos*/)              /*!< ITM 
@@ -1378,9 +1366,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  921:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t LSUCNT;                 /*!< Offset: 0x014 (R/W)  LSU Count Register */
  922:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t FOLDCNT;                /*!< Offset: 0x018 (R/W)  Folded-instruction Count Registe
  923:CMSIS/Include/../include/core_cm4.h ****   __IM  uint32_t PCSR;                   /*!< Offset: 0x01C (R/ )  Program Counter Sample Register 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 24
-
-
  924:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t COMP0;                  /*!< Offset: 0x020 (R/W)  Comparator Register 0 */
  925:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t MASK0;                  /*!< Offset: 0x024 (R/W)  Mask Register 0 */
  926:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t FUNCTION0;              /*!< Offset: 0x028 (R/W)  Function Register 0 */
@@ -1393,6 +1378,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  933:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t MASK2;                  /*!< Offset: 0x044 (R/W)  Mask Register 2 */
  934:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t FUNCTION2;              /*!< Offset: 0x048 (R/W)  Function Register 2 */
  935:CMSIS/Include/../include/core_cm4.h ****         uint32_t RESERVED2[1U];
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 24
+
+
  936:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t COMP3;                  /*!< Offset: 0x050 (R/W)  Comparator Register 3 */
  937:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t MASK3;                  /*!< Offset: 0x054 (R/W)  Mask Register 3 */
  938:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t FUNCTION3;              /*!< Offset: 0x058 (R/W)  Function Register 3 */
@@ -1438,9 +1426,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  978:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_PCSAMPLENA_Pos            12U                                         /*!< DWT CTR
  979:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_PCSAMPLENA_Msk            (0x1UL << DWT_CTRL_PCSAMPLENA_Pos)          /*!< DWT CTR
  980:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 25
-
-
  981:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_SYNCTAP_Pos               10U                                         /*!< DWT CTR
  982:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_SYNCTAP_Msk               (0x3UL << DWT_CTRL_SYNCTAP_Pos)             /*!< DWT CTR
  983:CMSIS/Include/../include/core_cm4.h **** 
@@ -1453,6 +1438,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
  990:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_POSTPRESET_Pos             1U                                         /*!< DWT CTR
  991:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_POSTPRESET_Msk            (0xFUL << DWT_CTRL_POSTPRESET_Pos)          /*!< DWT CTR
  992:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 25
+
+
  993:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_CYCCNTENA_Pos              0U                                         /*!< DWT CTR
  994:CMSIS/Include/../include/core_cm4.h **** #define DWT_CTRL_CYCCNTENA_Msk             (0x1UL /*<< DWT_CTRL_CYCCNTENA_Pos*/)       /*!< DWT CTR
  995:CMSIS/Include/../include/core_cm4.h **** 
@@ -1498,9 +1486,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1035:CMSIS/Include/../include/core_cm4.h **** 
 1036:CMSIS/Include/../include/core_cm4.h **** #define DWT_FUNCTION_DATAVMATCH_Pos         8U                                         /*!< DWT FUN
 1037:CMSIS/Include/../include/core_cm4.h **** #define DWT_FUNCTION_DATAVMATCH_Msk        (0x1UL << DWT_FUNCTION_DATAVMATCH_Pos)      /*!< DWT FUN
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 26
-
-
 1038:CMSIS/Include/../include/core_cm4.h **** 
 1039:CMSIS/Include/../include/core_cm4.h **** #define DWT_FUNCTION_CYCMATCH_Pos           7U                                         /*!< DWT FUN
 1040:CMSIS/Include/../include/core_cm4.h **** #define DWT_FUNCTION_CYCMATCH_Msk          (0x1UL << DWT_FUNCTION_CYCMATCH_Pos)        /*!< DWT FUN
@@ -1513,6 +1498,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1047:CMSIS/Include/../include/core_cm4.h **** 
 1048:CMSIS/Include/../include/core_cm4.h **** /*@}*/ /* end of group CMSIS_DWT */
 1049:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 26
+
+
 1050:CMSIS/Include/../include/core_cm4.h **** 
 1051:CMSIS/Include/../include/core_cm4.h **** /**
 1052:CMSIS/Include/../include/core_cm4.h ****   \ingroup  CMSIS_core_register
@@ -1558,9 +1546,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1092:CMSIS/Include/../include/core_cm4.h **** 
 1093:CMSIS/Include/../include/core_cm4.h **** /* TPI Selected Pin Protocol Register Definitions */
 1094:CMSIS/Include/../include/core_cm4.h **** #define TPI_SPPR_TXMODE_Pos                 0U                                         /*!< TPI SPP
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 27
-
-
 1095:CMSIS/Include/../include/core_cm4.h **** #define TPI_SPPR_TXMODE_Msk                (0x3UL /*<< TPI_SPPR_TXMODE_Pos*/)          /*!< TPI SPP
 1096:CMSIS/Include/../include/core_cm4.h **** 
 1097:CMSIS/Include/../include/core_cm4.h **** /* TPI Formatter and Flush Status Register Definitions */
@@ -1573,6 +1558,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1104:CMSIS/Include/../include/core_cm4.h **** #define TPI_FFSR_FtStopped_Pos              1U                                         /*!< TPI FFS
 1105:CMSIS/Include/../include/core_cm4.h **** #define TPI_FFSR_FtStopped_Msk             (0x1UL << TPI_FFSR_FtStopped_Pos)           /*!< TPI FFS
 1106:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 27
+
+
 1107:CMSIS/Include/../include/core_cm4.h **** #define TPI_FFSR_FlInProg_Pos               0U                                         /*!< TPI FFS
 1108:CMSIS/Include/../include/core_cm4.h **** #define TPI_FFSR_FlInProg_Msk              (0x1UL /*<< TPI_FFSR_FlInProg_Pos*/)        /*!< TPI FFS
 1109:CMSIS/Include/../include/core_cm4.h **** 
@@ -1618,9 +1606,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1149:CMSIS/Include/../include/core_cm4.h **** 
 1150:CMSIS/Include/../include/core_cm4.h **** /* TPI Integration ITM Data Register Definitions (FIFO1) */
 1151:CMSIS/Include/../include/core_cm4.h **** #define TPI_FIFO1_ITM_ATVALID_Pos          29U                                         /*!< TPI FIF
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 28
-
-
 1152:CMSIS/Include/../include/core_cm4.h **** #define TPI_FIFO1_ITM_ATVALID_Msk          (0x3UL << TPI_FIFO1_ITM_ATVALID_Pos)        /*!< TPI FIF
 1153:CMSIS/Include/../include/core_cm4.h **** 
 1154:CMSIS/Include/../include/core_cm4.h **** #define TPI_FIFO1_ITM_bytecount_Pos        27U                                         /*!< TPI FIF
@@ -1633,6 +1618,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1161:CMSIS/Include/../include/core_cm4.h **** #define TPI_FIFO1_ETM_bytecount_Msk        (0x3UL << TPI_FIFO1_ETM_bytecount_Pos)      /*!< TPI FIF
 1162:CMSIS/Include/../include/core_cm4.h **** 
 1163:CMSIS/Include/../include/core_cm4.h **** #define TPI_FIFO1_ITM2_Pos                 16U                                         /*!< TPI FIF
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 28
+
+
 1164:CMSIS/Include/../include/core_cm4.h **** #define TPI_FIFO1_ITM2_Msk                 (0xFFUL << TPI_FIFO1_ITM2_Pos)              /*!< TPI FIF
 1165:CMSIS/Include/../include/core_cm4.h **** 
 1166:CMSIS/Include/../include/core_cm4.h **** #define TPI_FIFO1_ITM1_Pos                  8U                                         /*!< TPI FIF
@@ -1678,9 +1666,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1206:CMSIS/Include/../include/core_cm4.h **** #define TPI_DEVTYPE_MajorType_Pos           0U                                         /*!< TPI DEV
 1207:CMSIS/Include/../include/core_cm4.h **** #define TPI_DEVTYPE_MajorType_Msk          (0xFUL << TPI_DEVTYPE_MajorType_Pos)        /*!< TPI DEV
 1208:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 29
-
-
 1209:CMSIS/Include/../include/core_cm4.h **** /*@}*/ /* end of group CMSIS_TPI */
 1210:CMSIS/Include/../include/core_cm4.h **** 
 1211:CMSIS/Include/../include/core_cm4.h **** 
@@ -1693,6 +1678,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1218:CMSIS/Include/../include/core_cm4.h ****  */
 1219:CMSIS/Include/../include/core_cm4.h **** 
 1220:CMSIS/Include/../include/core_cm4.h **** /**
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 29
+
+
 1221:CMSIS/Include/../include/core_cm4.h ****   \brief  Structure type to access the Memory Protection Unit (MPU).
 1222:CMSIS/Include/../include/core_cm4.h ****  */
 1223:CMSIS/Include/../include/core_cm4.h **** typedef struct
@@ -1738,9 +1726,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1263:CMSIS/Include/../include/core_cm4.h **** 
 1264:CMSIS/Include/../include/core_cm4.h **** /* MPU Region Base Address Register Definitions */
 1265:CMSIS/Include/../include/core_cm4.h **** #define MPU_RBAR_ADDR_Pos                   5U                                            /*!< MPU 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 30
-
-
 1266:CMSIS/Include/../include/core_cm4.h **** #define MPU_RBAR_ADDR_Msk                  (0x7FFFFFFUL << MPU_RBAR_ADDR_Pos)             /*!< MPU 
 1267:CMSIS/Include/../include/core_cm4.h **** 
 1268:CMSIS/Include/../include/core_cm4.h **** #define MPU_RBAR_VALID_Pos                  4U                                            /*!< MPU 
@@ -1753,6 +1738,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1275:CMSIS/Include/../include/core_cm4.h **** #define MPU_RASR_ATTRS_Pos                 16U                                            /*!< MPU 
 1276:CMSIS/Include/../include/core_cm4.h **** #define MPU_RASR_ATTRS_Msk                 (0xFFFFUL << MPU_RASR_ATTRS_Pos)               /*!< MPU 
 1277:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 30
+
+
 1278:CMSIS/Include/../include/core_cm4.h **** #define MPU_RASR_XN_Pos                    28U                                            /*!< MPU 
 1279:CMSIS/Include/../include/core_cm4.h **** #define MPU_RASR_XN_Msk                    (1UL << MPU_RASR_XN_Pos)                       /*!< MPU 
 1280:CMSIS/Include/../include/core_cm4.h **** 
@@ -1798,9 +1786,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1320:CMSIS/Include/../include/core_cm4.h **** {
 1321:CMSIS/Include/../include/core_cm4.h ****         uint32_t RESERVED0[1U];
 1322:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t FPCCR;                  /*!< Offset: 0x004 (R/W)  Floating-Point Context Control R
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 31
-
-
 1323:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t FPCAR;                  /*!< Offset: 0x008 (R/W)  Floating-Point Context Address R
 1324:CMSIS/Include/../include/core_cm4.h ****   __IOM uint32_t FPDSCR;                 /*!< Offset: 0x00C (R/W)  Floating-Point Default Status Co
 1325:CMSIS/Include/../include/core_cm4.h ****   __IM  uint32_t MVFR0;                  /*!< Offset: 0x010 (R/ )  Media and FP Feature Register 0 
@@ -1813,6 +1798,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1332:CMSIS/Include/../include/core_cm4.h **** 
 1333:CMSIS/Include/../include/core_cm4.h **** #define FPU_FPCCR_LSPEN_Pos                30U                                            /*!< FPCC
 1334:CMSIS/Include/../include/core_cm4.h **** #define FPU_FPCCR_LSPEN_Msk                (1UL << FPU_FPCCR_LSPEN_Pos)                   /*!< FPCC
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 31
+
+
 1335:CMSIS/Include/../include/core_cm4.h **** 
 1336:CMSIS/Include/../include/core_cm4.h **** #define FPU_FPCCR_MONRDY_Pos                8U                                            /*!< FPCC
 1337:CMSIS/Include/../include/core_cm4.h **** #define FPU_FPCCR_MONRDY_Msk               (1UL << FPU_FPCCR_MONRDY_Pos)                  /*!< FPCC
@@ -1858,9 +1846,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1377:CMSIS/Include/../include/core_cm4.h **** 
 1378:CMSIS/Include/../include/core_cm4.h **** #define FPU_MVFR0_Short_vectors_Pos        24U                                            /*!< MVFR
 1379:CMSIS/Include/../include/core_cm4.h **** #define FPU_MVFR0_Short_vectors_Msk        (0xFUL << FPU_MVFR0_Short_vectors_Pos)         /*!< MVFR
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 32
-
-
 1380:CMSIS/Include/../include/core_cm4.h **** 
 1381:CMSIS/Include/../include/core_cm4.h **** #define FPU_MVFR0_Square_root_Pos          20U                                            /*!< MVFR
 1382:CMSIS/Include/../include/core_cm4.h **** #define FPU_MVFR0_Square_root_Msk          (0xFUL << FPU_MVFR0_Square_root_Pos)           /*!< MVFR
@@ -1873,6 +1858,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1389:CMSIS/Include/../include/core_cm4.h **** 
 1390:CMSIS/Include/../include/core_cm4.h **** #define FPU_MVFR0_Double_precision_Pos      8U                                            /*!< MVFR
 1391:CMSIS/Include/../include/core_cm4.h **** #define FPU_MVFR0_Double_precision_Msk     (0xFUL << FPU_MVFR0_Double_precision_Pos)      /*!< MVFR
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 32
+
+
 1392:CMSIS/Include/../include/core_cm4.h **** 
 1393:CMSIS/Include/../include/core_cm4.h **** #define FPU_MVFR0_Single_precision_Pos      4U                                            /*!< MVFR
 1394:CMSIS/Include/../include/core_cm4.h **** #define FPU_MVFR0_Single_precision_Msk     (0xFUL << FPU_MVFR0_Single_precision_Pos)      /*!< MVFR
@@ -1918,9 +1906,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1434:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DHCSR_DBGKEY_Pos         16U                                            /*!< Core
 1435:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DHCSR_DBGKEY_Msk         (0xFFFFUL << CoreDebug_DHCSR_DBGKEY_Pos)       /*!< Core
 1436:CMSIS/Include/../include/core_cm4.h **** 
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 33
-
-
 1437:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DHCSR_S_RESET_ST_Pos     25U                                            /*!< Core
 1438:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DHCSR_S_RESET_ST_Msk     (1UL << CoreDebug_DHCSR_S_RESET_ST_Pos)        /*!< Core
 1439:CMSIS/Include/../include/core_cm4.h **** 
@@ -1933,6 +1918,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1446:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DHCSR_S_SLEEP_Pos        18U                                            /*!< Core
 1447:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DHCSR_S_SLEEP_Msk        (1UL << CoreDebug_DHCSR_S_SLEEP_Pos)           /*!< Core
 1448:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 33
+
+
 1449:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DHCSR_S_HALT_Pos         17U                                            /*!< Core
 1450:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DHCSR_S_HALT_Msk         (1UL << CoreDebug_DHCSR_S_HALT_Pos)            /*!< Core
 1451:CMSIS/Include/../include/core_cm4.h **** 
@@ -1978,9 +1966,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1491:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_MON_EN_Msk         (1UL << CoreDebug_DEMCR_MON_EN_Pos)            /*!< Core
 1492:CMSIS/Include/../include/core_cm4.h **** 
 1493:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_VC_HARDERR_Pos     10U                                            /*!< Core
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 34
-
-
 1494:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_VC_HARDERR_Msk     (1UL << CoreDebug_DEMCR_VC_HARDERR_Pos)        /*!< Core
 1495:CMSIS/Include/../include/core_cm4.h **** 
 1496:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_VC_INTERR_Pos       9U                                            /*!< Core
@@ -1993,6 +1978,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1503:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_VC_STATERR_Msk     (1UL << CoreDebug_DEMCR_VC_STATERR_Pos)        /*!< Core
 1504:CMSIS/Include/../include/core_cm4.h **** 
 1505:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_VC_CHKERR_Pos       6U                                            /*!< Core
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 34
+
+
 1506:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_VC_CHKERR_Msk      (1UL << CoreDebug_DEMCR_VC_CHKERR_Pos)         /*!< Core
 1507:CMSIS/Include/../include/core_cm4.h **** 
 1508:CMSIS/Include/../include/core_cm4.h **** #define CoreDebug_DEMCR_VC_NOCPERR_Pos      5U                                            /*!< Core
@@ -2038,9 +2026,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1548:CMSIS/Include/../include/core_cm4.h ****   \defgroup   CMSIS_core_base     Core Definitions
 1549:CMSIS/Include/../include/core_cm4.h ****   \brief      Definitions for base addresses, unions, and structures.
 1550:CMSIS/Include/../include/core_cm4.h ****   @{
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 35
-
-
 1551:CMSIS/Include/../include/core_cm4.h ****  */
 1552:CMSIS/Include/../include/core_cm4.h **** 
 1553:CMSIS/Include/../include/core_cm4.h **** /* Memory mapping of Core Hardware */
@@ -2053,6 +2038,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1560:CMSIS/Include/../include/core_cm4.h **** #define NVIC_BASE           (SCS_BASE +  0x0100UL)                    /*!< NVIC Base Address */
 1561:CMSIS/Include/../include/core_cm4.h **** #define SCB_BASE            (SCS_BASE +  0x0D00UL)                    /*!< System Control Block Bas
 1562:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 35
+
+
 1563:CMSIS/Include/../include/core_cm4.h **** #define SCnSCB              ((SCnSCB_Type    *)     SCS_BASE      )   /*!< System control Register 
 1564:CMSIS/Include/../include/core_cm4.h **** #define SCB                 ((SCB_Type       *)     SCB_BASE      )   /*!< SCB configuration struct
 1565:CMSIS/Include/../include/core_cm4.h **** #define SysTick             ((SysTick_Type   *)     SysTick_BASE  )   /*!< SysTick configuration st
@@ -2098,9 +2086,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1605:CMSIS/Include/../include/core_cm4.h **** 
 1606:CMSIS/Include/../include/core_cm4.h **** #ifdef CMSIS_NVIC_VIRTUAL
 1607:CMSIS/Include/../include/core_cm4.h ****   #ifndef CMSIS_NVIC_VIRTUAL_HEADER_FILE
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 36
-
-
 1608:CMSIS/Include/../include/core_cm4.h ****     #define CMSIS_NVIC_VIRTUAL_HEADER_FILE "cmsis_nvic_virtual.h"
 1609:CMSIS/Include/../include/core_cm4.h ****   #endif
 1610:CMSIS/Include/../include/core_cm4.h ****   #include CMSIS_NVIC_VIRTUAL_HEADER_FILE
@@ -2113,6 +2098,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1617:CMSIS/Include/../include/core_cm4.h ****   #define NVIC_GetPendingIRQ          __NVIC_GetPendingIRQ
 1618:CMSIS/Include/../include/core_cm4.h ****   #define NVIC_SetPendingIRQ          __NVIC_SetPendingIRQ
 1619:CMSIS/Include/../include/core_cm4.h ****   #define NVIC_ClearPendingIRQ        __NVIC_ClearPendingIRQ
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 36
+
+
 1620:CMSIS/Include/../include/core_cm4.h ****   #define NVIC_GetActive              __NVIC_GetActive
 1621:CMSIS/Include/../include/core_cm4.h ****   #define NVIC_SetPriority            __NVIC_SetPriority
 1622:CMSIS/Include/../include/core_cm4.h ****   #define NVIC_GetPriority            __NVIC_GetPriority
@@ -2158,9 +2146,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1662:CMSIS/Include/../include/core_cm4.h ****   reg_value  =  SCB->AIRCR;                                                   /* read old register 
 1663:CMSIS/Include/../include/core_cm4.h ****   reg_value &= ~((uint32_t)(SCB_AIRCR_VECTKEY_Msk | SCB_AIRCR_PRIGROUP_Msk)); /* clear bits to chan
 1664:CMSIS/Include/../include/core_cm4.h ****   reg_value  =  (reg_value                                   |
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 37
-
-
 1665:CMSIS/Include/../include/core_cm4.h ****                 ((uint32_t)0x5FAUL << SCB_AIRCR_VECTKEY_Pos) |
 1666:CMSIS/Include/../include/core_cm4.h ****                 (PriorityGroupTmp << SCB_AIRCR_PRIGROUP_Pos)  );              /* Insert write key a
 1667:CMSIS/Include/../include/core_cm4.h ****   SCB->AIRCR =  reg_value;
@@ -2173,6 +2158,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1674:CMSIS/Include/../include/core_cm4.h ****   \return                Priority grouping field (SCB->AIRCR [10:8] PRIGROUP field).
 1675:CMSIS/Include/../include/core_cm4.h ****  */
 1676:CMSIS/Include/../include/core_cm4.h **** __STATIC_INLINE uint32_t __NVIC_GetPriorityGrouping(void)
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 37
+
+
 1677:CMSIS/Include/../include/core_cm4.h **** {
 1678:CMSIS/Include/../include/core_cm4.h ****   return ((uint32_t)((SCB->AIRCR & SCB_AIRCR_PRIGROUP_Msk) >> SCB_AIRCR_PRIGROUP_Pos));
 1679:CMSIS/Include/../include/core_cm4.h **** }
@@ -2218,9 +2206,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1719:CMSIS/Include/../include/core_cm4.h ****   \brief   Disable Interrupt
 1720:CMSIS/Include/../include/core_cm4.h ****   \details Disables a device specific interrupt in the NVIC interrupt controller.
 1721:CMSIS/Include/../include/core_cm4.h ****   \param [in]      IRQn  Device specific interrupt number.
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 38
-
-
 1722:CMSIS/Include/../include/core_cm4.h ****   \note    IRQn must not be negative.
 1723:CMSIS/Include/../include/core_cm4.h ****  */
 1724:CMSIS/Include/../include/core_cm4.h **** __STATIC_INLINE void __NVIC_DisableIRQ(IRQn_Type IRQn)
@@ -2233,6 +2218,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1731:CMSIS/Include/../include/core_cm4.h ****   }
 1732:CMSIS/Include/../include/core_cm4.h **** }
 1733:CMSIS/Include/../include/core_cm4.h **** 
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 38
+
+
 1734:CMSIS/Include/../include/core_cm4.h **** 
 1735:CMSIS/Include/../include/core_cm4.h **** /**
 1736:CMSIS/Include/../include/core_cm4.h ****   \brief   Get Pending Interrupt
@@ -2278,9 +2266,6 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1776:CMSIS/Include/../include/core_cm4.h ****  */
 1777:CMSIS/Include/../include/core_cm4.h **** __STATIC_INLINE void __NVIC_ClearPendingIRQ(IRQn_Type IRQn)
 1778:CMSIS/Include/../include/core_cm4.h **** {
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 39
-
-
 1779:CMSIS/Include/../include/core_cm4.h ****   if ((int32_t)(IRQn) >= 0)
 1780:CMSIS/Include/../include/core_cm4.h ****   {
 1781:CMSIS/Include/../include/core_cm4.h ****     NVIC->ICPR[(((uint32_t)IRQn) >> 5UL)] = (uint32_t)(1UL << (((uint32_t)IRQn) & 0x1FUL));
@@ -2293,6 +2278,9 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1788:CMSIS/Include/../include/core_cm4.h ****   \details Reads the active register in the NVIC and returns the active bit for the device specific
 1789:CMSIS/Include/../include/core_cm4.h ****   \param [in]      IRQn  Device specific interrupt number.
 1790:CMSIS/Include/../include/core_cm4.h ****   \return             0  Interrupt status is not active.
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 39
+
+
 1791:CMSIS/Include/../include/core_cm4.h ****   \return             1  Interrupt status is active.
 1792:CMSIS/Include/../include/core_cm4.h ****   \note    IRQn must not be negative.
 1793:CMSIS/Include/../include/core_cm4.h ****  */
@@ -2319,682 +2307,719 @@ ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 1
 1814:CMSIS/Include/../include/core_cm4.h ****   \note    The priority cannot be set for every processor exception.
 1815:CMSIS/Include/../include/core_cm4.h ****  */
 1816:CMSIS/Include/../include/core_cm4.h **** __STATIC_INLINE void __NVIC_SetPriority(IRQn_Type IRQn, uint32_t priority)
- 298              		.loc 2 1816 22 view .LVU62
- 299              	.LBB15:
+ 297              		.loc 2 1816 22 view .LVU62
+ 298              	.LBB15:
 1817:CMSIS/Include/../include/core_cm4.h **** {
 1818:CMSIS/Include/../include/core_cm4.h ****   if ((int32_t)(IRQn) >= 0)
- 300              		.loc 2 1818 3 view .LVU63
+ 299              		.loc 2 1818 3 view .LVU63
 1819:CMSIS/Include/../include/core_cm4.h ****   {
 1820:CMSIS/Include/../include/core_cm4.h ****     NVIC->IP[((uint32_t)IRQn)]               = (uint8_t)((priority << (8U - __NVIC_PRIO_BITS)) & (u
- 301              		.loc 2 1820 5 view .LVU64
- 302              		.loc 2 1820 46 is_stmt 0 view .LVU65
- 303 0050 0A4B     		ldr	r3, .L14+8
- 304 0052 1022     		movs	r2, #16
- 305 0054 83F80A23 		strb	r2, [r3, #778]
- 306              	.LVL1:
- 307              		.loc 2 1820 46 view .LVU66
- 308              	.LBE15:
- 309              	.LBE14:
-  97:Core/Src/init.c ****     NVIC_EnableIRQ(EXTI4_IRQn);
- 310              		.loc 1 97 5 is_stmt 1 view .LVU67
- 311              	.LBB16:
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 40
-
-
- 312              	.LBI16:
+ 300              		.loc 2 1820 5 view .LVU64
+ 301              		.loc 2 1820 46 is_stmt 0 view .LVU65
+ 302 0050 0A4B     		ldr	r3, .L14+8
+ 303 0052 1022     		movs	r2, #16
+ 304 0054 83F80A23 		strb	r2, [r3, #778]
+ 305              	.LVL1:
+ 306              		.loc 2 1820 46 view .LVU66
+ 307              	.LBE15:
+ 308              	.LBE14:
+  86:Core/Src/init.c ****     NVIC_EnableIRQ(EXTI4_IRQn);
+ 309              		.loc 1 86 5 is_stmt 1 view .LVU67
+ 310              	.LBB16:
+ 311              	.LBI16:
 1688:CMSIS/Include/../include/core_cm4.h **** {
- 313              		.loc 2 1688 22 view .LVU68
- 314              	.LBB17:
+ 312              		.loc 2 1688 22 view .LVU68
+ 313              	.LBB17:
 1690:CMSIS/Include/../include/core_cm4.h ****   {
- 315              		.loc 2 1690 3 view .LVU69
+ 314              		.loc 2 1690 3 view .LVU69
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 316              		.loc 2 1692 5 view .LVU70
+ 315              		.loc 2 1692 5 view .LVU70
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 317              		.loc 2 1692 43 is_stmt 0 view .LVU71
- 318 0058 4FF48061 		mov	r1, #1024
- 319 005c 1960     		str	r1, [r3]
- 320              	.LVL2:
+ 316              		.loc 2 1692 43 is_stmt 0 view .LVU71
+ 317 0058 4FF48061 		mov	r1, #1024
+ 318 005c 1960     		str	r1, [r3]
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 40
+
+
+ 319              	.LVL2:
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 321              		.loc 2 1692 43 view .LVU72
- 322              	.LBE17:
- 323              	.LBE16:
-  98:Core/Src/init.c **** 
-  99:Core/Src/init.c ****     NVIC_SetPriority(EXTI9_5_IRQn, 1);
- 324              		.loc 1 99 5 is_stmt 1 view .LVU73
- 325              	.LBB18:
- 326              	.LBI18:
+ 320              		.loc 2 1692 43 view .LVU72
+ 321              	.LBE17:
+ 322              	.LBE16:
+  87:Core/Src/init.c **** 
+  88:Core/Src/init.c ****     NVIC_SetPriority(EXTI9_5_IRQn, 1);
+ 323              		.loc 1 88 5 is_stmt 1 view .LVU73
+ 324              	.LBB18:
+ 325              	.LBI18:
 1816:CMSIS/Include/../include/core_cm4.h **** {
- 327              		.loc 2 1816 22 view .LVU74
- 328              	.LBB19:
+ 326              		.loc 2 1816 22 view .LVU74
+ 327              	.LBB19:
 1818:CMSIS/Include/../include/core_cm4.h ****   {
- 329              		.loc 2 1818 3 view .LVU75
- 330              		.loc 2 1820 5 view .LVU76
- 331              		.loc 2 1820 46 is_stmt 0 view .LVU77
- 332 005e 83F81723 		strb	r2, [r3, #791]
- 333              	.LVL3:
- 334              		.loc 2 1820 46 view .LVU78
- 335              	.LBE19:
- 336              	.LBE18:
- 100:Core/Src/init.c ****     NVIC_EnableIRQ(EXTI9_5_IRQn);
- 337              		.loc 1 100 5 is_stmt 1 view .LVU79
- 338              	.LBB20:
- 339              	.LBI20:
+ 328              		.loc 2 1818 3 view .LVU75
+ 329              		.loc 2 1820 5 view .LVU76
+ 330              		.loc 2 1820 46 is_stmt 0 view .LVU77
+ 331 005e 83F81723 		strb	r2, [r3, #791]
+ 332              	.LVL3:
+ 333              		.loc 2 1820 46 view .LVU78
+ 334              	.LBE19:
+ 335              	.LBE18:
+  89:Core/Src/init.c ****     NVIC_EnableIRQ(EXTI9_5_IRQn);
+ 336              		.loc 1 89 5 is_stmt 1 view .LVU79
+ 337              	.LBB20:
+ 338              	.LBI20:
 1688:CMSIS/Include/../include/core_cm4.h **** {
- 340              		.loc 2 1688 22 view .LVU80
- 341              	.LBB21:
+ 339              		.loc 2 1688 22 view .LVU80
+ 340              	.LBB21:
 1690:CMSIS/Include/../include/core_cm4.h ****   {
- 342              		.loc 2 1690 3 view .LVU81
+ 341              		.loc 2 1690 3 view .LVU81
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 343              		.loc 2 1692 5 view .LVU82
+ 342              		.loc 2 1692 5 view .LVU82
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 344              		.loc 2 1692 43 is_stmt 0 view .LVU83
- 345 0062 4FF40001 		mov	r1, #8388608
- 346 0066 1960     		str	r1, [r3]
- 347              	.LVL4:
+ 343              		.loc 2 1692 43 is_stmt 0 view .LVU83
+ 344 0062 4FF40001 		mov	r1, #8388608
+ 345 0066 1960     		str	r1, [r3]
+ 346              	.LVL4:
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 348              		.loc 2 1692 43 view .LVU84
- 349              	.LBE21:
- 350              	.LBE20:
- 101:Core/Src/init.c **** 
- 102:Core/Src/init.c ****     NVIC_SetPriority(EXTI15_10_IRQn, 1);
- 351              		.loc 1 102 5 is_stmt 1 view .LVU85
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 41
-
-
- 352              	.LBB22:
- 353              	.LBI22:
+ 347              		.loc 2 1692 43 view .LVU84
+ 348              	.LBE21:
+ 349              	.LBE20:
+  90:Core/Src/init.c **** 
+  91:Core/Src/init.c ****     NVIC_SetPriority(EXTI15_10_IRQn, 1);
+ 350              		.loc 1 91 5 is_stmt 1 view .LVU85
+ 351              	.LBB22:
+ 352              	.LBI22:
 1816:CMSIS/Include/../include/core_cm4.h **** {
- 354              		.loc 2 1816 22 view .LVU86
- 355              	.LBB23:
+ 353              		.loc 2 1816 22 view .LVU86
+ 354              	.LBB23:
 1818:CMSIS/Include/../include/core_cm4.h ****   {
- 356              		.loc 2 1818 3 view .LVU87
- 357              		.loc 2 1820 5 view .LVU88
- 358              		.loc 2 1820 46 is_stmt 0 view .LVU89
- 359 0068 83F82823 		strb	r2, [r3, #808]
- 360              	.LVL5:
- 361              		.loc 2 1820 46 view .LVU90
- 362              	.LBE23:
- 363              	.LBE22:
- 103:Core/Src/init.c ****     NVIC_EnableIRQ(EXTI15_10_IRQn);
- 364              		.loc 1 103 5 is_stmt 1 view .LVU91
- 365              	.LBB24:
- 366              	.LBI24:
+ 355              		.loc 2 1818 3 view .LVU87
+ 356              		.loc 2 1820 5 view .LVU88
+ 357              		.loc 2 1820 46 is_stmt 0 view .LVU89
+ 358 0068 83F82823 		strb	r2, [r3, #808]
+ 359              	.LVL5:
+ 360              		.loc 2 1820 46 view .LVU90
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 41
+
+
+ 361              	.LBE23:
+ 362              	.LBE22:
+  92:Core/Src/init.c ****     NVIC_EnableIRQ(EXTI15_10_IRQn);
+ 363              		.loc 1 92 5 is_stmt 1 view .LVU91
+ 364              	.LBB24:
+ 365              	.LBI24:
 1688:CMSIS/Include/../include/core_cm4.h **** {
- 367              		.loc 2 1688 22 view .LVU92
- 368              	.LBB25:
+ 366              		.loc 2 1688 22 view .LVU92
+ 367              	.LBB25:
 1690:CMSIS/Include/../include/core_cm4.h ****   {
- 369              		.loc 2 1690 3 view .LVU93
+ 368              		.loc 2 1690 3 view .LVU93
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 370              		.loc 2 1692 5 view .LVU94
+ 369              		.loc 2 1692 5 view .LVU94
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 371              		.loc 2 1692 43 is_stmt 0 view .LVU95
- 372 006c 4FF48072 		mov	r2, #256
- 373 0070 5A60     		str	r2, [r3, #4]
- 374              	.LVL6:
+ 370              		.loc 2 1692 43 is_stmt 0 view .LVU95
+ 371 006c 4FF48072 		mov	r2, #256
+ 372 0070 5A60     		str	r2, [r3, #4]
+ 373              	.LVL6:
 1692:CMSIS/Include/../include/core_cm4.h ****   }
- 375              		.loc 2 1692 43 view .LVU96
- 376              	.LBE25:
- 377              	.LBE24:
- 104:Core/Src/init.c **** }
- 378              		.loc 1 104 1 view .LVU97
- 379 0072 7047     		bx	lr
- 380              	.L15:
- 381              		.align	2
- 382              	.L14:
- 383 0074 00380240 		.word	1073887232
- 384 0078 00380140 		.word	1073821696
- 385 007c 00E100E0 		.word	-536813312
- 386              		.cfi_endproc
- 387              	.LFE132:
- 389              		.section	.text.SysTick_Init,"ax",%progbits
- 390              		.align	1
- 391              		.global	SysTick_Init
- 392              		.syntax unified
- 393              		.thumb
- 394              		.thumb_func
- 396              	SysTick_Init:
- 397              	.LFB133:
- 105:Core/Src/init.c **** 
- 106:Core/Src/init.c **** /* 4. Настройка системного таймера SysTick на 1 мс при часто�
- 107:Core/Src/init.c **** void SysTick_Init(void) {
- 398              		.loc 1 107 25 is_stmt 1 view -0
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 42
+ 374              		.loc 2 1692 43 view .LVU96
+ 375              	.LBE25:
+ 376              	.LBE24:
+  93:Core/Src/init.c **** }
+ 377              		.loc 1 93 1 view .LVU97
+ 378 0072 7047     		bx	lr
+ 379              	.L15:
+ 380              		.align	2
+ 381              	.L14:
+ 382 0074 00380240 		.word	1073887232
+ 383 0078 00380140 		.word	1073821696
+ 384 007c 00E100E0 		.word	-536813312
+ 385              		.cfi_endproc
+ 386              	.LFE132:
+ 388              		.section	.text.SysTick_Init,"ax",%progbits
+ 389              		.align	1
+ 390              		.global	SysTick_Init
+ 391              		.syntax unified
+ 392              		.thumb
+ 393              		.thumb_func
+ 395              	SysTick_Init:
+ 396              	.LFB133:
+  94:Core/Src/init.c **** 
+  95:Core/Src/init.c **** void SysTick_Init(void) {
+ 397              		.loc 1 95 25 is_stmt 1 view -0
+ 398              		.cfi_startproc
+ 399              		@ args = 0, pretend = 0, frame = 0
+ 400              		@ frame_needed = 0, uses_anonymous_args = 0
+ 401              		@ link register save eliminated.
+  96:Core/Src/init.c ****     SysTick->LOAD = 180000 - 1;
+ 402              		.loc 1 96 5 view .LVU99
+ 403              		.loc 1 96 19 is_stmt 0 view .LVU100
+ 404 0000 4FF0E023 		mov	r3, #-536813568
+ 405 0004 034A     		ldr	r2, .L17
+ 406 0006 5A61     		str	r2, [r3, #20]
+  97:Core/Src/init.c ****     SysTick->VAL  = 0;
+ 407              		.loc 1 97 5 is_stmt 1 view .LVU101
+ 408              		.loc 1 97 19 is_stmt 0 view .LVU102
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 42
 
 
- 399              		.cfi_startproc
- 400              		@ args = 0, pretend = 0, frame = 0
- 401              		@ frame_needed = 0, uses_anonymous_args = 0
- 402              		@ link register save eliminated.
- 108:Core/Src/init.c ****     SysTick->LOAD = 180000 - 1; // 180 000 000 Гц / 1000 = 180 000 тактов на 1 мс
- 403              		.loc 1 108 5 view .LVU99
- 404              		.loc 1 108 19 is_stmt 0 view .LVU100
- 405 0000 4FF0E023 		mov	r3, #-536813568
- 406 0004 034A     		ldr	r2, .L17
- 407 0006 5A61     		str	r2, [r3, #20]
- 109:Core/Src/init.c ****     SysTick->VAL  = 0;
- 408              		.loc 1 109 5 is_stmt 1 view .LVU101
- 409              		.loc 1 109 19 is_stmt 0 view .LVU102
- 410 0008 0022     		movs	r2, #0
- 411 000a 9A61     		str	r2, [r3, #24]
- 110:Core/Src/init.c ****     SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk | 
- 412              		.loc 1 110 5 is_stmt 1 view .LVU103
- 413              		.loc 1 110 19 is_stmt 0 view .LVU104
- 414 000c 0722     		movs	r2, #7
- 415 000e 1A61     		str	r2, [r3, #16]
- 111:Core/Src/init.c ****                     SysTick_CTRL_TICKINT_Msk   | 
- 112:Core/Src/init.c ****                     SysTick_CTRL_ENABLE_Msk;
- 113:Core/Src/init.c **** }
- 416              		.loc 1 113 1 view .LVU105
- 417 0010 7047     		bx	lr
- 418              	.L18:
- 419 0012 00BF     		.align	2
- 420              	.L17:
- 421 0014 1FBF0200 		.word	179999
- 422              		.cfi_endproc
- 423              	.LFE133:
- 425              		.section	.text.SysTick_Handler,"ax",%progbits
- 426              		.align	1
- 427              		.global	SysTick_Handler
- 428              		.syntax unified
- 429              		.thumb
- 430              		.thumb_func
- 432              	SysTick_Handler:
- 433              	.LFB134:
- 114:Core/Src/init.c **** 
- 115:Core/Src/init.c **** /* Обработчик прерывания системного таймера SysTick */
- 116:Core/Src/init.c **** void SysTick_Handler(void) {
- 434              		.loc 1 116 28 is_stmt 1 view -0
- 435              		.cfi_startproc
- 436              		@ args = 0, pretend = 0, frame = 0
- 437              		@ frame_needed = 0, uses_anonymous_args = 0
- 438              		@ link register save eliminated.
- 117:Core/Src/init.c ****     sys_ticks++;
- 439              		.loc 1 117 5 view .LVU107
- 440              		.loc 1 117 14 is_stmt 0 view .LVU108
- 441 0000 024A     		ldr	r2, .L20
- 442 0002 1368     		ldr	r3, [r2]
- 443 0004 0133     		adds	r3, r3, #1
- 444 0006 1360     		str	r3, [r2]
- 118:Core/Src/init.c **** }
- 445              		.loc 1 118 1 view .LVU109
- 446 0008 7047     		bx	lr
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 43
+ 409 0008 0022     		movs	r2, #0
+ 410 000a 9A61     		str	r2, [r3, #24]
+  98:Core/Src/init.c ****     SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk | 
+ 411              		.loc 1 98 5 is_stmt 1 view .LVU103
+ 412              		.loc 1 98 19 is_stmt 0 view .LVU104
+ 413 000c 0722     		movs	r2, #7
+ 414 000e 1A61     		str	r2, [r3, #16]
+  99:Core/Src/init.c ****                     SysTick_CTRL_TICKINT_Msk   | 
+ 100:Core/Src/init.c ****                     SysTick_CTRL_ENABLE_Msk;
+ 101:Core/Src/init.c **** }
+ 415              		.loc 1 101 1 view .LVU105
+ 416 0010 7047     		bx	lr
+ 417              	.L18:
+ 418 0012 00BF     		.align	2
+ 419              	.L17:
+ 420 0014 1FBF0200 		.word	179999
+ 421              		.cfi_endproc
+ 422              	.LFE133:
+ 424              		.section	.text.SysTick_Handler,"ax",%progbits
+ 425              		.align	1
+ 426              		.global	SysTick_Handler
+ 427              		.syntax unified
+ 428              		.thumb
+ 429              		.thumb_func
+ 431              	SysTick_Handler:
+ 432              	.LFB134:
+ 102:Core/Src/init.c **** 
+ 103:Core/Src/init.c **** void SysTick_Handler(void) {
+ 433              		.loc 1 103 28 is_stmt 1 view -0
+ 434              		.cfi_startproc
+ 435              		@ args = 0, pretend = 0, frame = 0
+ 436              		@ frame_needed = 0, uses_anonymous_args = 0
+ 437              		@ link register save eliminated.
+ 104:Core/Src/init.c ****     sys_ticks++;
+ 438              		.loc 1 104 5 view .LVU107
+ 439              		.loc 1 104 14 is_stmt 0 view .LVU108
+ 440 0000 024A     		ldr	r2, .L20
+ 441 0002 1368     		ldr	r3, [r2]
+ 442 0004 0133     		adds	r3, r3, #1
+ 443 0006 1360     		str	r3, [r2]
+ 105:Core/Src/init.c **** }
+ 444              		.loc 1 105 1 view .LVU109
+ 445 0008 7047     		bx	lr
+ 446              	.L21:
+ 447 000a 00BF     		.align	2
+ 448              	.L20:
+ 449 000c 00000000 		.word	sys_ticks
+ 450              		.cfi_endproc
+ 451              	.LFE134:
+ 453              		.section	.text.EXTI4_IRQHandler,"ax",%progbits
+ 454              		.align	1
+ 455              		.global	EXTI4_IRQHandler
+ 456              		.syntax unified
+ 457              		.thumb
+ 458              		.thumb_func
+ 460              	EXTI4_IRQHandler:
+ 461              	.LFB135:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 43
 
 
- 447              	.L21:
- 448 000a 00BF     		.align	2
- 449              	.L20:
- 450 000c 00000000 		.word	sys_ticks
- 451              		.cfi_endproc
- 452              	.LFE134:
- 454              		.section	.text.EXTI4_IRQHandler,"ax",%progbits
- 455              		.align	1
- 456              		.global	EXTI4_IRQHandler
- 457              		.syntax unified
- 458              		.thumb
- 459              		.thumb_func
- 461              	EXTI4_IRQHandler:
- 462              	.LFB135:
- 119:Core/Src/init.c **** 
- 120:Core/Src/init.c **** /* Обработчик прерывания Кнопки 2 (PD4 -> EXTI4) с защитой от �
- 121:Core/Src/init.c **** void EXTI4_IRQHandler(void) {
- 463              		.loc 1 121 29 is_stmt 1 view -0
- 464              		.cfi_startproc
- 465              		@ args = 0, pretend = 0, frame = 0
- 466              		@ frame_needed = 0, uses_anonymous_args = 0
- 467              		@ link register save eliminated.
- 122:Core/Src/init.c ****     static uint32_t last_time = 0;
- 468              		.loc 1 122 5 view .LVU111
- 123:Core/Src/init.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR4)) {
- 469              		.loc 1 123 5 view .LVU112
- 470              		.loc 1 123 9 is_stmt 0 view .LVU113
- 471 0000 0C4B     		ldr	r3, .L24
- 472 0002 5B69     		ldr	r3, [r3, #20]
- 473              		.loc 1 123 8 view .LVU114
- 474 0004 13F0100F 		tst	r3, #16
- 475 0008 12D0     		beq	.L22
- 124:Core/Src/init.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR4); // Сброс флага прерывания запись�
- 476              		.loc 1 124 9 is_stmt 1 view .LVU115
- 477 000a 0A4A     		ldr	r2, .L24
- 478 000c 5369     		ldr	r3, [r2, #20]
- 479 000e 43F01003 		orr	r3, r3, #16
- 480 0012 5361     		str	r3, [r2, #20]
- 125:Core/Src/init.c ****         if (sys_ticks - last_time > 50) { // Антидребезг 50 мс
- 481              		.loc 1 125 9 view .LVU116
- 482              		.loc 1 125 23 is_stmt 0 view .LVU117
- 483 0014 084B     		ldr	r3, .L24+4
- 484 0016 1B68     		ldr	r3, [r3]
- 485 0018 084A     		ldr	r2, .L24+8
- 486 001a 1268     		ldr	r2, [r2]
- 487 001c 9B1A     		subs	r3, r3, r2
- 488              		.loc 1 125 12 view .LVU118
- 489 001e 322B     		cmp	r3, #50
- 490 0020 06D9     		bls	.L22
- 126:Core/Src/init.c ****             last_time = sys_ticks;
- 491              		.loc 1 126 13 is_stmt 1 view .LVU119
- 492              		.loc 1 126 23 is_stmt 0 view .LVU120
- 493 0022 054B     		ldr	r3, .L24+4
- 494 0024 1A68     		ldr	r2, [r3]
- 495 0026 054B     		ldr	r3, .L24+8
- 496 0028 1A60     		str	r2, [r3]
- 127:Core/Src/init.c ****             btn2_pressed = 1;
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 44
+ 106:Core/Src/init.c **** 
+ 107:Core/Src/init.c **** void EXTI4_IRQHandler(void) {
+ 462              		.loc 1 107 29 is_stmt 1 view -0
+ 463              		.cfi_startproc
+ 464              		@ args = 0, pretend = 0, frame = 0
+ 465              		@ frame_needed = 0, uses_anonymous_args = 0
+ 466              		@ link register save eliminated.
+ 108:Core/Src/init.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR4)) {
+ 467              		.loc 1 108 5 view .LVU111
+ 468              		.loc 1 108 9 is_stmt 0 view .LVU112
+ 469 0000 0D4B     		ldr	r3, .L24
+ 470 0002 5B69     		ldr	r3, [r3, #20]
+ 471              		.loc 1 108 8 view .LVU113
+ 472 0004 13F0100F 		tst	r3, #16
+ 473 0008 15D0     		beq	.L22
+ 109:Core/Src/init.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR4);
+ 474              		.loc 1 109 9 is_stmt 1 view .LVU114
+ 475 000a 0B4A     		ldr	r2, .L24
+ 476 000c 5369     		ldr	r3, [r2, #20]
+ 477 000e 43F01003 		orr	r3, r3, #16
+ 478 0012 5361     		str	r3, [r2, #20]
+ 110:Core/Src/init.c ****         if ((sys_ticks - btn2_last_time > 150) && (READ_BIT(GPIOD->IDR, GPIO_IDR_ID4) == RESET)) {
+ 479              		.loc 1 110 9 view .LVU115
+ 480              		.loc 1 110 24 is_stmt 0 view .LVU116
+ 481 0014 094B     		ldr	r3, .L24+4
+ 482 0016 1A68     		ldr	r2, [r3]
+ 483 0018 094B     		ldr	r3, .L24+8
+ 484 001a 1B68     		ldr	r3, [r3]
+ 485 001c D31A     		subs	r3, r2, r3
+ 486              		.loc 1 110 12 view .LVU117
+ 487 001e 962B     		cmp	r3, #150
+ 488 0020 09D9     		bls	.L22
+ 489              		.loc 1 110 52 discriminator 1 view .LVU118
+ 490 0022 084B     		ldr	r3, .L24+12
+ 491 0024 1B69     		ldr	r3, [r3, #16]
+ 492              		.loc 1 110 48 discriminator 1 view .LVU119
+ 493 0026 13F0100F 		tst	r3, #16
+ 494 002a 04D1     		bne	.L22
+ 111:Core/Src/init.c ****             btn2_last_time = sys_ticks;
+ 495              		.loc 1 111 13 is_stmt 1 view .LVU120
+ 496              		.loc 1 111 28 is_stmt 0 view .LVU121
+ 497 002c 044B     		ldr	r3, .L24+8
+ 498 002e 1A60     		str	r2, [r3]
+ 112:Core/Src/init.c ****             btn2_pressed = 1;
+ 499              		.loc 1 112 13 is_stmt 1 view .LVU122
+ 500              		.loc 1 112 26 is_stmt 0 view .LVU123
+ 501 0030 054B     		ldr	r3, .L24+16
+ 502 0032 0122     		movs	r2, #1
+ 503 0034 1A70     		strb	r2, [r3]
+ 504              	.L22:
+ 113:Core/Src/init.c ****         }
+ 114:Core/Src/init.c ****     }
+ 115:Core/Src/init.c **** }
+ 505              		.loc 1 115 1 view .LVU124
+ 506 0036 7047     		bx	lr
+ 507              	.L25:
+ 508              		.align	2
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 44
 
 
- 497              		.loc 1 127 13 is_stmt 1 view .LVU121
- 498              		.loc 1 127 26 is_stmt 0 view .LVU122
- 499 002a 054B     		ldr	r3, .L24+12
- 500 002c 0122     		movs	r2, #1
- 501 002e 1A70     		strb	r2, [r3]
- 502              	.L22:
- 128:Core/Src/init.c ****         }
- 129:Core/Src/init.c ****     }
- 130:Core/Src/init.c **** }
- 503              		.loc 1 130 1 view .LVU123
- 504 0030 7047     		bx	lr
- 505              	.L25:
- 506 0032 00BF     		.align	2
- 507              	.L24:
- 508 0034 003C0140 		.word	1073822720
- 509 0038 00000000 		.word	sys_ticks
- 510 003c 00000000 		.word	last_time.2
- 511 0040 00000000 		.word	btn2_pressed
- 512              		.cfi_endproc
- 513              	.LFE135:
- 515              		.section	.text.EXTI9_5_IRQHandler,"ax",%progbits
- 516              		.align	1
- 517              		.global	EXTI9_5_IRQHandler
- 518              		.syntax unified
- 519              		.thumb
- 520              		.thumb_func
- 522              	EXTI9_5_IRQHandler:
- 523              	.LFB136:
- 131:Core/Src/init.c **** 
- 132:Core/Src/init.c **** /* Обработчик прерывания Кнопки 3 (PD5 -> EXTI5) с защитой от �
- 133:Core/Src/init.c **** void EXTI9_5_IRQHandler(void) {
- 524              		.loc 1 133 31 is_stmt 1 view -0
- 525              		.cfi_startproc
- 526              		@ args = 0, pretend = 0, frame = 0
- 527              		@ frame_needed = 0, uses_anonymous_args = 0
- 528              		@ link register save eliminated.
- 134:Core/Src/init.c ****     static uint32_t last_time = 0;
- 529              		.loc 1 134 5 view .LVU125
- 135:Core/Src/init.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR5)) {
- 530              		.loc 1 135 5 view .LVU126
- 531              		.loc 1 135 9 is_stmt 0 view .LVU127
- 532 0000 0C4B     		ldr	r3, .L28
- 533 0002 5B69     		ldr	r3, [r3, #20]
- 534              		.loc 1 135 8 view .LVU128
- 535 0004 13F0200F 		tst	r3, #32
- 536 0008 12D0     		beq	.L26
- 136:Core/Src/init.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR5); // Сброс флага прерывания
- 537              		.loc 1 136 9 is_stmt 1 view .LVU129
- 538 000a 0A4A     		ldr	r2, .L28
- 539 000c 5369     		ldr	r3, [r2, #20]
- 540 000e 43F02003 		orr	r3, r3, #32
- 541 0012 5361     		str	r3, [r2, #20]
- 137:Core/Src/init.c ****         if (sys_ticks - last_time > 50) {
- 542              		.loc 1 137 9 view .LVU130
- 543              		.loc 1 137 23 is_stmt 0 view .LVU131
- 544 0014 084B     		ldr	r3, .L28+4
- 545 0016 1B68     		ldr	r3, [r3]
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 45
+ 509              	.L24:
+ 510 0038 003C0140 		.word	1073822720
+ 511 003c 00000000 		.word	sys_ticks
+ 512 0040 00000000 		.word	btn2_last_time
+ 513 0044 000C0240 		.word	1073875968
+ 514 0048 00000000 		.word	btn2_pressed
+ 515              		.cfi_endproc
+ 516              	.LFE135:
+ 518              		.section	.text.EXTI9_5_IRQHandler,"ax",%progbits
+ 519              		.align	1
+ 520              		.global	EXTI9_5_IRQHandler
+ 521              		.syntax unified
+ 522              		.thumb
+ 523              		.thumb_func
+ 525              	EXTI9_5_IRQHandler:
+ 526              	.LFB136:
+ 116:Core/Src/init.c **** 
+ 117:Core/Src/init.c **** void EXTI9_5_IRQHandler(void) {
+ 527              		.loc 1 117 31 is_stmt 1 view -0
+ 528              		.cfi_startproc
+ 529              		@ args = 0, pretend = 0, frame = 0
+ 530              		@ frame_needed = 0, uses_anonymous_args = 0
+ 531              		@ link register save eliminated.
+ 118:Core/Src/init.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR5)) {
+ 532              		.loc 1 118 5 view .LVU126
+ 533              		.loc 1 118 9 is_stmt 0 view .LVU127
+ 534 0000 0D4B     		ldr	r3, .L28
+ 535 0002 5B69     		ldr	r3, [r3, #20]
+ 536              		.loc 1 118 8 view .LVU128
+ 537 0004 13F0200F 		tst	r3, #32
+ 538 0008 15D0     		beq	.L26
+ 119:Core/Src/init.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR5);
+ 539              		.loc 1 119 9 is_stmt 1 view .LVU129
+ 540 000a 0B4A     		ldr	r2, .L28
+ 541 000c 5369     		ldr	r3, [r2, #20]
+ 542 000e 43F02003 		orr	r3, r3, #32
+ 543 0012 5361     		str	r3, [r2, #20]
+ 120:Core/Src/init.c ****         if ((sys_ticks - btn3_last_time > 150) && (READ_BIT(GPIOD->IDR, GPIO_IDR_ID5) == RESET)) {
+ 544              		.loc 1 120 9 view .LVU130
+ 545              		.loc 1 120 24 is_stmt 0 view .LVU131
+ 546 0014 094B     		ldr	r3, .L28+4
+ 547 0016 1A68     		ldr	r2, [r3]
+ 548 0018 094B     		ldr	r3, .L28+8
+ 549 001a 1B68     		ldr	r3, [r3]
+ 550 001c D31A     		subs	r3, r2, r3
+ 551              		.loc 1 120 12 view .LVU132
+ 552 001e 962B     		cmp	r3, #150
+ 553 0020 09D9     		bls	.L26
+ 554              		.loc 1 120 52 discriminator 1 view .LVU133
+ 555 0022 084B     		ldr	r3, .L28+12
+ 556 0024 1B69     		ldr	r3, [r3, #16]
+ 557              		.loc 1 120 48 discriminator 1 view .LVU134
+ 558 0026 13F0200F 		tst	r3, #32
+ 559 002a 04D1     		bne	.L26
+ 121:Core/Src/init.c ****             btn3_last_time = sys_ticks;
+ 560              		.loc 1 121 13 is_stmt 1 view .LVU135
+ 561              		.loc 1 121 28 is_stmt 0 view .LVU136
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 45
 
 
- 546 0018 084A     		ldr	r2, .L28+8
- 547 001a 1268     		ldr	r2, [r2]
- 548 001c 9B1A     		subs	r3, r3, r2
- 549              		.loc 1 137 12 view .LVU132
- 550 001e 322B     		cmp	r3, #50
- 551 0020 06D9     		bls	.L26
- 138:Core/Src/init.c ****             last_time = sys_ticks;
- 552              		.loc 1 138 13 is_stmt 1 view .LVU133
- 553              		.loc 1 138 23 is_stmt 0 view .LVU134
- 554 0022 054B     		ldr	r3, .L28+4
- 555 0024 1A68     		ldr	r2, [r3]
- 556 0026 054B     		ldr	r3, .L28+8
- 557 0028 1A60     		str	r2, [r3]
- 139:Core/Src/init.c ****             btn3_pressed = 1;
- 558              		.loc 1 139 13 is_stmt 1 view .LVU135
- 559              		.loc 1 139 26 is_stmt 0 view .LVU136
- 560 002a 054B     		ldr	r3, .L28+12
- 561 002c 0122     		movs	r2, #1
- 562 002e 1A70     		strb	r2, [r3]
- 563              	.L26:
- 140:Core/Src/init.c ****         }
- 141:Core/Src/init.c ****     }
- 142:Core/Src/init.c **** }
- 564              		.loc 1 142 1 view .LVU137
- 565 0030 7047     		bx	lr
- 566              	.L29:
- 567 0032 00BF     		.align	2
- 568              	.L28:
- 569 0034 003C0140 		.word	1073822720
- 570 0038 00000000 		.word	sys_ticks
- 571 003c 00000000 		.word	last_time.1
- 572 0040 00000000 		.word	btn3_pressed
- 573              		.cfi_endproc
- 574              	.LFE136:
- 576              		.section	.text.EXTI15_10_IRQHandler,"ax",%progbits
- 577              		.align	1
- 578              		.global	EXTI15_10_IRQHandler
- 579              		.syntax unified
- 580              		.thumb
- 581              		.thumb_func
- 583              	EXTI15_10_IRQHandler:
- 584              	.LFB137:
- 143:Core/Src/init.c **** 
- 144:Core/Src/init.c **** /* Обработчик прерывания Кнопки 1 (PC13 -> EXTI13) с защитой от
- 145:Core/Src/init.c **** void EXTI15_10_IRQHandler(void) {
- 585              		.loc 1 145 33 is_stmt 1 view -0
- 586              		.cfi_startproc
- 587              		@ args = 0, pretend = 0, frame = 0
- 588              		@ frame_needed = 0, uses_anonymous_args = 0
- 589              		@ link register save eliminated.
- 146:Core/Src/init.c ****     static uint32_t last_time = 0;
- 590              		.loc 1 146 5 view .LVU139
- 147:Core/Src/init.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR13)) {
- 591              		.loc 1 147 5 view .LVU140
- 592              		.loc 1 147 9 is_stmt 0 view .LVU141
- 593 0000 0C4B     		ldr	r3, .L32
- 594 0002 5B69     		ldr	r3, [r3, #20]
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 46
+ 562 002c 044B     		ldr	r3, .L28+8
+ 563 002e 1A60     		str	r2, [r3]
+ 122:Core/Src/init.c ****             btn3_pressed = 1;
+ 564              		.loc 1 122 13 is_stmt 1 view .LVU137
+ 565              		.loc 1 122 26 is_stmt 0 view .LVU138
+ 566 0030 054B     		ldr	r3, .L28+16
+ 567 0032 0122     		movs	r2, #1
+ 568 0034 1A70     		strb	r2, [r3]
+ 569              	.L26:
+ 123:Core/Src/init.c ****         }
+ 124:Core/Src/init.c ****     }
+ 125:Core/Src/init.c **** }
+ 570              		.loc 1 125 1 view .LVU139
+ 571 0036 7047     		bx	lr
+ 572              	.L29:
+ 573              		.align	2
+ 574              	.L28:
+ 575 0038 003C0140 		.word	1073822720
+ 576 003c 00000000 		.word	sys_ticks
+ 577 0040 00000000 		.word	btn3_last_time
+ 578 0044 000C0240 		.word	1073875968
+ 579 0048 00000000 		.word	btn3_pressed
+ 580              		.cfi_endproc
+ 581              	.LFE136:
+ 583              		.section	.text.EXTI15_10_IRQHandler,"ax",%progbits
+ 584              		.align	1
+ 585              		.global	EXTI15_10_IRQHandler
+ 586              		.syntax unified
+ 587              		.thumb
+ 588              		.thumb_func
+ 590              	EXTI15_10_IRQHandler:
+ 591              	.LFB137:
+ 126:Core/Src/init.c **** 
+ 127:Core/Src/init.c **** void EXTI15_10_IRQHandler(void) {
+ 592              		.loc 1 127 33 is_stmt 1 view -0
+ 593              		.cfi_startproc
+ 594              		@ args = 0, pretend = 0, frame = 0
+ 595              		@ frame_needed = 0, uses_anonymous_args = 0
+ 596              		@ link register save eliminated.
+ 128:Core/Src/init.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR13)) {
+ 597              		.loc 1 128 5 view .LVU141
+ 598              		.loc 1 128 9 is_stmt 0 view .LVU142
+ 599 0000 0D4B     		ldr	r3, .L32
+ 600 0002 5B69     		ldr	r3, [r3, #20]
+ 601              		.loc 1 128 8 view .LVU143
+ 602 0004 13F4005F 		tst	r3, #8192
+ 603 0008 15D0     		beq	.L30
+ 129:Core/Src/init.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR13);
+ 604              		.loc 1 129 9 is_stmt 1 view .LVU144
+ 605 000a 0B4A     		ldr	r2, .L32
+ 606 000c 5369     		ldr	r3, [r2, #20]
+ 607 000e 43F40053 		orr	r3, r3, #8192
+ 608 0012 5361     		str	r3, [r2, #20]
+ 130:Core/Src/init.c ****         if ((sys_ticks - btn1_last_time > 150) && (READ_BIT(GPIOC->IDR, GPIO_IDR_ID13) != RESET)) {
+ 609              		.loc 1 130 9 view .LVU145
+ 610              		.loc 1 130 24 is_stmt 0 view .LVU146
+ 611 0014 094B     		ldr	r3, .L32+4
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 46
 
 
- 595              		.loc 1 147 8 view .LVU142
- 596 0004 13F4005F 		tst	r3, #8192
- 597 0008 12D0     		beq	.L30
- 148:Core/Src/init.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR13); // Сброс флага прерывания
- 598              		.loc 1 148 9 is_stmt 1 view .LVU143
- 599 000a 0A4A     		ldr	r2, .L32
- 600 000c 5369     		ldr	r3, [r2, #20]
- 601 000e 43F40053 		orr	r3, r3, #8192
- 602 0012 5361     		str	r3, [r2, #20]
- 149:Core/Src/init.c ****         if (sys_ticks - last_time > 50) {
- 603              		.loc 1 149 9 view .LVU144
- 604              		.loc 1 149 23 is_stmt 0 view .LVU145
- 605 0014 084B     		ldr	r3, .L32+4
- 606 0016 1B68     		ldr	r3, [r3]
- 607 0018 084A     		ldr	r2, .L32+8
- 608 001a 1268     		ldr	r2, [r2]
- 609 001c 9B1A     		subs	r3, r3, r2
- 610              		.loc 1 149 12 view .LVU146
- 611 001e 322B     		cmp	r3, #50
- 612 0020 06D9     		bls	.L30
- 150:Core/Src/init.c ****             last_time = sys_ticks;
- 613              		.loc 1 150 13 is_stmt 1 view .LVU147
- 614              		.loc 1 150 23 is_stmt 0 view .LVU148
- 615 0022 054B     		ldr	r3, .L32+4
- 616 0024 1A68     		ldr	r2, [r3]
- 617 0026 054B     		ldr	r3, .L32+8
- 618 0028 1A60     		str	r2, [r3]
- 151:Core/Src/init.c ****             btn1_pressed = 1;
- 619              		.loc 1 151 13 is_stmt 1 view .LVU149
- 620              		.loc 1 151 26 is_stmt 0 view .LVU150
- 621 002a 054B     		ldr	r3, .L32+12
- 622 002c 0122     		movs	r2, #1
- 623 002e 1A70     		strb	r2, [r3]
- 624              	.L30:
- 152:Core/Src/init.c ****         }
+ 612 0016 1A68     		ldr	r2, [r3]
+ 613 0018 094B     		ldr	r3, .L32+8
+ 614 001a 1B68     		ldr	r3, [r3]
+ 615 001c D31A     		subs	r3, r2, r3
+ 616              		.loc 1 130 12 view .LVU147
+ 617 001e 962B     		cmp	r3, #150
+ 618 0020 09D9     		bls	.L30
+ 619              		.loc 1 130 52 discriminator 1 view .LVU148
+ 620 0022 084B     		ldr	r3, .L32+12
+ 621 0024 1B69     		ldr	r3, [r3, #16]
+ 622              		.loc 1 130 48 discriminator 1 view .LVU149
+ 623 0026 13F4005F 		tst	r3, #8192
+ 624 002a 04D0     		beq	.L30
+ 131:Core/Src/init.c ****             btn1_last_time = sys_ticks;
+ 625              		.loc 1 131 13 is_stmt 1 view .LVU150
+ 626              		.loc 1 131 28 is_stmt 0 view .LVU151
+ 627 002c 044B     		ldr	r3, .L32+8
+ 628 002e 1A60     		str	r2, [r3]
+ 132:Core/Src/init.c ****             btn1_pressed = 1;
+ 629              		.loc 1 132 13 is_stmt 1 view .LVU152
+ 630              		.loc 1 132 26 is_stmt 0 view .LVU153
+ 631 0030 054B     		ldr	r3, .L32+16
+ 632 0032 0122     		movs	r2, #1
+ 633 0034 1A70     		strb	r2, [r3]
+ 634              	.L30:
+ 133:Core/Src/init.c ****         }
+ 134:Core/Src/init.c ****     }
+ 135:Core/Src/init.c **** }
+ 635              		.loc 1 135 1 view .LVU154
+ 636 0036 7047     		bx	lr
+ 637              	.L33:
+ 638              		.align	2
+ 639              	.L32:
+ 640 0038 003C0140 		.word	1073822720
+ 641 003c 00000000 		.word	sys_ticks
+ 642 0040 00000000 		.word	btn1_last_time
+ 643 0044 00080240 		.word	1073874944
+ 644 0048 00000000 		.word	btn1_pressed
+ 645              		.cfi_endproc
+ 646              	.LFE137:
+ 648              		.section	.text.Set_LED,"ax",%progbits
+ 649              		.align	1
+ 650              		.global	Set_LED
+ 651              		.syntax unified
+ 652              		.thumb
+ 653              		.thumb_func
+ 655              	Set_LED:
+ 656              	.LVL7:
+ 657              	.LFB138:
+ 136:Core/Src/init.c **** 
+ 137:Core/Src/init.c **** void Set_LED(uint8_t led_idx, uint8_t state) {
+ 658              		.loc 1 137 46 is_stmt 1 view -0
+ 659              		.cfi_startproc
+ 660              		@ args = 0, pretend = 0, frame = 0
+ 661              		@ frame_needed = 0, uses_anonymous_args = 0
+ 662              		@ link register save eliminated.
+ 138:Core/Src/init.c ****     if (led_idx == 0) {
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 47
+
+
+ 663              		.loc 1 138 5 view .LVU156
+ 664              		.loc 1 138 8 is_stmt 0 view .LVU157
+ 665 0000 0346     		mov	r3, r0
+ 666 0002 40B9     		cbnz	r0, .L35
+ 667              	.LBB26:
+ 139:Core/Src/init.c ****         uint32_t pin = (1U << 9); // PF9 (D63)
+ 668              		.loc 1 139 9 is_stmt 1 view .LVU158
+ 669              	.LVL8:
+ 140:Core/Src/init.c ****         GPIOF->BSRR = state ? pin : (pin << 16);
+ 670              		.loc 1 140 9 view .LVU159
+ 671              		.loc 1 140 35 is_stmt 0 view .LVU160
+ 672 0004 21B9     		cbnz	r1, .L41
+ 673              		.loc 1 140 35 discriminator 1 view .LVU161
+ 674 0006 4FF00072 		mov	r2, #33554432
+ 675              	.L36:
+ 676              		.loc 1 140 21 discriminator 4 view .LVU162
+ 677 000a 0E4B     		ldr	r3, .L44
+ 678 000c 9A61     		str	r2, [r3, #24]
+ 679              	.LBE26:
+ 680 000e 7047     		bx	lr
+ 681              	.L41:
+ 682              	.LBB27:
+ 683              		.loc 1 140 35 discriminator 2 view .LVU163
+ 684 0010 4FF40072 		mov	r2, #512
+ 685 0014 F9E7     		b	.L36
+ 686              	.LVL9:
+ 687              	.L35:
+ 688              		.loc 1 140 35 discriminator 2 view .LVU164
+ 689              	.LBE27:
+ 141:Core/Src/init.c ****     } else if (led_idx < 5) {
+ 690              		.loc 1 141 12 is_stmt 1 view .LVU165
+ 691              		.loc 1 141 15 is_stmt 0 view .LVU166
+ 692 0016 0428     		cmp	r0, #4
+ 693 0018 08D8     		bhi	.L38
+ 694              	.LBB28:
+ 142:Core/Src/init.c ****         uint32_t pin = (1U << (led_idx + 2)); // PE3..PE6
+ 695              		.loc 1 142 9 is_stmt 1 view .LVU167
+ 696              		.loc 1 142 40 is_stmt 0 view .LVU168
+ 697 001a 0233     		adds	r3, r3, #2
+ 698              		.loc 1 142 18 view .LVU169
+ 699 001c 0122     		movs	r2, #1
+ 700 001e 02FA03F3 		lsl	r3, r2, r3
+ 701              	.LVL10:
+ 143:Core/Src/init.c ****         GPIOE->BSRR = state ? pin : (pin << 16);
+ 702              		.loc 1 143 9 is_stmt 1 view .LVU170
+ 703              		.loc 1 143 35 is_stmt 0 view .LVU171
+ 704 0022 01B9     		cbnz	r1, .L39
+ 705              		.loc 1 143 35 discriminator 1 view .LVU172
+ 706 0024 1B04     		lsls	r3, r3, #16
+ 707              	.LVL11:
+ 708              	.L39:
+ 709              		.loc 1 143 21 discriminator 4 view .LVU173
+ 710 0026 084A     		ldr	r2, .L44+4
+ 711              	.LVL12:
+ 712              		.loc 1 143 21 discriminator 4 view .LVU174
+ 713 0028 9361     		str	r3, [r2, #24]
+ 714              	.LBE28:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 48
+
+
+ 715 002a 7047     		bx	lr
+ 716              	.LVL13:
+ 717              	.L38:
+ 144:Core/Src/init.c ****     } else if (led_idx == 5) {
+ 718              		.loc 1 144 12 is_stmt 1 view .LVU175
+ 719              		.loc 1 144 15 is_stmt 0 view .LVU176
+ 720 002c 0528     		cmp	r0, #5
+ 721 002e 00D0     		beq	.L43
+ 722              	.L34:
+ 145:Core/Src/init.c ****         uint32_t pin = (1U << 8); // PF8 (D62)
+ 146:Core/Src/init.c ****         GPIOF->BSRR = state ? pin : (pin << 16);
+ 147:Core/Src/init.c ****     }
+ 148:Core/Src/init.c **** }
+ 723              		.loc 1 148 1 view .LVU177
+ 724 0030 7047     		bx	lr
+ 725              	.L43:
+ 726              	.LBB29:
+ 145:Core/Src/init.c ****         uint32_t pin = (1U << 8); // PF8 (D62)
+ 727              		.loc 1 145 9 is_stmt 1 view .LVU178
+ 728              	.LVL14:
+ 146:Core/Src/init.c ****     }
+ 729              		.loc 1 146 9 view .LVU179
+ 146:Core/Src/init.c ****     }
+ 730              		.loc 1 146 35 is_stmt 0 view .LVU180
+ 731 0032 21B9     		cbnz	r1, .L42
+ 146:Core/Src/init.c ****     }
+ 732              		.loc 1 146 35 discriminator 1 view .LVU181
+ 733 0034 4FF08072 		mov	r2, #16777216
+ 734              	.L40:
+ 146:Core/Src/init.c ****     }
+ 735              		.loc 1 146 21 discriminator 4 view .LVU182
+ 736 0038 024B     		ldr	r3, .L44
+ 737 003a 9A61     		str	r2, [r3, #24]
+ 738              	.LBE29:
+ 739              		.loc 1 148 1 view .LVU183
+ 740 003c F8E7     		b	.L34
+ 741              	.L42:
+ 742              	.LBB30:
+ 146:Core/Src/init.c ****     }
+ 743              		.loc 1 146 35 discriminator 2 view .LVU184
+ 744 003e 4FF48072 		mov	r2, #256
+ 745 0042 F9E7     		b	.L40
+ 746              	.L45:
+ 747              		.align	2
+ 748              	.L44:
+ 749 0044 00140240 		.word	1073878016
+ 750 0048 00100240 		.word	1073876992
+ 751              	.LBE30:
+ 752              		.cfi_endproc
+ 753              	.LFE138:
+ 755              		.section	.text.Clear_All_LEDs,"ax",%progbits
+ 756              		.align	1
+ 757              		.global	Clear_All_LEDs
+ 758              		.syntax unified
+ 759              		.thumb
+ 760              		.thumb_func
+ 762              	Clear_All_LEDs:
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 49
+
+
+ 763              	.LFB139:
+ 149:Core/Src/init.c **** 
+ 150:Core/Src/init.c **** void Clear_All_LEDs(void) {
+ 764              		.loc 1 150 27 is_stmt 1 view -0
+ 765              		.cfi_startproc
+ 766              		@ args = 0, pretend = 0, frame = 0
+ 767              		@ frame_needed = 0, uses_anonymous_args = 0
+ 768 0000 10B5     		push	{r4, lr}
+ 769              	.LCFI0:
+ 770              		.cfi_def_cfa_offset 8
+ 771              		.cfi_offset 4, -8
+ 772              		.cfi_offset 14, -4
+ 151:Core/Src/init.c ****     for (uint8_t i = 0; i < 6; i++) {
+ 773              		.loc 1 151 5 view .LVU186
+ 774              	.LBB31:
+ 775              		.loc 1 151 10 view .LVU187
+ 776              	.LVL15:
+ 777              		.loc 1 151 18 is_stmt 0 view .LVU188
+ 778 0002 0024     		movs	r4, #0
+ 779              		.loc 1 151 5 view .LVU189
+ 780 0004 05E0     		b	.L47
+ 781              	.LVL16:
+ 782              	.L48:
+ 152:Core/Src/init.c ****         Set_LED(i, 0);
+ 783              		.loc 1 152 9 is_stmt 1 view .LVU190
+ 784 0006 0021     		movs	r1, #0
+ 785 0008 2046     		mov	r0, r4
+ 786 000a FFF7FEFF 		bl	Set_LED
+ 787              	.LVL17:
+ 151:Core/Src/init.c ****     for (uint8_t i = 0; i < 6; i++) {
+ 788              		.loc 1 151 33 discriminator 3 view .LVU191
+ 789 000e 0134     		adds	r4, r4, #1
+ 790              	.LVL18:
+ 151:Core/Src/init.c ****     for (uint8_t i = 0; i < 6; i++) {
+ 791              		.loc 1 151 33 is_stmt 0 discriminator 3 view .LVU192
+ 792 0010 E4B2     		uxtb	r4, r4
+ 793              	.LVL19:
+ 794              	.L47:
+ 151:Core/Src/init.c ****     for (uint8_t i = 0; i < 6; i++) {
+ 795              		.loc 1 151 27 is_stmt 1 discriminator 1 view .LVU193
+ 796 0012 052C     		cmp	r4, #5
+ 797 0014 F7D9     		bls	.L48
+ 798              	.LBE31:
  153:Core/Src/init.c ****     }
  154:Core/Src/init.c **** }
- 625              		.loc 1 154 1 view .LVU151
- 626 0030 7047     		bx	lr
- 627              	.L33:
- 628 0032 00BF     		.align	2
- 629              	.L32:
- 630 0034 003C0140 		.word	1073822720
- 631 0038 00000000 		.word	sys_ticks
- 632 003c 00000000 		.word	last_time.0
- 633 0040 00000000 		.word	btn1_pressed
- 634              		.cfi_endproc
- 635              	.LFE137:
- 637              		.section	.text.Set_LED,"ax",%progbits
- 638              		.align	1
- 639              		.global	Set_LED
- 640              		.syntax unified
- 641              		.thumb
- 642              		.thumb_func
- 644              	Set_LED:
- 645              	.LVL7:
- 646              	.LFB138:
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 47
+ 799              		.loc 1 154 1 is_stmt 0 view .LVU194
+ 800 0016 10BD     		pop	{r4, pc}
+ 801              		.loc 1 154 1 view .LVU195
+ 802              		.cfi_endproc
+ 803              	.LFE139:
+ 805              		.global	btn3_last_time
+ 806              		.section	.bss.btn3_last_time,"aw",%nobits
+ 807              		.align	2
+ 810              	btn3_last_time:
+ 811 0000 00000000 		.space	4
+ 812              		.global	btn2_last_time
+ 813              		.section	.bss.btn2_last_time,"aw",%nobits
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 50
 
 
- 155:Core/Src/init.c **** 
- 156:Core/Src/init.c **** /* Управление светодиодами (индексы 0..5 -> LED 1..6) */
- 157:Core/Src/init.c **** void Set_LED(uint8_t led_idx, uint8_t state) {
- 647              		.loc 1 157 46 is_stmt 1 view -0
- 648              		.cfi_startproc
- 649              		@ args = 0, pretend = 0, frame = 0
- 650              		@ frame_needed = 0, uses_anonymous_args = 0
- 651              		@ link register save eliminated.
- 158:Core/Src/init.c ****     if (led_idx < 5) {
- 652              		.loc 1 158 5 view .LVU153
- 653              		.loc 1 158 8 is_stmt 0 view .LVU154
- 654 0000 0428     		cmp	r0, #4
- 655 0002 07D8     		bhi	.L35
- 656              	.LBB26:
- 159:Core/Src/init.c ****         uint32_t pin = (1U << (led_idx + 2));
- 657              		.loc 1 159 9 is_stmt 1 view .LVU155
- 658              		.loc 1 159 40 is_stmt 0 view .LVU156
- 659 0004 0230     		adds	r0, r0, #2
- 660              	.LVL8:
- 661              		.loc 1 159 18 view .LVU157
- 662 0006 0123     		movs	r3, #1
- 663 0008 8340     		lsls	r3, r3, r0
- 664              	.LVL9:
- 160:Core/Src/init.c ****         GPIOE->BSRR = state ? pin : (pin << 16);
- 665              		.loc 1 160 9 is_stmt 1 view .LVU158
- 666              		.loc 1 160 35 is_stmt 0 view .LVU159
- 667 000a 01B9     		cbnz	r1, .L36
- 668              		.loc 1 160 35 discriminator 1 view .LVU160
- 669 000c 1B04     		lsls	r3, r3, #16
- 670              	.LVL10:
- 671              	.L36:
- 672              		.loc 1 160 21 discriminator 4 view .LVU161
- 673 000e 074A     		ldr	r2, .L41
- 674 0010 9361     		str	r3, [r2, #24]
- 675              	.LBE26:
- 676 0012 7047     		bx	lr
- 677              	.LVL11:
- 678              	.L35:
- 161:Core/Src/init.c ****     } else if (led_idx == 5) {
- 679              		.loc 1 161 12 is_stmt 1 view .LVU162
- 680              		.loc 1 161 15 is_stmt 0 view .LVU163
- 681 0014 0528     		cmp	r0, #5
- 682 0016 00D0     		beq	.L40
- 683              	.L34:
- 162:Core/Src/init.c ****         uint32_t pin = (1U << 2);
- 163:Core/Src/init.c ****         GPIOG->BSRR = state ? pin : (pin << 16);
- 164:Core/Src/init.c ****     }
- 165:Core/Src/init.c **** }
- 684              		.loc 1 165 1 view .LVU164
- 685 0018 7047     		bx	lr
- 686              	.L40:
- 687              	.LBB27:
- 162:Core/Src/init.c ****         uint32_t pin = (1U << 2);
- 688              		.loc 1 162 9 is_stmt 1 view .LVU165
- 689              	.LVL12:
- 163:Core/Src/init.c ****     }
- 690              		.loc 1 163 9 view .LVU166
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 48
-
-
- 163:Core/Src/init.c ****     }
- 691              		.loc 1 163 35 is_stmt 0 view .LVU167
- 692 001a 21B9     		cbnz	r1, .L39
- 163:Core/Src/init.c ****     }
- 693              		.loc 1 163 35 discriminator 1 view .LVU168
- 694 001c 4FF48022 		mov	r2, #262144
- 695              	.L38:
- 163:Core/Src/init.c ****     }
- 696              		.loc 1 163 21 discriminator 4 view .LVU169
- 697 0020 034B     		ldr	r3, .L41+4
- 698 0022 9A61     		str	r2, [r3, #24]
- 699              	.LBE27:
- 700              		.loc 1 165 1 view .LVU170
- 701 0024 F8E7     		b	.L34
- 702              	.L39:
- 703              	.LBB28:
- 163:Core/Src/init.c ****     }
- 704              		.loc 1 163 35 discriminator 2 view .LVU171
- 705 0026 0422     		movs	r2, #4
- 706 0028 FAE7     		b	.L38
- 707              	.L42:
- 708 002a 00BF     		.align	2
- 709              	.L41:
- 710 002c 00100240 		.word	1073876992
- 711 0030 00180240 		.word	1073879040
- 712              	.LBE28:
- 713              		.cfi_endproc
- 714              	.LFE138:
- 716              		.section	.text.Clear_All_LEDs,"ax",%progbits
- 717              		.align	1
- 718              		.global	Clear_All_LEDs
- 719              		.syntax unified
- 720              		.thumb
- 721              		.thumb_func
- 723              	Clear_All_LEDs:
- 724              	.LFB139:
- 166:Core/Src/init.c **** 
- 167:Core/Src/init.c **** void Clear_All_LEDs(void) {
- 725              		.loc 1 167 27 is_stmt 1 view -0
- 726              		.cfi_startproc
- 727              		@ args = 0, pretend = 0, frame = 0
- 728              		@ frame_needed = 0, uses_anonymous_args = 0
- 729 0000 10B5     		push	{r4, lr}
- 730              	.LCFI0:
- 731              		.cfi_def_cfa_offset 8
- 732              		.cfi_offset 4, -8
- 733              		.cfi_offset 14, -4
- 168:Core/Src/init.c ****     for (uint8_t i = 0; i < 6; i++) {
- 734              		.loc 1 168 5 view .LVU173
- 735              	.LBB29:
- 736              		.loc 1 168 10 view .LVU174
- 737              	.LVL13:
- 738              		.loc 1 168 18 is_stmt 0 view .LVU175
- 739 0002 0024     		movs	r4, #0
- 740              		.loc 1 168 5 view .LVU176
- 741 0004 05E0     		b	.L44
- 742              	.LVL14:
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 49
-
-
- 743              	.L45:
- 169:Core/Src/init.c ****         Set_LED(i, 0);
- 744              		.loc 1 169 9 is_stmt 1 view .LVU177
- 745 0006 0021     		movs	r1, #0
- 746 0008 2046     		mov	r0, r4
- 747 000a FFF7FEFF 		bl	Set_LED
- 748              	.LVL15:
- 168:Core/Src/init.c ****     for (uint8_t i = 0; i < 6; i++) {
- 749              		.loc 1 168 33 discriminator 3 view .LVU178
- 750 000e 0134     		adds	r4, r4, #1
- 751              	.LVL16:
- 168:Core/Src/init.c ****     for (uint8_t i = 0; i < 6; i++) {
- 752              		.loc 1 168 33 is_stmt 0 discriminator 3 view .LVU179
- 753 0010 E4B2     		uxtb	r4, r4
- 754              	.LVL17:
- 755              	.L44:
- 168:Core/Src/init.c ****     for (uint8_t i = 0; i < 6; i++) {
- 756              		.loc 1 168 27 is_stmt 1 discriminator 1 view .LVU180
- 757 0012 052C     		cmp	r4, #5
- 758 0014 F7D9     		bls	.L45
- 759              	.LBE29:
- 170:Core/Src/init.c ****     }
- 171:Core/Src/init.c **** }
- 760              		.loc 1 171 1 is_stmt 0 view .LVU181
- 761 0016 10BD     		pop	{r4, pc}
- 762              		.loc 1 171 1 view .LVU182
- 763              		.cfi_endproc
- 764              	.LFE139:
- 766              		.section	.bss.last_time.0,"aw",%nobits
- 767              		.align	2
- 770              	last_time.0:
- 771 0000 00000000 		.space	4
- 772              		.section	.bss.last_time.1,"aw",%nobits
- 773              		.align	2
- 776              	last_time.1:
- 777 0000 00000000 		.space	4
- 778              		.section	.bss.last_time.2,"aw",%nobits
- 779              		.align	2
- 782              	last_time.2:
- 783 0000 00000000 		.space	4
- 784              		.global	btn3_pressed
- 785              		.section	.bss.btn3_pressed,"aw",%nobits
- 788              	btn3_pressed:
- 789 0000 00       		.space	1
- 790              		.global	btn2_pressed
- 791              		.section	.bss.btn2_pressed,"aw",%nobits
- 794              	btn2_pressed:
- 795 0000 00       		.space	1
- 796              		.global	btn1_pressed
- 797              		.section	.bss.btn1_pressed,"aw",%nobits
- 800              	btn1_pressed:
- 801 0000 00       		.space	1
- 802              		.global	sys_ticks
- 803              		.section	.bss.sys_ticks,"aw",%nobits
- 804              		.align	2
- 807              	sys_ticks:
- 808 0000 00000000 		.space	4
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 50
-
-
- 809              		.text
- 810              	.Letext0:
- 811              		.file 3 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
- 812              		.file 4 "C:/SysGCC/arm-eabi/arm-none-eabi/include/machine/_default_types.h"
- 813              		.file 5 "C:/SysGCC/arm-eabi/arm-none-eabi/include/sys/_stdint.h"
- 814              		.file 6 "CMSIS/Devices/STM32F4xx/Inc/stm32f4xx.h"
- 815              		.file 7 "Core/Inc/init.h"
-ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s 			page 51
+ 814              		.align	2
+ 817              	btn2_last_time:
+ 818 0000 00000000 		.space	4
+ 819              		.global	btn1_last_time
+ 820              		.section	.bss.btn1_last_time,"aw",%nobits
+ 821              		.align	2
+ 824              	btn1_last_time:
+ 825 0000 00000000 		.space	4
+ 826              		.global	btn3_pressed
+ 827              		.section	.bss.btn3_pressed,"aw",%nobits
+ 830              	btn3_pressed:
+ 831 0000 00       		.space	1
+ 832              		.global	btn2_pressed
+ 833              		.section	.bss.btn2_pressed,"aw",%nobits
+ 836              	btn2_pressed:
+ 837 0000 00       		.space	1
+ 838              		.global	btn1_pressed
+ 839              		.section	.bss.btn1_pressed,"aw",%nobits
+ 842              	btn1_pressed:
+ 843 0000 00       		.space	1
+ 844              		.global	sys_ticks
+ 845              		.section	.bss.sys_ticks,"aw",%nobits
+ 846              		.align	2
+ 849              	sys_ticks:
+ 850 0000 00000000 		.space	4
+ 851              		.text
+ 852              	.Letext0:
+ 853              		.file 3 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ 854              		.file 4 "C:/SysGCC/arm-eabi/arm-none-eabi/include/machine/_default_types.h"
+ 855              		.file 5 "C:/SysGCC/arm-eabi/arm-none-eabi/include/sys/_stdint.h"
+ 856              		.file 6 "CMSIS/Devices/STM32F4xx/Inc/stm32f4xx.h"
+ 857              		.file 7 "Core/Inc/init.h"
+ARM GAS  C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s 			page 51
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 init.c
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:21     .text.RCC_Init:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:27     .text.RCC_Init:00000000 RCC_Init
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:183    .text.RCC_Init:00000100 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:189    .text.GPIO_Init:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:195    .text.GPIO_Init:00000000 GPIO_Init
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:240    .text.GPIO_Init:00000054 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:245    .text.EXTI_Init:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:251    .text.EXTI_Init:00000000 EXTI_Init
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:383    .text.EXTI_Init:00000074 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:390    .text.SysTick_Init:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:396    .text.SysTick_Init:00000000 SysTick_Init
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:421    .text.SysTick_Init:00000014 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:426    .text.SysTick_Handler:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:432    .text.SysTick_Handler:00000000 SysTick_Handler
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:450    .text.SysTick_Handler:0000000c $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:807    .bss.sys_ticks:00000000 sys_ticks
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:455    .text.EXTI4_IRQHandler:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:461    .text.EXTI4_IRQHandler:00000000 EXTI4_IRQHandler
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:508    .text.EXTI4_IRQHandler:00000034 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:782    .bss.last_time.2:00000000 last_time.2
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:794    .bss.btn2_pressed:00000000 btn2_pressed
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:516    .text.EXTI9_5_IRQHandler:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:522    .text.EXTI9_5_IRQHandler:00000000 EXTI9_5_IRQHandler
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:569    .text.EXTI9_5_IRQHandler:00000034 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:776    .bss.last_time.1:00000000 last_time.1
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:788    .bss.btn3_pressed:00000000 btn3_pressed
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:577    .text.EXTI15_10_IRQHandler:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:583    .text.EXTI15_10_IRQHandler:00000000 EXTI15_10_IRQHandler
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:630    .text.EXTI15_10_IRQHandler:00000034 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:770    .bss.last_time.0:00000000 last_time.0
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:800    .bss.btn1_pressed:00000000 btn1_pressed
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:638    .text.Set_LED:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:644    .text.Set_LED:00000000 Set_LED
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:710    .text.Set_LED:0000002c $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:717    .text.Clear_All_LEDs:00000000 $t
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:723    .text.Clear_All_LEDs:00000000 Clear_All_LEDs
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:767    .bss.last_time.0:00000000 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:773    .bss.last_time.1:00000000 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:779    .bss.last_time.2:00000000 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:789    .bss.btn3_pressed:00000000 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:795    .bss.btn2_pressed:00000000 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:801    .bss.btn1_pressed:00000000 $d
-C:\Users\C0BA~1\AppData\Local\Temp\cc3dSelP.s:804    .bss.sys_ticks:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:21     .text.RCC_Init:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:27     .text.RCC_Init:00000000 RCC_Init
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:183    .text.RCC_Init:00000100 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:189    .text.GPIO_Init:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:195    .text.GPIO_Init:00000000 GPIO_Init
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:239    .text.GPIO_Init:00000050 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:244    .text.EXTI_Init:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:250    .text.EXTI_Init:00000000 EXTI_Init
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:382    .text.EXTI_Init:00000074 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:389    .text.SysTick_Init:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:395    .text.SysTick_Init:00000000 SysTick_Init
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:420    .text.SysTick_Init:00000014 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:425    .text.SysTick_Handler:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:431    .text.SysTick_Handler:00000000 SysTick_Handler
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:449    .text.SysTick_Handler:0000000c $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:849    .bss.sys_ticks:00000000 sys_ticks
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:454    .text.EXTI4_IRQHandler:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:460    .text.EXTI4_IRQHandler:00000000 EXTI4_IRQHandler
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:510    .text.EXTI4_IRQHandler:00000038 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:817    .bss.btn2_last_time:00000000 btn2_last_time
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:836    .bss.btn2_pressed:00000000 btn2_pressed
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:519    .text.EXTI9_5_IRQHandler:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:525    .text.EXTI9_5_IRQHandler:00000000 EXTI9_5_IRQHandler
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:575    .text.EXTI9_5_IRQHandler:00000038 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:810    .bss.btn3_last_time:00000000 btn3_last_time
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:830    .bss.btn3_pressed:00000000 btn3_pressed
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:584    .text.EXTI15_10_IRQHandler:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:590    .text.EXTI15_10_IRQHandler:00000000 EXTI15_10_IRQHandler
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:640    .text.EXTI15_10_IRQHandler:00000038 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:824    .bss.btn1_last_time:00000000 btn1_last_time
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:842    .bss.btn1_pressed:00000000 btn1_pressed
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:649    .text.Set_LED:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:655    .text.Set_LED:00000000 Set_LED
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:749    .text.Set_LED:00000044 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:756    .text.Clear_All_LEDs:00000000 $t
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:762    .text.Clear_All_LEDs:00000000 Clear_All_LEDs
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:807    .bss.btn3_last_time:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:814    .bss.btn2_last_time:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:821    .bss.btn1_last_time:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:831    .bss.btn3_pressed:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:837    .bss.btn2_pressed:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:843    .bss.btn1_pressed:00000000 $d
+C:\Users\C0BA~1\AppData\Local\Temp\ccXYadBH.s:846    .bss.sys_ticks:00000000 $d
 
 NO UNDEFINED SYMBOLS
