@@ -20,7 +20,7 @@
 #define GPIOE_OTYPER1            *(uint32_t*)(0x40021000UL+0x04UL)
 #define GPIOE_OSPEEDR1           *(uint32_t*)(0x40021000UL+0x08UL)
 #define GPIOE_PUPDR1             *(uint32_t*)(0x40021000UL+0x0CUL)
-#define GPIOE_IDR1              *(uint32_t*)(0x40021000UL+0x10UL)
+#define GPIOE_IDR1               *(uint32_t*)(0x40021000UL+0x10UL)
 #define GPIOE_ODR1               *(uint32_t*)(0x40021000UL+0x14UL)
 #define GPIOE_BSRR1              *(uint32_t*)(0x40021000UL+0x18UL)
 
