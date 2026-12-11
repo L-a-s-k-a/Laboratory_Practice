@@ -150,9 +150,9 @@ endif
 # C sources
 C_SOURCES =  \
 $(SYS) \
-Core/src/main.c \
-Core/src/init.c \
-# Core/src/it_handlers.c \
+Core/Src/main.c \
+Core/Src/init.c \
+Core/Src/it_handlers.c \
 
 # ASM sources
 ASM_SOURCES =  \
@@ -210,7 +210,7 @@ C_INCLUDES =  \
 -I$(CMSIS_INC_DEV) \
 -I$(CMSIS_INC_UNIT) \
 -I$(CMSIS_INC) \
--ICore/inc \
+-ICore/Inc \
 
 # compile gcc flags
 ASFLAGS = $(MCU) $(AS_DEFS) $(AS_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
