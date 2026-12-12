@@ -1,7 +1,7 @@
 #include "init.h"
 
     // PF13 (D7), PF12 (D8), PF15 (D2) - светодиоды
-    // PE11 (D5): кнопка + диод параллельно, PF14 (D4) - кнопка
+    // PE11 (D5) кнопка , PF14 (D4) - кнопка + диод параллельно
     // настройка с использованием прямого доступа к регистрам
 void GPIOF_INI(void){
     *(uint32_t*)(0x40023800UL + 0x30UL) |= 0x20UL; // включаем тактирование порта GPIOF
@@ -15,10 +15,10 @@ void GPIOF_INI(void){
 
 void GPIOE_PE11(void){
     MY_RCC_AHB1ENR |= MY_RCC_AHB1ENR_GPIOEEN; // включаем тактирование порта GPIOE
-    MY_GPIOE_MODER &= MY_GPIOE_MODER_INP11;
+    MY_GPIOE_MODER &= MY_GPIOE_MODER_INP11; // настраиваем PE11 как вход
 
     MY_CLEAR_BIT(MY_GPIOE_PUPDR, MY_GPIOE_PUPDR_PU11_CLEAR); // очищаем биты подтяжки для PE11
-    MY_SET_BIT(MY_GPIOE_PUPDR, MY_GPIOE_PUPDR_PU11); // включаем подтяжку к питанию для PE11
+    MY_SET_BIT(MY_GPIOE_PUPDR, MY_GPIOE_PUPDR_PU11); // включаем подтяжку к питанию для PE11 
 
 }
 
