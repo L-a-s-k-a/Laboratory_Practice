@@ -152,7 +152,7 @@ C_SOURCES =  \
 $(SYS) \
 Core/src/main.c \
 Core/src/init.c \
-# Core/src/it_handlers.c \
+Core/src/it_handlers.c \
 
 # ASM sources
 ASM_SOURCES =  \
