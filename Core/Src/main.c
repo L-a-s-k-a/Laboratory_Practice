@@ -1,103 +1,47 @@
-#include "stm32f4xx.h"
 #include "init.h"
 
-void delay_ms(uint32_t ms)
+// Наблюдаемые переменные STMViewer
+volatile uint32_t enabled_count = 0;
+volatile uint32_t turn_on = 1;
+volatile uint32_t led_state[3];
+volatile uint32_t button_pressed[2];
+
+static bool new_press(unsigned i, bool raw)
 {
-    SysTick->LOAD = SystemCoreClock / 1000U - 1U;
-    SysTick->VAL = 0;
-    SysTick->CTRL = 5;
-
-    for (uint32_t i = 0; i < ms; i++)
-    {
-        while (!(SysTick->CTRL & (1U << 16)));
+    static unsigned ticks[2];
+    if (raw == button_pressed[i]) {
+        ticks[i] = 0;
+        return false;
     }
-
-    SysTick->CTRL = 0;
+    if (++ticks[i] < 20U) return false;
+    ticks[i] = 0;
+    button_pressed[i] = raw;
+    return raw; // событие только при нажатии
 }
 
-// Управление отдельным светодиодом
-void LED_Set(uint8_t number, uint8_t on)
+static void poll_buttons(uint32_t inputs)
 {
-    switch (number)
-    {
-        case 0:
-            GPIOA->BSRR = on ? (1U << 3) : (1U << 19);
-            break;
+    if (new_press(1, (inputs & (1U<<7)) == 0U))
+        turn_on = !turn_on;
+    if (!new_press(0, (inputs & (1U<<6)) == 0U)) return;
 
-        case 1:
-            GPIOC->BSRR = on ? (1U << 0) : (1U << 16);
-            break;
-
-        case 2:
-            GPIOC->BSRR = on ? (1U << 3) : (1U << 19);
-            break;
+    unsigned i;
+    if (turn_on) {
+        if (enabled_count == 3U) return;
+        i = enabled_count++;
+    } else {
+        if (enabled_count == 0U) return;
+        i = --enabled_count;
     }
-}
-
-// Структура для защиты кнопок от дребезга
-typedef struct
-{
-    uint8_t stable;
-    uint8_t count;
-} Button;
-
-// Возвращает 1 при новом нажатии
-uint8_t Button_Pressed(uint8_t pin, Button *btn)
-{
-    uint8_t pressed = (GPIOF->IDR & (1U << pin)) == 0U;
-
-    if (pressed == btn->stable)
-    {
-        btn->count = 0;
-    }
-    else
-    {
-        btn->count++;
-
-        if (btn->count >= 3)
-        {
-            btn->stable = pressed;
-            btn->count = 0;
-
-            if (pressed)
-                return 1;
-        }
-    }
-
-    return 0;
+    led_state[i] = turn_on;
+    led_write(i, turn_on);
 }
 
 int main(void)
 {
-    SystemCoreClockUpdate();
-    GPIO_Init();
-
-    Button btn1 = {0, 0}; // PF3 - пошаговое управление светодиодами
-    Button btn2 = {0, 0}; // PF5 - смена режима (включение/выключение)
-
-    uint8_t mode = 1;     // 1 - режим включения, 0 - режим выключения
-    uint8_t led = 0;      // Индекс текущего светодиода (0, 1 или 2)
-
-    while (1)
-    {
-        // PF5 - смена режима
-        if (Button_Pressed(5, &btn2))
-        {
-            mode = !mode;
-            led = 0; // ВАЖНО: сбрасываем индекс, чтобы новая последовательность 
-                     // всегда начиналась строго с первого (0-го) светодиода
-        }
-
-        // PF3 - включение или выключение одного светодиода последовательно
-        if (Button_Pressed(3, &btn1))
-        {
-            if (led < 3)
-            {
-                LED_Set(led, mode); // Применяем текущий режим к текущему светодиоду
-                led++;              // Готовим индекс для следующего нажатия
-            }
-        }
-
-        delay_ms(10); // Задержка для стабильной работы антидребезга
+    hardware_init();
+    while (1) {
+        if (SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk)
+            poll_buttons(GPIOD->IDR);
     }
 }
