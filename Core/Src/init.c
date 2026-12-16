@@ -1,11 +1,10 @@
 #include "init.h"
 
-GPIO_TypeDef *LedPort[LED_COUNT] = {GPIOG, GPIOG, GPIOF, GPIOE, GPIOF, GPIOE};
-const uint8_t LedPin[LED_COUNT] = {9, 14, 15, 13, 14, 11};
+static GPIO_TypeDef * const LedPort[LED_COUNT] = {GPIOG, GPIOG, GPIOF, GPIOE, GPIOF, GPIOE};
+static const uint8_t LedPin[LED_COUNT] = {9, 14, 15, 13, 14, 11};
 
 void RCC_Ini(void)
 {
-    MODIFY_REG(RCC->CR, RCC_CR_HSITRIM, 0x80U);
     CLEAR_REG(RCC->CFGR);
     while(READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RESET);
     CLEAR_BIT(RCC->CR, RCC_CR_PLLON);
@@ -16,27 +15,10 @@ void RCC_Ini(void)
 
     SET_BIT(RCC->CR, RCC_CR_HSEON); // Запуск HSE 8 МГц
     while(READ_BIT(RCC->CR, RCC_CR_HSERDY) == RESET);
-    CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
     SET_BIT(RCC->CR, RCC_CR_CSSON);
 
-    CLEAR_REG(RCC->PLLCFGR);
-    SET_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
-    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLM, RCC_PLLCFGR_PLLM_2); // HSE / 4
-    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLN_Msk, RCC_PLLCFGR_PLLN_2 |
-               RCC_PLLCFGR_PLLN_4 | RCC_PLLCFGR_PLLN_5 | RCC_PLLCFGR_PLLN_7);
-    CLEAR_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLP_Msk); // PLLP = 2
-    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLQ, RCC_PLLCFGR_PLLQ_0 |
-               RCC_PLLCFGR_PLLQ_1); // PLLQ = 3
-
-    SET_BIT(RCC->CR, RCC_CR_PLLON);
-    while(READ_BIT(RCC->CR, RCC_CR_PLLRDY) == RESET);
-
-    MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, FLASH_ACR_LATENCY_5WS);
-    MODIFY_REG(RCC->CFGR, RCC_CFGR_HPRE, RCC_CFGR_HPRE_DIV1);
-    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE1, RCC_CFGR_PPRE1_DIV4);
-    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE2, RCC_CFGR_PPRE2_DIV2);
-    MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_PLL);
-    while(READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_HSE);
+    while(READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RCC_CFGR_SWS_HSE);
 }
 
 void GPIO_Ini(void)
@@ -76,9 +58,15 @@ void SysTick_Init(void)
     CLEAR_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk);
     SET_BIT(SysTick->CTRL, SysTick_CTRL_TICKINT_Msk);
     SET_BIT(SysTick->CTRL, SysTick_CTRL_CLKSOURCE_Msk);
-    MODIFY_REG(SysTick->LOAD, SysTick_LOAD_RELOAD_Msk, 179999U << SysTick_LOAD_RELOAD_Pos);
+    MODIFY_REG(SysTick->LOAD, SysTick_LOAD_RELOAD_Msk, 7999U << SysTick_LOAD_RELOAD_Pos); // 8 МГц / 8000 = 1 кГц
     MODIFY_REG(SysTick->VAL, SysTick_VAL_CURRENT_Msk, 0U << SysTick_VAL_CURRENT_Pos);
     SET_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk);
     NVIC_SetPriority(SysTick_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 0, 0));
 }
 
+void LED_Set(uint8_t i, uint8_t state)
+{
+    if(i >= LED_COUNT) return;
+    if(state) SET_BIT(LedPort[i]->BSRR, 1U << LedPin[i]);
+    else SET_BIT(LedPort[i]->BSRR, 1U << (LedPin[i] + 16));
+}

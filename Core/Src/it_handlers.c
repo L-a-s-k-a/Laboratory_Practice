@@ -13,6 +13,32 @@ static uint8_t  Btn2Pressed;
 static uint8_t  Btn2Hold;
 static uint32_t Btn2PressTick;
 
+uint32_t Tick_Get(void)
+{
+    return Tick;
+}
+
+uint8_t Btn1Event_Take(void)
+{
+    uint8_t event = Btn1Event;
+    Btn1Event = 0;
+    return event;
+}
+
+uint8_t Btn2ShortEvent_Take(void)
+{
+    uint8_t event = Btn2ShortEvent;
+    Btn2ShortEvent = 0;
+    return event;
+}
+
+uint8_t Btn2HoldEvent_Take(void)
+{
+    uint8_t event = Btn2HoldEvent;
+    Btn2HoldEvent = 0;
+    return event;
+}
+
 void SysTick_Handler(void)
 {
     Tick++;

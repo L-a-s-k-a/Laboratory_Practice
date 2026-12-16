@@ -24,10 +24,11 @@ int main(void)
     EXTI_ITR_Ini();
 
     while(1){
-        if(Btn1Event){
-            Btn1Event = 0;
+        uint32_t now = Tick_Get();
+
+        if(Btn1Event_Take()){
             if(LedCount < LED_COUNT){
-                LedStart[LedCount] = Tick;
+                LedStart[LedCount] = now;
                 LedCount++;
             }
             else{
@@ -35,26 +36,24 @@ int main(void)
             }
         }
 
-        if(Btn2ShortEvent){
-            Btn2ShortEvent = 0;
+        if(Btn2ShortEvent_Take()){
             FreqIdx[SelLed] = (FreqIdx[SelLed] + 1) % FREQ_COUNT;
-            LedStart[SelLed] = Tick;
+            LedStart[SelLed] = now;
         }
 
-        if(Btn2HoldEvent){
-            Btn2HoldEvent = 0;
+        if(Btn2HoldEvent_Take()){
             SelLed = (SelLed + 1) % LED_COUNT;
         }
 
         for(uint8_t i = 0; i < LED_COUNT; i++){
             uint16_t period = PeriodMs[FreqIdx[i]];
-            if(i < LedCount && ((Tick - LedStart[i]) % period) < (period / 2)){
+            if(i < LedCount && ((now - LedStart[i]) % period) < (period / 2)){
                 LedState[i] = 1;
-                SET_BIT(LedPort[i]->BSRR, 1U << LedPin[i]);
+                LED_Set(i, 1);
             }
             else{
                 LedState[i] = 0;
-                SET_BIT(LedPort[i]->BSRR, 1U << (LedPin[i] + 16));
+                LED_Set(i, 0);
             }
         }
 
