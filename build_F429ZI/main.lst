@@ -1,0 +1,961 @@
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"main.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/main.c"
+  20              		.section	.text.Button_Update,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	Button_Update:
+  27              	.LVL0:
+  28              	.LFB130:
+   1:Core/Src/main.c **** #include "init.h"
+   2:Core/Src/main.c **** 
+   3:Core/Src/main.c **** #define MODE_ON             0U      ///кнопка 1 включает светодиоды
+   4:Core/Src/main.c **** #define MODE_OFF            1U      ///кнопка 1 выключает светодиоды
+   5:Core/Src/main.c **** 
+   6:Core/Src/main.c **** #define DEBOUNCE_MS         30UL    ///программное подавление дребезга
+   7:Core/Src/main.c **** #define LONG_PRESS_MS       800UL   ///после какого времени нажатие счи
+   8:Core/Src/main.c **** #define REPEAT_MS           400UL   ///период повторов, пока кнопка уде�
+   9:Core/Src/main.c **** 
+  10:Core/Src/main.c **** #define BLINK_MAX_LEVEL     5U      ///максимальный уровень частоты ме�
+  11:Core/Src/main.c **** 
+  12:Core/Src/main.c **** ///События кнопки
+  13:Core/Src/main.c **** #define BTN_EVENT_NONE      0U
+  14:Core/Src/main.c **** #define BTN_EVENT_SHORT     1U      ///короткое нажатие (событие при от�
+  15:Core/Src/main.c **** #define BTN_EVENT_LONG      2U      ///длительное нажатие (повторяется,
+  16:Core/Src/main.c **** 
+  17:Core/Src/main.c **** uint8_t led_count = 0;              ///сколько светодиодов сейчас вкл
+  18:Core/Src/main.c **** uint8_t btn_mode  = MODE_ON;        ///текущая функция кнопки 1
+  19:Core/Src/main.c **** 
+  20:Core/Src/main.c **** ///Половина периода мерцания в мс для каждого уровня (у�
+  21:Core/Src/main.c **** static const uint16_t blink_half_ms[BLINK_MAX_LEVEL + 1U] = { 0U, 1000U, 500U, 250U, 125U, 60U };
+  22:Core/Src/main.c **** 
+  23:Core/Src/main.c **** static uint8_t  blink_level = 0;    ///текущий уровень частоты мерцани�
+  24:Core/Src/main.c **** static uint8_t  blink_phase = 1;    ///1 - горящие светодиоды видны, 0 - по
+  25:Core/Src/main.c **** static uint32_t blink_last  = 0;    ///время последнего переключения ф�
+  26:Core/Src/main.c **** 
+  27:Core/Src/main.c **** ///Состояние одной кнопки
+  28:Core/Src/main.c **** typedef struct
+  29:Core/Src/main.c **** {
+  30:Core/Src/main.c ****     uint8_t  (*read)(void);         ///функция чтения кнопки
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 2
+
+
+  31:Core/Src/main.c ****     uint8_t  raw_last;              ///последнее "сырое" значение
+  32:Core/Src/main.c ****     uint8_t  stable;                ///устойчивое (после антидребезга) �
+  33:Core/Src/main.c ****     uint8_t  long_done;             ///уже было сработано длительное на
+  34:Core/Src/main.c ****     uint32_t t_change;              ///время последнего изменения сыро�
+  35:Core/Src/main.c ****     uint32_t t_press;               ///время начала нажатия
+  36:Core/Src/main.c ****     uint32_t t_repeat;              ///время последнего срабатывания д�
+  37:Core/Src/main.c **** } Button_t;
+  38:Core/Src/main.c **** 
+  39:Core/Src/main.c **** static Button_t btn1 = { BTN1_Pressed, 0U, 0U, 0U, 0U, 0U, 0U };
+  40:Core/Src/main.c **** static Button_t btn2 = { BTN2_Pressed, 0U, 0U, 0U, 0U, 0U, 0U };
+  41:Core/Src/main.c **** 
+  42:Core/Src/main.c **** ///Обработка кнопки без блокировки: антидребезг, корот�
+  43:Core/Src/main.c **** static uint8_t Button_Update(Button_t *b, uint32_t now)
+  44:Core/Src/main.c **** {
+  29              		.loc 1 44 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 44 1 is_stmt 0 view .LVU1
+  34 0000 38B5     		push	{r3, r4, r5, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 16
+  37              		.cfi_offset 3, -16
+  38              		.cfi_offset 4, -12
+  39              		.cfi_offset 5, -8
+  40              		.cfi_offset 14, -4
+  41 0002 0446     		mov	r4, r0
+  42 0004 0D46     		mov	r5, r1
+  45:Core/Src/main.c ****     uint8_t raw = b->read();
+  43              		.loc 1 45 5 is_stmt 1 view .LVU2
+  44              		.loc 1 45 20 is_stmt 0 view .LVU3
+  45 0006 0368     		ldr	r3, [r0]
+  46              		.loc 1 45 19 view .LVU4
+  47 0008 9847     		blx	r3
+  48              	.LVL1:
+  49              		.loc 1 45 19 view .LVU5
+  50 000a 0346     		mov	r3, r0
+  51              	.LVL2:
+  46:Core/Src/main.c **** 
+  47:Core/Src/main.c ****     if (raw != b->raw_last)                         ///значение изменилось - жд
+  52              		.loc 1 47 5 is_stmt 1 view .LVU6
+  53              		.loc 1 47 17 is_stmt 0 view .LVU7
+  54 000c 2279     		ldrb	r2, [r4, #4]	@ zero_extendqisi2
+  55              		.loc 1 47 8 view .LVU8
+  56 000e 8242     		cmp	r2, r0
+  57 0010 03D0     		beq	.L2
+  48:Core/Src/main.c ****     {
+  49:Core/Src/main.c ****         b->raw_last = raw;
+  58              		.loc 1 49 9 is_stmt 1 view .LVU9
+  59              		.loc 1 49 21 is_stmt 0 view .LVU10
+  60 0012 2071     		strb	r0, [r4, #4]
+  50:Core/Src/main.c ****         b->t_change = now;
+  61              		.loc 1 50 9 is_stmt 1 view .LVU11
+  62              		.loc 1 50 21 is_stmt 0 view .LVU12
+  63 0014 A560     		str	r5, [r4, #8]
+  51:Core/Src/main.c ****         return BTN_EVENT_NONE;
+  64              		.loc 1 51 9 is_stmt 1 view .LVU13
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 3
+
+
+  65              		.loc 1 51 16 is_stmt 0 view .LVU14
+  66 0016 0020     		movs	r0, #0
+  67              	.LVL3:
+  68              	.L3:
+  52:Core/Src/main.c ****     }
+  53:Core/Src/main.c **** 
+  54:Core/Src/main.c ****     if ((raw != b->stable) && ((now - b->t_change) >= DEBOUNCE_MS))
+  55:Core/Src/main.c ****     {
+  56:Core/Src/main.c ****         b->stable = raw;
+  57:Core/Src/main.c ****         if (raw)                                    ///кнопка нажата
+  58:Core/Src/main.c ****         {
+  59:Core/Src/main.c ****             b->t_press   = now;
+  60:Core/Src/main.c ****             b->long_done = 0U;
+  61:Core/Src/main.c ****         }
+  62:Core/Src/main.c ****         else if (!b->long_done)                     ///отпущена без длительног
+  63:Core/Src/main.c ****         {
+  64:Core/Src/main.c ****             return BTN_EVENT_SHORT;
+  65:Core/Src/main.c ****         }
+  66:Core/Src/main.c ****         return BTN_EVENT_NONE;
+  67:Core/Src/main.c ****     }
+  68:Core/Src/main.c **** 
+  69:Core/Src/main.c ****     if (b->stable)                                  ///кнопка удерживается
+  70:Core/Src/main.c ****     {
+  71:Core/Src/main.c ****         if (!b->long_done)
+  72:Core/Src/main.c ****         {
+  73:Core/Src/main.c ****             if ((now - b->t_press) >= LONG_PRESS_MS)
+  74:Core/Src/main.c ****             {
+  75:Core/Src/main.c ****                 b->long_done = 1U;
+  76:Core/Src/main.c ****                 b->t_repeat  = now;
+  77:Core/Src/main.c ****                 return BTN_EVENT_LONG;
+  78:Core/Src/main.c ****             }
+  79:Core/Src/main.c ****         }
+  80:Core/Src/main.c ****         else if ((now - b->t_repeat) >= REPEAT_MS)
+  81:Core/Src/main.c ****         {
+  82:Core/Src/main.c ****             b->t_repeat = now;
+  83:Core/Src/main.c ****             return BTN_EVENT_LONG;
+  84:Core/Src/main.c ****         }
+  85:Core/Src/main.c ****     }
+  86:Core/Src/main.c ****     return BTN_EVENT_NONE;
+  87:Core/Src/main.c **** }
+  69              		.loc 1 87 1 view .LVU15
+  70 0018 38BD     		pop	{r3, r4, r5, pc}
+  71              	.LVL4:
+  72              	.L2:
+  54:Core/Src/main.c ****     {
+  73              		.loc 1 54 5 is_stmt 1 view .LVU16
+  54:Core/Src/main.c ****     {
+  74              		.loc 1 54 18 is_stmt 0 view .LVU17
+  75 001a 6079     		ldrb	r0, [r4, #5]	@ zero_extendqisi2
+  76              	.LVL5:
+  54:Core/Src/main.c ****     {
+  77              		.loc 1 54 8 view .LVU18
+  78 001c 9842     		cmp	r0, r3
+  79 001e 0ED0     		beq	.L4
+  54:Core/Src/main.c ****     {
+  80              		.loc 1 54 40 discriminator 1 view .LVU19
+  81 0020 A268     		ldr	r2, [r4, #8]
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 4
+
+
+  54:Core/Src/main.c ****     {
+  82              		.loc 1 54 37 discriminator 1 view .LVU20
+  83 0022 AA1A     		subs	r2, r5, r2
+  54:Core/Src/main.c ****     {
+  84              		.loc 1 54 28 discriminator 1 view .LVU21
+  85 0024 1D2A     		cmp	r2, #29
+  86 0026 0AD9     		bls	.L4
+  56:Core/Src/main.c ****         if (raw)                                    ///кнопка нажата
+  87              		.loc 1 56 9 is_stmt 1 view .LVU22
+  56:Core/Src/main.c ****         if (raw)                                    ///кнопка нажата
+  88              		.loc 1 56 19 is_stmt 0 view .LVU23
+  89 0028 6371     		strb	r3, [r4, #5]
+  57:Core/Src/main.c ****         {
+  90              		.loc 1 57 9 is_stmt 1 view .LVU24
+  57:Core/Src/main.c ****         {
+  91              		.loc 1 57 12 is_stmt 0 view .LVU25
+  92 002a 1BB9     		cbnz	r3, .L11
+  62:Core/Src/main.c ****         {
+  93              		.loc 1 62 14 is_stmt 1 view .LVU26
+  62:Core/Src/main.c ****         {
+  94              		.loc 1 62 20 is_stmt 0 view .LVU27
+  95 002c A379     		ldrb	r3, [r4, #6]	@ zero_extendqisi2
+  62:Core/Src/main.c ****         {
+  96              		.loc 1 62 17 view .LVU28
+  97 002e 23B9     		cbnz	r3, .L6
+  64:Core/Src/main.c ****         }
+  98              		.loc 1 64 20 view .LVU29
+  99 0030 0120     		movs	r0, #1
+ 100 0032 F1E7     		b	.L3
+ 101              	.L11:
+  59:Core/Src/main.c ****             b->long_done = 0U;
+ 102              		.loc 1 59 13 is_stmt 1 view .LVU30
+  59:Core/Src/main.c ****             b->long_done = 0U;
+ 103              		.loc 1 59 26 is_stmt 0 view .LVU31
+ 104 0034 E560     		str	r5, [r4, #12]
+  60:Core/Src/main.c ****         }
+ 105              		.loc 1 60 13 is_stmt 1 view .LVU32
+  60:Core/Src/main.c ****         }
+ 106              		.loc 1 60 26 is_stmt 0 view .LVU33
+ 107 0036 0023     		movs	r3, #0
+ 108 0038 A371     		strb	r3, [r4, #6]
+ 109              	.L6:
+  66:Core/Src/main.c ****     }
+ 110              		.loc 1 66 9 is_stmt 1 view .LVU34
+  66:Core/Src/main.c ****     }
+ 111              		.loc 1 66 16 is_stmt 0 view .LVU35
+ 112 003a 0020     		movs	r0, #0
+ 113 003c ECE7     		b	.L3
+ 114              	.L4:
+  69:Core/Src/main.c ****     {
+ 115              		.loc 1 69 5 is_stmt 1 view .LVU36
+  69:Core/Src/main.c ****     {
+ 116              		.loc 1 69 8 is_stmt 0 view .LVU37
+ 117 003e 0028     		cmp	r0, #0
+ 118 0040 EAD0     		beq	.L3
+  71:Core/Src/main.c ****         {
+ 119              		.loc 1 71 9 is_stmt 1 view .LVU38
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 5
+
+
+  71:Core/Src/main.c ****         {
+ 120              		.loc 1 71 15 is_stmt 0 view .LVU39
+ 121 0042 A079     		ldrb	r0, [r4, #6]	@ zero_extendqisi2
+  71:Core/Src/main.c ****         {
+ 122              		.loc 1 71 12 view .LVU40
+ 123 0044 48B9     		cbnz	r0, .L7
+  73:Core/Src/main.c ****             {
+ 124              		.loc 1 73 13 is_stmt 1 view .LVU41
+  73:Core/Src/main.c ****             {
+ 125              		.loc 1 73 25 is_stmt 0 view .LVU42
+ 126 0046 E368     		ldr	r3, [r4, #12]
+  73:Core/Src/main.c ****             {
+ 127              		.loc 1 73 22 view .LVU43
+ 128 0048 EB1A     		subs	r3, r5, r3
+  73:Core/Src/main.c ****             {
+ 129              		.loc 1 73 16 view .LVU44
+ 130 004a B3F5487F 		cmp	r3, #800
+ 131 004e E3D3     		bcc	.L3
+  75:Core/Src/main.c ****                 b->t_repeat  = now;
+ 132              		.loc 1 75 17 is_stmt 1 view .LVU45
+  75:Core/Src/main.c ****                 b->t_repeat  = now;
+ 133              		.loc 1 75 30 is_stmt 0 view .LVU46
+ 134 0050 0123     		movs	r3, #1
+ 135 0052 A371     		strb	r3, [r4, #6]
+  76:Core/Src/main.c ****                 return BTN_EVENT_LONG;
+ 136              		.loc 1 76 17 is_stmt 1 view .LVU47
+  76:Core/Src/main.c ****                 return BTN_EVENT_LONG;
+ 137              		.loc 1 76 30 is_stmt 0 view .LVU48
+ 138 0054 2561     		str	r5, [r4, #16]
+  77:Core/Src/main.c ****             }
+ 139              		.loc 1 77 17 is_stmt 1 view .LVU49
+  77:Core/Src/main.c ****             }
+ 140              		.loc 1 77 24 is_stmt 0 view .LVU50
+ 141 0056 0220     		movs	r0, #2
+ 142 0058 DEE7     		b	.L3
+ 143              	.L7:
+  80:Core/Src/main.c ****         {
+ 144              		.loc 1 80 14 is_stmt 1 view .LVU51
+  80:Core/Src/main.c ****         {
+ 145              		.loc 1 80 26 is_stmt 0 view .LVU52
+ 146 005a 2369     		ldr	r3, [r4, #16]
+  80:Core/Src/main.c ****         {
+ 147              		.loc 1 80 23 view .LVU53
+ 148 005c EB1A     		subs	r3, r5, r3
+  80:Core/Src/main.c ****         {
+ 149              		.loc 1 80 17 view .LVU54
+ 150 005e B3F5C87F 		cmp	r3, #400
+ 151 0062 01D2     		bcs	.L12
+  86:Core/Src/main.c **** }
+ 152              		.loc 1 86 12 view .LVU55
+ 153 0064 0020     		movs	r0, #0
+ 154 0066 D7E7     		b	.L3
+ 155              	.L12:
+  82:Core/Src/main.c ****             return BTN_EVENT_LONG;
+ 156              		.loc 1 82 13 is_stmt 1 view .LVU56
+  82:Core/Src/main.c ****             return BTN_EVENT_LONG;
+ 157              		.loc 1 82 25 is_stmt 0 view .LVU57
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 6
+
+
+ 158 0068 2561     		str	r5, [r4, #16]
+  83:Core/Src/main.c ****         }
+ 159              		.loc 1 83 13 is_stmt 1 view .LVU58
+  83:Core/Src/main.c ****         }
+ 160              		.loc 1 83 20 is_stmt 0 view .LVU59
+ 161 006a 0220     		movs	r0, #2
+ 162 006c D4E7     		b	.L3
+ 163              		.cfi_endproc
+ 164              	.LFE130:
+ 166              		.section	.text.Blink_FreqUp,"ax",%progbits
+ 167              		.align	1
+ 168              		.syntax unified
+ 169              		.thumb
+ 170              		.thumb_func
+ 172              	Blink_FreqUp:
+ 173              	.LVL6:
+ 174              	.LFB132:
+  88:Core/Src/main.c **** 
+  89:Core/Src/main.c **** ///Применить текущую фазу мерцания ко всем горящим све�
+  90:Core/Src/main.c **** static void Blink_Apply(void)
+  91:Core/Src/main.c **** {
+  92:Core/Src/main.c ****     uint8_t i;
+  93:Core/Src/main.c ****     for (i = 0U; i < led_count; i++)
+  94:Core/Src/main.c ****     {
+  95:Core/Src/main.c ****         LED_Set(i, blink_phase);
+  96:Core/Src/main.c ****     }
+  97:Core/Src/main.c **** }
+  98:Core/Src/main.c **** 
+  99:Core/Src/main.c **** ///Увеличить частоту мерцания горящих светодиодов
+ 100:Core/Src/main.c **** static void Blink_FreqUp(uint32_t now)
+ 101:Core/Src/main.c **** {
+ 175              		.loc 1 101 1 is_stmt 1 view -0
+ 176              		.cfi_startproc
+ 177              		@ args = 0, pretend = 0, frame = 0
+ 178              		@ frame_needed = 0, uses_anonymous_args = 0
+ 179              		@ link register save eliminated.
+ 102:Core/Src/main.c ****     if (blink_level < BLINK_MAX_LEVEL)
+ 180              		.loc 1 102 5 view .LVU61
+ 181              		.loc 1 102 21 is_stmt 0 view .LVU62
+ 182 0000 044B     		ldr	r3, .L15
+ 183 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 184              		.loc 1 102 8 view .LVU63
+ 185 0004 042B     		cmp	r3, #4
+ 186 0006 04D8     		bhi	.L13
+ 103:Core/Src/main.c ****     {
+ 104:Core/Src/main.c ****         blink_level++;
+ 187              		.loc 1 104 9 is_stmt 1 view .LVU64
+ 188              		.loc 1 104 20 is_stmt 0 view .LVU65
+ 189 0008 0133     		adds	r3, r3, #1
+ 190 000a 024A     		ldr	r2, .L15
+ 191 000c 1370     		strb	r3, [r2]
+ 105:Core/Src/main.c ****         blink_last = now;
+ 192              		.loc 1 105 9 is_stmt 1 view .LVU66
+ 193              		.loc 1 105 20 is_stmt 0 view .LVU67
+ 194 000e 024B     		ldr	r3, .L15+4
+ 195 0010 1860     		str	r0, [r3]
+ 196              	.L13:
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 7
+
+
+ 106:Core/Src/main.c ****     }
+ 107:Core/Src/main.c **** }
+ 197              		.loc 1 107 1 view .LVU68
+ 198 0012 7047     		bx	lr
+ 199              	.L16:
+ 200              		.align	2
+ 201              	.L15:
+ 202 0014 00000000 		.word	blink_level
+ 203 0018 00000000 		.word	blink_last
+ 204              		.cfi_endproc
+ 205              	.LFE132:
+ 207              		.section	.text.Blink_FreqDown,"ax",%progbits
+ 208              		.align	1
+ 209              		.syntax unified
+ 210              		.thumb
+ 211              		.thumb_func
+ 213              	Blink_FreqDown:
+ 214              	.LVL7:
+ 215              	.LFB133:
+ 108:Core/Src/main.c **** 
+ 109:Core/Src/main.c **** ///Уменьшить частоту мерцания горящих светодиодов (на �
+ 110:Core/Src/main.c **** static void Blink_FreqDown(uint32_t now)
+ 111:Core/Src/main.c **** {
+ 216              		.loc 1 111 1 is_stmt 1 view -0
+ 217              		.cfi_startproc
+ 218              		@ args = 0, pretend = 0, frame = 0
+ 219              		@ frame_needed = 0, uses_anonymous_args = 0
+ 220              		@ link register save eliminated.
+ 112:Core/Src/main.c ****     if (blink_level > 0U)
+ 221              		.loc 1 112 5 view .LVU70
+ 222              		.loc 1 112 21 is_stmt 0 view .LVU71
+ 223 0000 044B     		ldr	r3, .L19
+ 224 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 225              		.loc 1 112 8 view .LVU72
+ 226 0004 23B1     		cbz	r3, .L17
+ 113:Core/Src/main.c ****     {
+ 114:Core/Src/main.c ****         blink_level--;
+ 227              		.loc 1 114 9 is_stmt 1 view .LVU73
+ 228              		.loc 1 114 20 is_stmt 0 view .LVU74
+ 229 0006 013B     		subs	r3, r3, #1
+ 230 0008 024A     		ldr	r2, .L19
+ 231 000a 1370     		strb	r3, [r2]
+ 115:Core/Src/main.c ****         blink_last = now;
+ 232              		.loc 1 115 9 is_stmt 1 view .LVU75
+ 233              		.loc 1 115 20 is_stmt 0 view .LVU76
+ 234 000c 024B     		ldr	r3, .L19+4
+ 235 000e 1860     		str	r0, [r3]
+ 236              	.L17:
+ 116:Core/Src/main.c ****     }
+ 117:Core/Src/main.c **** }
+ 237              		.loc 1 117 1 view .LVU77
+ 238 0010 7047     		bx	lr
+ 239              	.L20:
+ 240 0012 00BF     		.align	2
+ 241              	.L19:
+ 242 0014 00000000 		.word	blink_level
+ 243 0018 00000000 		.word	blink_last
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 8
+
+
+ 244              		.cfi_endproc
+ 245              	.LFE133:
+ 247              		.section	.text.Blink_Apply,"ax",%progbits
+ 248              		.align	1
+ 249              		.syntax unified
+ 250              		.thumb
+ 251              		.thumb_func
+ 253              	Blink_Apply:
+ 254              	.LFB131:
+  91:Core/Src/main.c ****     uint8_t i;
+ 255              		.loc 1 91 1 is_stmt 1 view -0
+ 256              		.cfi_startproc
+ 257              		@ args = 0, pretend = 0, frame = 0
+ 258              		@ frame_needed = 0, uses_anonymous_args = 0
+ 259 0000 10B5     		push	{r4, lr}
+ 260              	.LCFI1:
+ 261              		.cfi_def_cfa_offset 8
+ 262              		.cfi_offset 4, -8
+ 263              		.cfi_offset 14, -4
+  92:Core/Src/main.c ****     for (i = 0U; i < led_count; i++)
+ 264              		.loc 1 92 5 view .LVU79
+  93:Core/Src/main.c ****     {
+ 265              		.loc 1 93 5 view .LVU80
+ 266              	.LVL8:
+  93:Core/Src/main.c ****     {
+ 267              		.loc 1 93 12 is_stmt 0 view .LVU81
+ 268 0002 0024     		movs	r4, #0
+  93:Core/Src/main.c ****     {
+ 269              		.loc 1 93 5 view .LVU82
+ 270 0004 06E0     		b	.L22
+ 271              	.LVL9:
+ 272              	.L23:
+  95:Core/Src/main.c ****     }
+ 273              		.loc 1 95 9 is_stmt 1 view .LVU83
+ 274 0006 064B     		ldr	r3, .L25
+ 275 0008 1978     		ldrb	r1, [r3]	@ zero_extendqisi2
+ 276 000a 2046     		mov	r0, r4
+ 277 000c FFF7FEFF 		bl	LED_Set
+ 278              	.LVL10:
+  93:Core/Src/main.c ****     {
+ 279              		.loc 1 93 34 discriminator 3 view .LVU84
+ 280 0010 0134     		adds	r4, r4, #1
+ 281              	.LVL11:
+  93:Core/Src/main.c ****     {
+ 282              		.loc 1 93 34 is_stmt 0 discriminator 3 view .LVU85
+ 283 0012 E4B2     		uxtb	r4, r4
+ 284              	.LVL12:
+ 285              	.L22:
+  93:Core/Src/main.c ****     {
+ 286              		.loc 1 93 20 is_stmt 1 discriminator 1 view .LVU86
+ 287 0014 034B     		ldr	r3, .L25+4
+ 288 0016 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 289 0018 A342     		cmp	r3, r4
+ 290 001a F4D8     		bhi	.L23
+  97:Core/Src/main.c **** 
+ 291              		.loc 1 97 1 is_stmt 0 view .LVU87
+ 292 001c 10BD     		pop	{r4, pc}
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 9
+
+
+ 293              	.LVL13:
+ 294              	.L26:
+  97:Core/Src/main.c **** 
+ 295              		.loc 1 97 1 view .LVU88
+ 296 001e 00BF     		.align	2
+ 297              	.L25:
+ 298 0020 00000000 		.word	blink_phase
+ 299 0024 00000000 		.word	led_count
+ 300              		.cfi_endproc
+ 301              	.LFE131:
+ 303              		.section	.text.Blink_Update,"ax",%progbits
+ 304              		.align	1
+ 305              		.syntax unified
+ 306              		.thumb
+ 307              		.thumb_func
+ 309              	Blink_Update:
+ 310              	.LVL14:
+ 311              	.LFB134:
+ 118:Core/Src/main.c **** 
+ 119:Core/Src/main.c **** ///Периодическое обновление мерцания
+ 120:Core/Src/main.c **** static void Blink_Update(uint32_t now)
+ 121:Core/Src/main.c **** {
+ 312              		.loc 1 121 1 is_stmt 1 view -0
+ 313              		.cfi_startproc
+ 314              		@ args = 0, pretend = 0, frame = 0
+ 315              		@ frame_needed = 0, uses_anonymous_args = 0
+ 316              		.loc 1 121 1 is_stmt 0 view .LVU90
+ 317 0000 08B5     		push	{r3, lr}
+ 318              	.LCFI2:
+ 319              		.cfi_def_cfa_offset 8
+ 320              		.cfi_offset 3, -8
+ 321              		.cfi_offset 14, -4
+ 122:Core/Src/main.c ****     if (blink_level == 0U)                          ///мерцание выключено - све
+ 322              		.loc 1 122 5 is_stmt 1 view .LVU91
+ 323              		.loc 1 122 21 is_stmt 0 view .LVU92
+ 324 0002 104B     		ldr	r3, .L34
+ 325 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 326              		.loc 1 122 8 view .LVU93
+ 327 0006 43B1     		cbz	r3, .L32
+ 123:Core/Src/main.c ****     {
+ 124:Core/Src/main.c ****         if (!blink_phase)
+ 125:Core/Src/main.c ****         {
+ 126:Core/Src/main.c ****             blink_phase = 1U;
+ 127:Core/Src/main.c ****             Blink_Apply();
+ 128:Core/Src/main.c ****         }
+ 129:Core/Src/main.c ****         return;
+ 130:Core/Src/main.c ****     }
+ 131:Core/Src/main.c **** 
+ 132:Core/Src/main.c ****     if ((now - blink_last) >= blink_half_ms[blink_level])
+ 328              		.loc 1 132 5 is_stmt 1 view .LVU94
+ 329              		.loc 1 132 14 is_stmt 0 view .LVU95
+ 330 0008 0F4A     		ldr	r2, .L34+4
+ 331 000a 1268     		ldr	r2, [r2]
+ 332 000c 821A     		subs	r2, r0, r2
+ 333              		.loc 1 132 44 view .LVU96
+ 334 000e 0F49     		ldr	r1, .L34+8
+ 335 0010 31F81330 		ldrh	r3, [r1, r3, lsl #1]
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 10
+
+
+ 336              		.loc 1 132 8 view .LVU97
+ 337 0014 9A42     		cmp	r2, r3
+ 338 0016 0AD2     		bcs	.L33
+ 339              	.LVL15:
+ 340              	.L27:
+ 133:Core/Src/main.c ****     {
+ 134:Core/Src/main.c ****         blink_last  = now;
+ 135:Core/Src/main.c ****         blink_phase = blink_phase ? 0U : 1U;
+ 136:Core/Src/main.c ****         Blink_Apply();
+ 137:Core/Src/main.c ****     }
+ 138:Core/Src/main.c **** }
+ 341              		.loc 1 138 1 view .LVU98
+ 342 0018 08BD     		pop	{r3, pc}
+ 343              	.LVL16:
+ 344              	.L32:
+ 124:Core/Src/main.c ****         {
+ 345              		.loc 1 124 9 is_stmt 1 view .LVU99
+ 124:Core/Src/main.c ****         {
+ 346              		.loc 1 124 13 is_stmt 0 view .LVU100
+ 347 001a 0D4B     		ldr	r3, .L34+12
+ 348 001c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 124:Core/Src/main.c ****         {
+ 349              		.loc 1 124 12 view .LVU101
+ 350 001e 002B     		cmp	r3, #0
+ 351 0020 FAD1     		bne	.L27
+ 126:Core/Src/main.c ****             Blink_Apply();
+ 352              		.loc 1 126 13 is_stmt 1 view .LVU102
+ 126:Core/Src/main.c ****             Blink_Apply();
+ 353              		.loc 1 126 25 is_stmt 0 view .LVU103
+ 354 0022 0B4B     		ldr	r3, .L34+12
+ 355 0024 0122     		movs	r2, #1
+ 356 0026 1A70     		strb	r2, [r3]
+ 127:Core/Src/main.c ****         }
+ 357              		.loc 1 127 13 is_stmt 1 view .LVU104
+ 358 0028 FFF7FEFF 		bl	Blink_Apply
+ 359              	.LVL17:
+ 129:Core/Src/main.c ****     }
+ 360              		.loc 1 129 9 view .LVU105
+ 361 002c F4E7     		b	.L27
+ 362              	.LVL18:
+ 363              	.L33:
+ 134:Core/Src/main.c ****         blink_phase = blink_phase ? 0U : 1U;
+ 364              		.loc 1 134 9 view .LVU106
+ 134:Core/Src/main.c ****         blink_phase = blink_phase ? 0U : 1U;
+ 365              		.loc 1 134 21 is_stmt 0 view .LVU107
+ 366 002e 064B     		ldr	r3, .L34+4
+ 367 0030 1860     		str	r0, [r3]
+ 135:Core/Src/main.c ****         Blink_Apply();
+ 368              		.loc 1 135 9 is_stmt 1 view .LVU108
+ 135:Core/Src/main.c ****         Blink_Apply();
+ 369              		.loc 1 135 40 is_stmt 0 view .LVU109
+ 370 0032 074A     		ldr	r2, .L34+12
+ 371 0034 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 372 0036 B3FA83F3 		clz	r3, r3
+ 373 003a 5B09     		lsrs	r3, r3, #5
+ 135:Core/Src/main.c ****         Blink_Apply();
+ 374              		.loc 1 135 21 view .LVU110
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 11
+
+
+ 375 003c 1370     		strb	r3, [r2]
+ 136:Core/Src/main.c ****     }
+ 376              		.loc 1 136 9 is_stmt 1 view .LVU111
+ 377 003e FFF7FEFF 		bl	Blink_Apply
+ 378              	.LVL19:
+ 136:Core/Src/main.c ****     }
+ 379              		.loc 1 136 9 is_stmt 0 view .LVU112
+ 380 0042 E9E7     		b	.L27
+ 381              	.L35:
+ 382              		.align	2
+ 383              	.L34:
+ 384 0044 00000000 		.word	blink_level
+ 385 0048 00000000 		.word	blink_last
+ 386 004c 00000000 		.word	blink_half_ms
+ 387 0050 00000000 		.word	blink_phase
+ 388              		.cfi_endproc
+ 389              	.LFE134:
+ 391              		.section	.text.main,"ax",%progbits
+ 392              		.align	1
+ 393              		.global	main
+ 394              		.syntax unified
+ 395              		.thumb
+ 396              		.thumb_func
+ 398              	main:
+ 399              	.LFB135:
+ 139:Core/Src/main.c **** 
+ 140:Core/Src/main.c **** int main(void)
+ 141:Core/Src/main.c **** {
+ 400              		.loc 1 141 1 is_stmt 1 view -0
+ 401              		.cfi_startproc
+ 402              		@ args = 0, pretend = 0, frame = 0
+ 403              		@ frame_needed = 0, uses_anonymous_args = 0
+ 404 0000 10B5     		push	{r4, lr}
+ 405              	.LCFI3:
+ 406              		.cfi_def_cfa_offset 8
+ 407              		.cfi_offset 4, -8
+ 408              		.cfi_offset 14, -4
+ 142:Core/Src/main.c ****     uint8_t  ev;
+ 409              		.loc 1 142 5 view .LVU114
+ 143:Core/Src/main.c ****     uint32_t now;
+ 410              		.loc 1 143 5 view .LVU115
+ 144:Core/Src/main.c **** 
+ 145:Core/Src/main.c ****     GPIO_Ini();
+ 411              		.loc 1 145 5 view .LVU116
+ 412 0002 FFF7FEFF 		bl	GPIO_Ini
+ 413              	.LVL20:
+ 414 0006 27E0     		b	.L43
+ 415              	.LVL21:
+ 416              	.L46:
+ 146:Core/Src/main.c **** 
+ 147:Core/Src/main.c ****     while (1)
+ 148:Core/Src/main.c ****     {
+ 149:Core/Src/main.c ****         now = Millis();
+ 150:Core/Src/main.c **** 
+ 151:Core/Src/main.c ****         ///Кнопка 1 (PG0)
+ 152:Core/Src/main.c ****         ev = Button_Update(&btn1, now);
+ 153:Core/Src/main.c ****         if (ev == BTN_EVENT_SHORT)
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 12
+
+
+ 154:Core/Src/main.c ****         {
+ 155:Core/Src/main.c ****             if (btn_mode == MODE_ON)
+ 417              		.loc 1 155 13 view .LVU117
+ 418              		.loc 1 155 26 is_stmt 0 view .LVU118
+ 419 0008 1F4B     		ldr	r3, .L49
+ 420 000a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 421              		.loc 1 155 16 view .LVU119
+ 422 000c 63B9     		cbnz	r3, .L38
+ 156:Core/Src/main.c ****             {
+ 157:Core/Src/main.c ****                 if (led_count < LED_COUNT)          ///все включены - процесс о�
+ 423              		.loc 1 157 17 is_stmt 1 view .LVU120
+ 424              		.loc 1 157 31 is_stmt 0 view .LVU121
+ 425 000e 1F4B     		ldr	r3, .L49+4
+ 426 0010 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 427              	.LVL22:
+ 428              		.loc 1 157 20 view .LVU122
+ 429 0012 0228     		cmp	r0, #2
+ 430 0014 2BD8     		bhi	.L39
+ 158:Core/Src/main.c ****                 {
+ 159:Core/Src/main.c ****                     LED_Set(led_count, blink_phase);
+ 431              		.loc 1 159 21 is_stmt 1 view .LVU123
+ 432 0016 1E4B     		ldr	r3, .L49+8
+ 433 0018 1978     		ldrb	r1, [r3]	@ zero_extendqisi2
+ 434 001a FFF7FEFF 		bl	LED_Set
+ 435              	.LVL23:
+ 160:Core/Src/main.c ****                     led_count++;
+ 436              		.loc 1 160 21 view .LVU124
+ 437              		.loc 1 160 30 is_stmt 0 view .LVU125
+ 438 001e 1B4A     		ldr	r2, .L49+4
+ 439 0020 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 440 0022 0133     		adds	r3, r3, #1
+ 441 0024 1370     		strb	r3, [r2]
+ 442 0026 22E0     		b	.L39
+ 443              	.LVL24:
+ 444              	.L38:
+ 161:Core/Src/main.c ****                 }
+ 162:Core/Src/main.c ****             }
+ 163:Core/Src/main.c ****             else
+ 164:Core/Src/main.c ****             {
+ 165:Core/Src/main.c ****                 if (led_count > 0U)                 ///все выключены - процесс �
+ 445              		.loc 1 165 17 is_stmt 1 view .LVU126
+ 446              		.loc 1 165 31 is_stmt 0 view .LVU127
+ 447 0028 184B     		ldr	r3, .L49+4
+ 448 002a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 449              		.loc 1 165 20 view .LVU128
+ 450 002c FBB1     		cbz	r3, .L39
+ 166:Core/Src/main.c ****                 {
+ 167:Core/Src/main.c ****                     led_count--;
+ 451              		.loc 1 167 21 is_stmt 1 view .LVU129
+ 452              		.loc 1 167 30 is_stmt 0 view .LVU130
+ 453 002e 013B     		subs	r3, r3, #1
+ 454 0030 D8B2     		uxtb	r0, r3
+ 455              	.LVL25:
+ 456              		.loc 1 167 30 view .LVU131
+ 457 0032 164B     		ldr	r3, .L49+4
+ 458 0034 1870     		strb	r0, [r3]
+ 168:Core/Src/main.c ****                     LED_Set(led_count, LED_OFF);
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 13
+
+
+ 459              		.loc 1 168 21 is_stmt 1 view .LVU132
+ 460 0036 0021     		movs	r1, #0
+ 461 0038 FFF7FEFF 		bl	LED_Set
+ 462              	.LVL26:
+ 463 003c 17E0     		b	.L39
+ 464              	.LVL27:
+ 465              	.L47:
+ 169:Core/Src/main.c ****                 }
+ 170:Core/Src/main.c ****             }
+ 171:Core/Src/main.c ****         }
+ 172:Core/Src/main.c ****         else if (ev == BTN_EVENT_LONG)
+ 173:Core/Src/main.c ****         {
+ 174:Core/Src/main.c ****             Blink_FreqUp(now);                      ///долгое нажатие PG0 - часто
+ 466              		.loc 1 174 13 view .LVU133
+ 467 003e 2046     		mov	r0, r4
+ 468              	.LVL28:
+ 469              		.loc 1 174 13 is_stmt 0 view .LVU134
+ 470 0040 FFF7FEFF 		bl	Blink_FreqUp
+ 471              	.LVL29:
+ 472 0044 13E0     		b	.L39
+ 473              	.LVL30:
+ 474              	.L48:
+ 175:Core/Src/main.c ****         }
+ 176:Core/Src/main.c **** 
+ 177:Core/Src/main.c ****         ///Кнопка 2 (PC13)
+ 178:Core/Src/main.c ****         ev = Button_Update(&btn2, now);
+ 179:Core/Src/main.c ****         if (ev == BTN_EVENT_SHORT)
+ 180:Core/Src/main.c ****         {
+ 181:Core/Src/main.c ****             btn_mode = (btn_mode == MODE_ON) ? MODE_OFF : MODE_ON;
+ 475              		.loc 1 181 13 is_stmt 1 view .LVU135
+ 476              		.loc 1 181 34 is_stmt 0 view .LVU136
+ 477 0046 104B     		ldr	r3, .L49
+ 478 0048 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 479              		.loc 1 181 22 view .LVU137
+ 480 004a 03B1     		cbz	r3, .L41
+ 481              		.loc 1 181 22 discriminator 2 view .LVU138
+ 482 004c 0020     		movs	r0, #0
+ 483              	.LVL31:
+ 484              	.L41:
+ 485              		.loc 1 181 22 discriminator 4 view .LVU139
+ 486 004e 0E4B     		ldr	r3, .L49
+ 487 0050 1870     		strb	r0, [r3]
+ 488              	.L42:
+ 182:Core/Src/main.c ****         }
+ 183:Core/Src/main.c ****         else if (ev == BTN_EVENT_LONG)
+ 184:Core/Src/main.c ****         {
+ 185:Core/Src/main.c ****             Blink_FreqDown(now);                    ///долгое нажатие PC13 - част�
+ 186:Core/Src/main.c ****         }
+ 187:Core/Src/main.c **** 
+ 188:Core/Src/main.c ****         Blink_Update(now);
+ 489              		.loc 1 188 9 is_stmt 1 view .LVU140
+ 490 0052 2046     		mov	r0, r4
+ 491 0054 FFF7FEFF 		bl	Blink_Update
+ 492              	.LVL32:
+ 147:Core/Src/main.c ****     {
+ 493              		.loc 1 147 11 view .LVU141
+ 494              	.L43:
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 14
+
+
+ 147:Core/Src/main.c ****     {
+ 495              		.loc 1 147 5 view .LVU142
+ 149:Core/Src/main.c **** 
+ 496              		.loc 1 149 9 view .LVU143
+ 149:Core/Src/main.c **** 
+ 497              		.loc 1 149 15 is_stmt 0 view .LVU144
+ 498 0058 FFF7FEFF 		bl	Millis
+ 499              	.LVL33:
+ 500 005c 0446     		mov	r4, r0
+ 501              	.LVL34:
+ 152:Core/Src/main.c ****         if (ev == BTN_EVENT_SHORT)
+ 502              		.loc 1 152 9 is_stmt 1 view .LVU145
+ 152:Core/Src/main.c ****         if (ev == BTN_EVENT_SHORT)
+ 503              		.loc 1 152 14 is_stmt 0 view .LVU146
+ 504 005e 0146     		mov	r1, r0
+ 505 0060 0C48     		ldr	r0, .L49+12
+ 506              	.LVL35:
+ 152:Core/Src/main.c ****         if (ev == BTN_EVENT_SHORT)
+ 507              		.loc 1 152 14 view .LVU147
+ 508 0062 FFF7FEFF 		bl	Button_Update
+ 509              	.LVL36:
+ 153:Core/Src/main.c ****         {
+ 510              		.loc 1 153 9 is_stmt 1 view .LVU148
+ 153:Core/Src/main.c ****         {
+ 511              		.loc 1 153 12 is_stmt 0 view .LVU149
+ 512 0066 0128     		cmp	r0, #1
+ 513 0068 CED0     		beq	.L46
+ 172:Core/Src/main.c ****         {
+ 514              		.loc 1 172 14 is_stmt 1 view .LVU150
+ 172:Core/Src/main.c ****         {
+ 515              		.loc 1 172 17 is_stmt 0 view .LVU151
+ 516 006a 0228     		cmp	r0, #2
+ 517 006c E7D0     		beq	.L47
+ 518              	.LVL37:
+ 519              	.L39:
+ 178:Core/Src/main.c ****         if (ev == BTN_EVENT_SHORT)
+ 520              		.loc 1 178 9 is_stmt 1 view .LVU152
+ 178:Core/Src/main.c ****         if (ev == BTN_EVENT_SHORT)
+ 521              		.loc 1 178 14 is_stmt 0 view .LVU153
+ 522 006e 2146     		mov	r1, r4
+ 523 0070 0948     		ldr	r0, .L49+16
+ 524 0072 FFF7FEFF 		bl	Button_Update
+ 525              	.LVL38:
+ 179:Core/Src/main.c ****         {
+ 526              		.loc 1 179 9 is_stmt 1 view .LVU154
+ 179:Core/Src/main.c ****         {
+ 527              		.loc 1 179 12 is_stmt 0 view .LVU155
+ 528 0076 0128     		cmp	r0, #1
+ 529 0078 E5D0     		beq	.L48
+ 183:Core/Src/main.c ****         {
+ 530              		.loc 1 183 14 is_stmt 1 view .LVU156
+ 183:Core/Src/main.c ****         {
+ 531              		.loc 1 183 17 is_stmt 0 view .LVU157
+ 532 007a 0228     		cmp	r0, #2
+ 533 007c E9D1     		bne	.L42
+ 185:Core/Src/main.c ****         }
+ 534              		.loc 1 185 13 is_stmt 1 view .LVU158
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 15
+
+
+ 535 007e 2046     		mov	r0, r4
+ 536              	.LVL39:
+ 185:Core/Src/main.c ****         }
+ 537              		.loc 1 185 13 is_stmt 0 view .LVU159
+ 538 0080 FFF7FEFF 		bl	Blink_FreqDown
+ 539              	.LVL40:
+ 540 0084 E5E7     		b	.L42
+ 541              	.L50:
+ 542 0086 00BF     		.align	2
+ 543              	.L49:
+ 544 0088 00000000 		.word	btn_mode
+ 545 008c 00000000 		.word	led_count
+ 546 0090 00000000 		.word	blink_phase
+ 547 0094 00000000 		.word	btn1
+ 548 0098 00000000 		.word	btn2
+ 549              		.cfi_endproc
+ 550              	.LFE135:
+ 552              		.section	.data.btn2,"aw"
+ 553              		.align	2
+ 556              	btn2:
+ 557 0000 00000000 		.word	BTN2_Pressed
+ 558 0004 00       		.byte	0
+ 559 0005 00       		.byte	0
+ 560 0006 00       		.byte	0
+ 561 0007 00       		.space	1
+ 562 0008 00000000 		.word	0
+ 563 000c 00000000 		.word	0
+ 564 0010 00000000 		.word	0
+ 565              		.section	.data.btn1,"aw"
+ 566              		.align	2
+ 569              	btn1:
+ 570 0000 00000000 		.word	BTN1_Pressed
+ 571 0004 00       		.byte	0
+ 572 0005 00       		.byte	0
+ 573 0006 00       		.byte	0
+ 574 0007 00       		.space	1
+ 575 0008 00000000 		.word	0
+ 576 000c 00000000 		.word	0
+ 577 0010 00000000 		.word	0
+ 578              		.section	.bss.blink_last,"aw",%nobits
+ 579              		.align	2
+ 582              	blink_last:
+ 583 0000 00000000 		.space	4
+ 584              		.section	.data.blink_phase,"aw"
+ 587              	blink_phase:
+ 588 0000 01       		.byte	1
+ 589              		.section	.bss.blink_level,"aw",%nobits
+ 592              	blink_level:
+ 593 0000 00       		.space	1
+ 594              		.section	.rodata.blink_half_ms,"a"
+ 595              		.align	2
+ 598              	blink_half_ms:
+ 599 0000 0000     		.short	0
+ 600 0002 E803     		.short	1000
+ 601 0004 F401     		.short	500
+ 602 0006 FA00     		.short	250
+ 603 0008 7D00     		.short	125
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 16
+
+
+ 604 000a 3C00     		.short	60
+ 605              		.global	btn_mode
+ 606              		.section	.bss.btn_mode,"aw",%nobits
+ 609              	btn_mode:
+ 610 0000 00       		.space	1
+ 611              		.global	led_count
+ 612              		.section	.bss.led_count,"aw",%nobits
+ 615              	led_count:
+ 616 0000 00       		.space	1
+ 617              		.text
+ 618              	.Letext0:
+ 619              		.file 2 "C:/Tools/GCC/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_ty
+ 620              		.file 3 "C:/Tools/GCC/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 621              		.file 4 "Core/Inc/init.h"
+ARM GAS  C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s 			page 17
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:21     .text.Button_Update:00000000 $t
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:26     .text.Button_Update:00000000 Button_Update
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:167    .text.Blink_FreqUp:00000000 $t
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:172    .text.Blink_FreqUp:00000000 Blink_FreqUp
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:202    .text.Blink_FreqUp:00000014 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:592    .bss.blink_level:00000000 blink_level
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:582    .bss.blink_last:00000000 blink_last
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:208    .text.Blink_FreqDown:00000000 $t
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:213    .text.Blink_FreqDown:00000000 Blink_FreqDown
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:242    .text.Blink_FreqDown:00000014 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:248    .text.Blink_Apply:00000000 $t
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:253    .text.Blink_Apply:00000000 Blink_Apply
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:298    .text.Blink_Apply:00000020 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:587    .data.blink_phase:00000000 blink_phase
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:615    .bss.led_count:00000000 led_count
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:304    .text.Blink_Update:00000000 $t
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:309    .text.Blink_Update:00000000 Blink_Update
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:384    .text.Blink_Update:00000044 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:598    .rodata.blink_half_ms:00000000 blink_half_ms
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:392    .text.main:00000000 $t
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:398    .text.main:00000000 main
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:544    .text.main:00000088 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:609    .bss.btn_mode:00000000 btn_mode
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:569    .data.btn1:00000000 btn1
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:556    .data.btn2:00000000 btn2
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:553    .data.btn2:00000000 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:566    .data.btn1:00000000 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:579    .bss.blink_last:00000000 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:593    .bss.blink_level:00000000 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:595    .rodata.blink_half_ms:00000000 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:610    .bss.btn_mode:00000000 $d
+C:\Users\galae\AppData\Local\Temp\ccFRUmgl.s:616    .bss.led_count:00000000 $d
+
+UNDEFINED SYMBOLS
+LED_Set
+GPIO_Ini
+Millis
+BTN2_Pressed
+BTN1_Pressed
