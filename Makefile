@@ -16,8 +16,8 @@
 ######################################
 # target
 ######################################
-TARGET_SERIES = STM32F429
-TARGET_VERSION = ZI
+TARGET_SERIES = STM32F407
+TARGET_VERSION = VE
 
 ######################################
 # building variables
@@ -148,11 +148,13 @@ endif
 # source
 ######################################
 # C sources
-C_SOURCES =  \
+C_SOURCES = \
 $(SYS) \
-Core/src/main.c \
-Core/src/init.c \
-# Core/src/it_handlers.c \
+Core/Src/main.c \
+Core/Src/it_handlers.c \
+Core/Src/init.c \
+Core/Src/periph.c \
+Core/Src/gate.c
 
 # ASM sources
 ASM_SOURCES =  \
@@ -248,10 +250,21 @@ all: $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).elf $(BUILD_DIR)/$(TARGET_SE
 #######################################
 # list of objects
 OBJECTS = $(addprefix $(BUILD_DIR)/,$(notdir $(C_SOURCES:.c=.o)))
-vpath %.c $(sort $(dir $(C_SOURCES)))
-# list of ASM program objects
 OBJECTS += $(addprefix $(BUILD_DIR)/,$(notdir $(ASM_SOURCES:.s=.o)))
-vpath %.s $(sort $(dir $(ASM_SOURCES)))
+
+define COMPILE_C
+$(BUILD_DIR)/$(notdir $(1:.c=.o)): $(1) Makefile | $(BUILD_DIR)
+	$$(CC) -c $$(CFLAGS) -Wa,-a,-ad,-alms=$(BUILD_DIR)/$(notdir $(1:.c=.lst)) $$< -o $$@
+endef
+
+define COMPILE_S
+$(BUILD_DIR)/$(notdir $(1:.s=.o)): $(1) Makefile | $(BUILD_DIR)
+	$$(AS) -c $$(CFLAGS) $$< -o $$@
+endef
+
+$(foreach src,$(C_SOURCES),$(eval $(call COMPILE_C,$(src))))
+$(foreach src,$(ASM_SOURCES),$(eval $(call COMPILE_S,$(src))))
+
 
 $(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR) 
 	$(CC) -c $(CFLAGS) -Wa,-a,-ad,-alms=$(BUILD_DIR)/$(notdir $(<:.c=.lst)) $< -o $@
