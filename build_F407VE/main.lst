@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s 			page 1
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -37,223 +37,283 @@ ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s 			page 1
   30              		.cfi_startproc
   31              		@ args = 0, pretend = 0, frame = 0
   32              		@ frame_needed = 0, uses_anonymous_args = 0
-  33 0000 10B5     		push	{r4, lr}
+  33 0000 70B5     		push	{r4, r5, r6, lr}
   34              	.LCFI0:
-  35              		.cfi_def_cfa_offset 8
-  36              		.cfi_offset 4, -8
-  37              		.cfi_offset 14, -4
+  35              		.cfi_def_cfa_offset 16
+  36              		.cfi_offset 4, -16
+  37              		.cfi_offset 5, -12
+  38              		.cfi_offset 6, -8
+  39              		.cfi_offset 14, -4
    6:Core/Src/main.c ****     RCC_Init();
-  38              		.loc 1 6 5 view .LVU1
-  39 0002 FFF7FEFF 		bl	RCC_Init
-  40              	.LVL0:
+  40              		.loc 1 6 5 view .LVU1
+  41 0002 FFF7FEFF 		bl	RCC_Init
+  42              	.LVL0:
    7:Core/Src/main.c ****     GPIO_Init();
-  41              		.loc 1 7 5 view .LVU2
-  42 0006 FFF7FEFF 		bl	GPIO_Init
-  43              	.LVL1:
+  43              		.loc 1 7 5 view .LVU2
+  44 0006 FFF7FEFF 		bl	GPIO_Init
+  45              	.LVL1:
    8:Core/Src/main.c ****     TIM6_Init();
-  44              		.loc 1 8 5 view .LVU3
-  45 000a FFF7FEFF 		bl	TIM6_Init
-  46              	.LVL2:
+  46              		.loc 1 8 5 view .LVU3
+  47 000a FFF7FEFF 		bl	TIM6_Init
+  48              	.LVL2:
    9:Core/Src/main.c ****     TIM1_Init();
-  47              		.loc 1 9 5 view .LVU4
-  48 000e FFF7FEFF 		bl	TIM1_Init
-  49              	.LVL3:
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s 			page 2
+  49              		.loc 1 9 5 view .LVU4
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s 			page 2
 
 
-  10:Core/Src/main.c **** 
-  11:Core/Src/main.c ****     // На старте ставим ворота в закрытое положение (0°)
-  12:Core/Src/main.c ****     Servo_SetAngle(SERVO_ANGLE_CLOSED);
-  50              		.loc 1 12 5 view .LVU5
-  51 0012 0020     		movs	r0, #0
-  52 0014 FFF7FEFF 		bl	Servo_SetAngle
-  53              	.LVL4:
-  13:Core/Src/main.c **** 
-  14:Core/Src/main.c ****     uint32_t last_blink = 0U;
-  54              		.loc 1 14 5 view .LVU6
-  55              		.loc 1 14 14 is_stmt 0 view .LVU7
-  56 0018 0024     		movs	r4, #0
-  57 001a 08E0     		b	.L2
-  58              	.LVL5:
-  59              	.L3:
-  15:Core/Src/main.c **** 
-  16:Core/Src/main.c ****     while (1) {
-  17:Core/Src/main.c ****         // Зелёный диод мигает раз в 500 мс — индикатор, что �
-  18:Core/Src/main.c ****         if ((sys_ms - last_blink) >= 500U) {
-  19:Core/Src/main.c ****             last_blink = sys_ms;
-  20:Core/Src/main.c ****             LED_Toggle(LED_GREEN_PIN);
-  21:Core/Src/main.c ****         }
+  50 000e FFF7FEFF 		bl	TIM1_Init
+  51              	.LVL3:
+  10:Core/Src/main.c ****     ADC1_Init();
+  52              		.loc 1 10 5 view .LVU5
+  53 0012 FFF7FEFF 		bl	ADC1_Init
+  54              	.LVL4:
+  11:Core/Src/main.c **** 
+  12:Core/Src/main.c ****     uint32_t last_poll_ms = 0U;
+  55              		.loc 1 12 5 view .LVU6
+  13:Core/Src/main.c ****     uint16_t last_adc = 5000U;  // Невозможное значение (> 4095), чтобы с�
+  56              		.loc 1 13 5 view .LVU7
+  57              		.loc 1 13 14 is_stmt 0 view .LVU8
+  58 0016 41F28836 		movw	r6, #5000
+  12:Core/Src/main.c ****     uint16_t last_adc = 5000U;  // Невозможное значение (> 4095), чтобы с�
+  59              		.loc 1 12 14 view .LVU9
+  60 001a 0025     		movs	r5, #0
+  61 001c 1BE0     		b	.L3
+  62              	.LVL5:
+  63              	.L4:
+  64              	.LBB2:
+  14:Core/Src/main.c **** 
+  15:Core/Src/main.c ****     while (1) {
+  16:Core/Src/main.c ****         // Опрашиваем АЦП раз в 20 мс (в такт с частотой ШИМ с
+  17:Core/Src/main.c ****         if ((sys_ms - last_poll_ms) >= 20U) {
+  18:Core/Src/main.c ****             last_poll_ms = sys_ms;
+  19:Core/Src/main.c **** 
+  20:Core/Src/main.c ****             // Читаем усреднённое значение из 16 замеров (0..4095
+  21:Core/Src/main.c ****             uint16_t adc_val = ADC_ReadAvg(POT_ADC_CHANNEL, 16U);
   22:Core/Src/main.c **** 
-  23:Core/Src/main.c ****         // BTN1 (PE11) -> Открыть (90°), зажигаем синий диод
-  24:Core/Src/main.c ****         if (Button_1_Raw()) {
-  60              		.loc 1 24 9 is_stmt 1 view .LVU8
-  61              		.loc 1 24 13 is_stmt 0 view .LVU9
-  62 001c FFF7FEFF 		bl	Button_1_Raw
-  63              	.LVL6:
-  64              		.loc 1 24 12 discriminator 1 view .LVU10
-  65 0020 88B9     		cbnz	r0, .L8
-  66              	.L4:
-  25:Core/Src/main.c ****             Servo_SetAngle(SERVO_ANGLE_OPEN);
-  26:Core/Src/main.c ****             LED_On(LED_BLUE_PIN);
-  27:Core/Src/main.c ****             LED_Off(LED_RED_PIN);
-  28:Core/Src/main.c ****             LED_Off(LED_ORANGE_PIN);
-  29:Core/Src/main.c ****         }
-  30:Core/Src/main.c **** 
-  31:Core/Src/main.c ****         // BTN2 (PE13) -> Закрыть (0°), зажигаем красный диод
-  32:Core/Src/main.c ****         if (Button_2_Raw()) {
-  67              		.loc 1 32 9 is_stmt 1 view .LVU11
-  68              		.loc 1 32 13 is_stmt 0 view .LVU12
-  69 0022 FFF7FEFF 		bl	Button_2_Raw
+  23:Core/Src/main.c ****             // 1. Шкала уровня на 4 светодиодах (проверяем, что
+  24:Core/Src/main.c ****             if (adc_val > 500U)  LED_On(LED_GREEN_PIN);  else LED_Off(LED_GREEN_PIN);
+  65              		.loc 1 24 63 is_stmt 1 discriminator 2 view .LVU10
+  66 001e 0C20     		movs	r0, #12
+  67              	.LVL6:
+  68              		.loc 1 24 63 is_stmt 0 discriminator 2 view .LVU11
+  69 0020 FFF7FEFF 		bl	LED_Off
   70              	.LVL7:
-  71              		.loc 1 32 12 discriminator 1 view .LVU13
-  72 0026 D8B9     		cbnz	r0, .L9
-  73              	.L5:
-  33:Core/Src/main.c ****             Servo_SetAngle(SERVO_ANGLE_CLOSED);
-  34:Core/Src/main.c ****             LED_On(LED_RED_PIN);
-  35:Core/Src/main.c ****             LED_Off(LED_BLUE_PIN);
-  36:Core/Src/main.c ****             LED_Off(LED_ORANGE_PIN);
-  37:Core/Src/main.c ****         }
-  38:Core/Src/main.c **** 
-  39:Core/Src/main.c ****         // B1 (PA0) -> Промежуточное положение (45°), зажигаем ор�
-  40:Core/Src/main.c ****         if (Button_User_Raw()) {
-  74              		.loc 1 40 9 is_stmt 1 view .LVU14
-  75              		.loc 1 40 13 is_stmt 0 view .LVU15
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s 			page 3
+  71 0024 29E0     		b	.L5
+  72              	.L6:
+  25:Core/Src/main.c ****             if (adc_val > 1500U) LED_On(LED_ORANGE_PIN); else LED_Off(LED_ORANGE_PIN);
+  73              		.loc 1 25 63 is_stmt 1 discriminator 2 view .LVU12
+  74 0026 0D20     		movs	r0, #13
+  75 0028 FFF7FEFF 		bl	LED_Off
+  76              	.LVL8:
+  77 002c 2CE0     		b	.L7
+  78              	.L8:
+  26:Core/Src/main.c ****             if (adc_val > 2500U) LED_On(LED_RED_PIN);    else LED_Off(LED_RED_PIN);
+  79              		.loc 1 26 63 discriminator 2 view .LVU13
+  80 002e 0E20     		movs	r0, #14
+  81 0030 FFF7FEFF 		bl	LED_Off
+  82              	.LVL9:
+  83 0034 2FE0     		b	.L9
+  84              	.L10:
+  27:Core/Src/main.c ****             if (adc_val > 3500U) LED_On(LED_BLUE_PIN);   else LED_Off(LED_BLUE_PIN);
+  85              		.loc 1 27 63 discriminator 2 view .LVU14
+  86 0036 0F20     		movs	r0, #15
+  87 0038 FFF7FEFF 		bl	LED_Off
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s 			page 3
 
 
-  76 0028 FFF7FEFF 		bl	Button_User_Raw
-  77              	.LVL8:
-  78              		.loc 1 40 12 discriminator 1 view .LVU16
-  79 002c 28BB     		cbnz	r0, .L10
-  80              	.LVL9:
-  81              	.L2:
-  16:Core/Src/main.c ****         // Зелёный диод мигает раз в 500 мс — индикатор, что �
-  82              		.loc 1 16 5 is_stmt 1 view .LVU17
-  18:Core/Src/main.c ****             last_blink = sys_ms;
-  83              		.loc 1 18 9 view .LVU18
-  18:Core/Src/main.c ****             last_blink = sys_ms;
-  84              		.loc 1 18 21 is_stmt 0 view .LVU19
-  85 002e 194B     		ldr	r3, .L11
-  86 0030 1B68     		ldr	r3, [r3]
-  87 0032 1B1B     		subs	r3, r3, r4
-  18:Core/Src/main.c ****             last_blink = sys_ms;
-  88              		.loc 1 18 12 view .LVU20
-  89 0034 B3F5FA7F 		cmp	r3, #500
-  90 0038 F0D3     		bcc	.L3
-  19:Core/Src/main.c ****             LED_Toggle(LED_GREEN_PIN);
-  91              		.loc 1 19 13 is_stmt 1 view .LVU21
-  19:Core/Src/main.c ****             LED_Toggle(LED_GREEN_PIN);
-  92              		.loc 1 19 24 is_stmt 0 view .LVU22
-  93 003a 164B     		ldr	r3, .L11
-  94 003c 1C68     		ldr	r4, [r3]
-  95              	.LVL10:
-  20:Core/Src/main.c ****         }
-  96              		.loc 1 20 13 is_stmt 1 view .LVU23
-  97 003e 0C20     		movs	r0, #12
-  98 0040 FFF7FEFF 		bl	LED_Toggle
-  99              	.LVL11:
- 100 0044 EAE7     		b	.L3
- 101              	.L8:
-  25:Core/Src/main.c ****             LED_On(LED_BLUE_PIN);
- 102              		.loc 1 25 13 view .LVU24
- 103 0046 5A20     		movs	r0, #90
- 104 0048 FFF7FEFF 		bl	Servo_SetAngle
+  88              	.LVL10:
+  89 003c 32E0     		b	.L11
+  90              	.L12:
+  28:Core/Src/main.c **** 
+  29:Core/Src/main.c ****             // 2. Мёртвая зона (гистерезис) в 25 единиц АЦП (~0.6%),
+  30:Core/Src/main.c ****             uint16_t diff = (adc_val > last_adc) ? (adc_val - last_adc) : (last_adc - adc_val);
+  91              		.loc 1 30 22 is_stmt 0 discriminator 2 view .LVU15
+  92 003e 331B     		subs	r3, r6, r4
+  93 0040 9BB2     		uxth	r3, r3
+  94 0042 33E0     		b	.L13
+  95              	.LVL11:
+  96              	.L14:
+  97              	.LBB3:
+  31:Core/Src/main.c ****             if ((diff >= 25U) || (adc_val < 10U) || (adc_val > 4085U)) {
+  32:Core/Src/main.c ****                 last_adc = adc_val;
+  98              		.loc 1 32 17 is_stmt 1 view .LVU16
+  33:Core/Src/main.c ****                 uint8_t angle = (uint8_t)ADC_Map(adc_val, SERVO_ANGLE_CLOSED, SERVO_ANGLE_OPEN);
+  99              		.loc 1 33 17 view .LVU17
+ 100              		.loc 1 33 42 is_stmt 0 view .LVU18
+ 101 0044 5A22     		movs	r2, #90
+ 102 0046 0021     		movs	r1, #0
+ 103 0048 2046     		mov	r0, r4
+ 104 004a FFF7FEFF 		bl	ADC_Map
  105              	.LVL12:
-  26:Core/Src/main.c ****             LED_Off(LED_RED_PIN);
- 106              		.loc 1 26 13 view .LVU25
- 107 004c 0F20     		movs	r0, #15
- 108 004e FFF7FEFF 		bl	LED_On
- 109              	.LVL13:
-  27:Core/Src/main.c ****             LED_Off(LED_ORANGE_PIN);
- 110              		.loc 1 27 13 view .LVU26
- 111 0052 0E20     		movs	r0, #14
- 112 0054 FFF7FEFF 		bl	LED_Off
+  34:Core/Src/main.c ****                 Servo_SetAngle(angle);
+ 106              		.loc 1 34 17 is_stmt 1 view .LVU19
+ 107 004e C0B2     		uxtb	r0, r0
+ 108              		.loc 1 34 17 is_stmt 0 view .LVU20
+ 109 0050 FFF7FEFF 		bl	Servo_SetAngle
+ 110              	.LVL13:
+  32:Core/Src/main.c ****                 uint8_t angle = (uint8_t)ADC_Map(adc_val, SERVO_ANGLE_CLOSED, SERVO_ANGLE_OPEN);
+ 111              		.loc 1 32 26 view .LVU21
+ 112 0054 2646     		mov	r6, r4
  113              	.LVL14:
-  28:Core/Src/main.c ****         }
- 114              		.loc 1 28 13 view .LVU27
- 115 0058 0D20     		movs	r0, #13
- 116 005a FFF7FEFF 		bl	LED_Off
- 117              	.LVL15:
- 118 005e E0E7     		b	.L4
- 119              	.L9:
-  33:Core/Src/main.c ****             LED_On(LED_RED_PIN);
- 120              		.loc 1 33 13 view .LVU28
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s 			page 4
+ 114              	.L3:
+  32:Core/Src/main.c ****                 uint8_t angle = (uint8_t)ADC_Map(adc_val, SERVO_ANGLE_CLOSED, SERVO_ANGLE_OPEN);
+ 115              		.loc 1 32 26 view .LVU22
+ 116              	.LBE3:
+ 117              	.LBE2:
+  15:Core/Src/main.c ****         // Опрашиваем АЦП раз в 20 мс (в такт с частотой ШИМ с
+ 118              		.loc 1 15 5 is_stmt 1 view .LVU23
+  17:Core/Src/main.c ****             last_poll_ms = sys_ms;
+ 119              		.loc 1 17 9 view .LVU24
+  17:Core/Src/main.c ****             last_poll_ms = sys_ms;
+ 120              		.loc 1 17 21 is_stmt 0 view .LVU25
+ 121 0056 1A4B     		ldr	r3, .L17
+ 122 0058 1B68     		ldr	r3, [r3]
+ 123 005a 5B1B     		subs	r3, r3, r5
+  17:Core/Src/main.c ****             last_poll_ms = sys_ms;
+ 124              		.loc 1 17 12 view .LVU26
+ 125 005c 132B     		cmp	r3, #19
+ 126 005e FAD9     		bls	.L3
+ 127              	.LBB4:
+  18:Core/Src/main.c **** 
+ 128              		.loc 1 18 13 is_stmt 1 view .LVU27
+  18:Core/Src/main.c **** 
+ 129              		.loc 1 18 26 is_stmt 0 view .LVU28
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s 			page 4
 
 
- 121 0060 0020     		movs	r0, #0
- 122 0062 FFF7FEFF 		bl	Servo_SetAngle
- 123              	.LVL16:
-  34:Core/Src/main.c ****             LED_Off(LED_BLUE_PIN);
- 124              		.loc 1 34 13 view .LVU29
- 125 0066 0E20     		movs	r0, #14
- 126 0068 FFF7FEFF 		bl	LED_On
- 127              	.LVL17:
-  35:Core/Src/main.c ****             LED_Off(LED_ORANGE_PIN);
- 128              		.loc 1 35 13 view .LVU30
- 129 006c 0F20     		movs	r0, #15
- 130 006e FFF7FEFF 		bl	LED_Off
- 131              	.LVL18:
-  36:Core/Src/main.c ****         }
- 132              		.loc 1 36 13 view .LVU31
- 133 0072 0D20     		movs	r0, #13
- 134 0074 FFF7FEFF 		bl	LED_Off
- 135              	.LVL19:
- 136 0078 D6E7     		b	.L5
- 137              	.L10:
-  41:Core/Src/main.c ****             Servo_SetAngle(45U);
- 138              		.loc 1 41 13 view .LVU32
- 139 007a 2D20     		movs	r0, #45
- 140 007c FFF7FEFF 		bl	Servo_SetAngle
- 141              	.LVL20:
-  42:Core/Src/main.c ****             LED_On(LED_ORANGE_PIN);
- 142              		.loc 1 42 13 view .LVU33
- 143 0080 0D20     		movs	r0, #13
- 144 0082 FFF7FEFF 		bl	LED_On
- 145              	.LVL21:
-  43:Core/Src/main.c ****             LED_Off(LED_BLUE_PIN);
- 146              		.loc 1 43 13 view .LVU34
- 147 0086 0F20     		movs	r0, #15
- 148 0088 FFF7FEFF 		bl	LED_Off
- 149              	.LVL22:
-  44:Core/Src/main.c ****             LED_Off(LED_RED_PIN);
- 150              		.loc 1 44 13 view .LVU35
- 151 008c 0E20     		movs	r0, #14
- 152 008e FFF7FEFF 		bl	LED_Off
- 153              	.LVL23:
- 154 0092 CCE7     		b	.L2
- 155              	.L12:
- 156              		.align	2
- 157              	.L11:
- 158 0094 00000000 		.word	sys_ms
- 159              		.cfi_endproc
- 160              	.LFE130:
- 162              		.text
- 163              	.Letext0:
- 164              		.file 2 "C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include
- 165              		.file 3 "C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include
- 166              		.file 4 "Core/inc/periph.h"
- 167              		.file 5 "Core/inc/init.h"
- 168              		.file 6 "Core/inc/it_handlers.h"
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s 			page 5
+ 130 0060 174B     		ldr	r3, .L17
+ 131 0062 1D68     		ldr	r5, [r3]
+ 132              	.LVL15:
+  21:Core/Src/main.c **** 
+ 133              		.loc 1 21 13 is_stmt 1 view .LVU29
+  21:Core/Src/main.c **** 
+ 134              		.loc 1 21 32 is_stmt 0 view .LVU30
+ 135 0064 1021     		movs	r1, #16
+ 136 0066 0120     		movs	r0, #1
+ 137 0068 FFF7FEFF 		bl	ADC_ReadAvg
+ 138              	.LVL16:
+ 139 006c 0446     		mov	r4, r0
+ 140              	.LVL17:
+  24:Core/Src/main.c ****             if (adc_val > 1500U) LED_On(LED_ORANGE_PIN); else LED_Off(LED_ORANGE_PIN);
+ 141              		.loc 1 24 13 is_stmt 1 view .LVU31
+  24:Core/Src/main.c ****             if (adc_val > 1500U) LED_On(LED_ORANGE_PIN); else LED_Off(LED_ORANGE_PIN);
+ 142              		.loc 1 24 16 is_stmt 0 view .LVU32
+ 143 006e B0F5FA7F 		cmp	r0, #500
+ 144 0072 D4D9     		bls	.L4
+  24:Core/Src/main.c ****             if (adc_val > 1500U) LED_On(LED_ORANGE_PIN); else LED_Off(LED_ORANGE_PIN);
+ 145              		.loc 1 24 34 is_stmt 1 discriminator 1 view .LVU33
+ 146 0074 0C20     		movs	r0, #12
+ 147              	.LVL18:
+  24:Core/Src/main.c ****             if (adc_val > 1500U) LED_On(LED_ORANGE_PIN); else LED_Off(LED_ORANGE_PIN);
+ 148              		.loc 1 24 34 is_stmt 0 discriminator 1 view .LVU34
+ 149 0076 FFF7FEFF 		bl	LED_On
+ 150              	.LVL19:
+ 151              	.L5:
+  25:Core/Src/main.c ****             if (adc_val > 2500U) LED_On(LED_RED_PIN);    else LED_Off(LED_RED_PIN);
+ 152              		.loc 1 25 13 is_stmt 1 view .LVU35
+  25:Core/Src/main.c ****             if (adc_val > 2500U) LED_On(LED_RED_PIN);    else LED_Off(LED_RED_PIN);
+ 153              		.loc 1 25 16 is_stmt 0 view .LVU36
+ 154 007a 40F2DC53 		movw	r3, #1500
+ 155 007e 9C42     		cmp	r4, r3
+ 156 0080 D1D9     		bls	.L6
+  25:Core/Src/main.c ****             if (adc_val > 2500U) LED_On(LED_RED_PIN);    else LED_Off(LED_RED_PIN);
+ 157              		.loc 1 25 34 is_stmt 1 discriminator 1 view .LVU37
+ 158 0082 0D20     		movs	r0, #13
+ 159 0084 FFF7FEFF 		bl	LED_On
+ 160              	.LVL20:
+ 161              	.L7:
+  26:Core/Src/main.c ****             if (adc_val > 3500U) LED_On(LED_BLUE_PIN);   else LED_Off(LED_BLUE_PIN);
+ 162              		.loc 1 26 13 view .LVU38
+  26:Core/Src/main.c ****             if (adc_val > 3500U) LED_On(LED_BLUE_PIN);   else LED_Off(LED_BLUE_PIN);
+ 163              		.loc 1 26 16 is_stmt 0 view .LVU39
+ 164 0088 40F6C413 		movw	r3, #2500
+ 165 008c 9C42     		cmp	r4, r3
+ 166 008e CED9     		bls	.L8
+  26:Core/Src/main.c ****             if (adc_val > 3500U) LED_On(LED_BLUE_PIN);   else LED_Off(LED_BLUE_PIN);
+ 167              		.loc 1 26 34 is_stmt 1 discriminator 1 view .LVU40
+ 168 0090 0E20     		movs	r0, #14
+ 169 0092 FFF7FEFF 		bl	LED_On
+ 170              	.LVL21:
+ 171              	.L9:
+  27:Core/Src/main.c **** 
+ 172              		.loc 1 27 13 view .LVU41
+  27:Core/Src/main.c **** 
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s 			page 5
+
+
+ 173              		.loc 1 27 16 is_stmt 0 view .LVU42
+ 174 0096 40F6AC53 		movw	r3, #3500
+ 175 009a 9C42     		cmp	r4, r3
+ 176 009c CBD9     		bls	.L10
+  27:Core/Src/main.c **** 
+ 177              		.loc 1 27 34 is_stmt 1 discriminator 1 view .LVU43
+ 178 009e 0F20     		movs	r0, #15
+ 179 00a0 FFF7FEFF 		bl	LED_On
+ 180              	.LVL22:
+ 181              	.L11:
+  30:Core/Src/main.c ****             if ((diff >= 25U) || (adc_val < 10U) || (adc_val > 4085U)) {
+ 182              		.loc 1 30 13 view .LVU44
+  30:Core/Src/main.c ****             if ((diff >= 25U) || (adc_val < 10U) || (adc_val > 4085U)) {
+ 183              		.loc 1 30 22 is_stmt 0 view .LVU45
+ 184 00a4 A642     		cmp	r6, r4
+ 185 00a6 CAD2     		bcs	.L12
+  30:Core/Src/main.c ****             if ((diff >= 25U) || (adc_val < 10U) || (adc_val > 4085U)) {
+ 186              		.loc 1 30 22 discriminator 1 view .LVU46
+ 187 00a8 A31B     		subs	r3, r4, r6
+ 188 00aa 9BB2     		uxth	r3, r3
+ 189              	.LVL23:
+ 190              	.L13:
+  31:Core/Src/main.c ****                 last_adc = adc_val;
+ 191              		.loc 1 31 13 is_stmt 1 view .LVU47
+  31:Core/Src/main.c ****                 last_adc = adc_val;
+ 192              		.loc 1 31 16 is_stmt 0 view .LVU48
+ 193 00ac 182B     		cmp	r3, #24
+ 194 00ae C9D8     		bhi	.L14
+  31:Core/Src/main.c ****                 last_adc = adc_val;
+ 195              		.loc 1 31 31 discriminator 1 view .LVU49
+ 196 00b0 092C     		cmp	r4, #9
+ 197 00b2 C7D9     		bls	.L14
+  31:Core/Src/main.c ****                 last_adc = adc_val;
+ 198              		.loc 1 31 50 discriminator 2 view .LVU50
+ 199 00b4 40F6F573 		movw	r3, #4085
+ 200              	.LVL24:
+  31:Core/Src/main.c ****                 last_adc = adc_val;
+ 201              		.loc 1 31 50 discriminator 2 view .LVU51
+ 202 00b8 9C42     		cmp	r4, r3
+ 203 00ba CCD9     		bls	.L3
+ 204 00bc C2E7     		b	.L14
+ 205              	.L18:
+ 206 00be 00BF     		.align	2
+ 207              	.L17:
+ 208 00c0 00000000 		.word	sys_ms
+ 209              	.LBE4:
+ 210              		.cfi_endproc
+ 211              	.LFE130:
+ 213              		.text
+ 214              	.Letext0:
+ 215              		.file 2 "C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include
+ 216              		.file 3 "C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include
+ 217              		.file 4 "Core/inc/periph.h"
+ 218              		.file 5 "Core/inc/init.h"
+ 219              		.file 6 "Core/inc/it_handlers.h"
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s 			page 6
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 main.c
-C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s:21     .text.main:00000000 $t
-C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s:27     .text.main:00000000 main
-C:\Users\vasyl\AppData\Local\Temp\cc1KD2K3.s:158    .text.main:00000094 $d
+C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s:21     .text.main:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s:27     .text.main:00000000 main
+C:\Users\vasyl\AppData\Local\Temp\ccrwBVFN.s:208    .text.main:000000c0 $d
 
 UNDEFINED SYMBOLS
 RCC_Init
 GPIO_Init
 TIM6_Init
 TIM1_Init
-Servo_SetAngle
-Button_1_Raw
-Button_2_Raw
-Button_User_Raw
-LED_Toggle
-LED_On
+ADC1_Init
 LED_Off
+ADC_Map
+Servo_SetAngle
+ADC_ReadAvg
+LED_On
 sys_ms
