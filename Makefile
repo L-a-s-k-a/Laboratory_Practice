@@ -153,6 +153,7 @@ $(SYS) \
 Core/Src/main.c \
 Core/Src/it_handlers.c \
 Core/Src/init.c \
+Core/Src/periph.c \
 
 # ASM sources
 ASM_SOURCES =  \

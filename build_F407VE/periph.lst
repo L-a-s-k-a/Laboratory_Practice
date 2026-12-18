@@ -1,0 +1,567 @@
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"periph.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/periph.c"
+  20              		.section	.text.LED_On,"ax",%progbits
+  21              		.align	1
+  22              		.global	LED_On
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	LED_On:
+  28              	.LVL0:
+  29              	.LFB130:
+   1:Core/Src/periph.c **** #include "periph.h"
+   2:Core/Src/periph.c **** #include "init.h"
+   3:Core/Src/periph.c **** #include "it_handlers.h"
+   4:Core/Src/periph.c **** 
+   5:Core/Src/periph.c **** /* ============================================================================
+   6:Core/Src/periph.c ****  * Светодиоды
+   7:Core/Src/periph.c ****  * ============================================================================ */
+   8:Core/Src/periph.c **** void LED_On(uint32_t pin) {
+  30              		.loc 1 8 27 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+   9:Core/Src/periph.c ****     LED_PORT->BSRR = (1U << pin);
+  35              		.loc 1 9 5 view .LVU1
+  36              		.loc 1 9 26 is_stmt 0 view .LVU2
+  37 0000 0123     		movs	r3, #1
+  38 0002 8340     		lsls	r3, r3, r0
+  39              		.loc 1 9 20 view .LVU3
+  40 0004 014A     		ldr	r2, .L2
+  41 0006 9361     		str	r3, [r2, #24]
+  10:Core/Src/periph.c **** }
+  42              		.loc 1 10 1 view .LVU4
+  43 0008 7047     		bx	lr
+  44              	.L3:
+  45 000a 00BF     		.align	2
+  46              	.L2:
+  47 000c 000C0240 		.word	1073875968
+  48              		.cfi_endproc
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 2
+
+
+  49              	.LFE130:
+  51              		.section	.text.LED_Off,"ax",%progbits
+  52              		.align	1
+  53              		.global	LED_Off
+  54              		.syntax unified
+  55              		.thumb
+  56              		.thumb_func
+  58              	LED_Off:
+  59              	.LVL1:
+  60              	.LFB131:
+  11:Core/Src/periph.c **** 
+  12:Core/Src/periph.c **** void LED_Off(uint32_t pin) {
+  61              		.loc 1 12 28 is_stmt 1 view -0
+  62              		.cfi_startproc
+  63              		@ args = 0, pretend = 0, frame = 0
+  64              		@ frame_needed = 0, uses_anonymous_args = 0
+  65              		@ link register save eliminated.
+  13:Core/Src/periph.c ****     LED_PORT->BSRR = (1U << (pin + 16U));
+  66              		.loc 1 13 5 view .LVU6
+  67              		.loc 1 13 34 is_stmt 0 view .LVU7
+  68 0000 1030     		adds	r0, r0, #16
+  69              	.LVL2:
+  70              		.loc 1 13 26 view .LVU8
+  71 0002 0123     		movs	r3, #1
+  72 0004 8340     		lsls	r3, r3, r0
+  73              		.loc 1 13 20 view .LVU9
+  74 0006 014A     		ldr	r2, .L5
+  75 0008 9361     		str	r3, [r2, #24]
+  14:Core/Src/periph.c **** }
+  76              		.loc 1 14 1 view .LVU10
+  77 000a 7047     		bx	lr
+  78              	.L6:
+  79              		.align	2
+  80              	.L5:
+  81 000c 000C0240 		.word	1073875968
+  82              		.cfi_endproc
+  83              	.LFE131:
+  85              		.section	.text.LED_Toggle,"ax",%progbits
+  86              		.align	1
+  87              		.global	LED_Toggle
+  88              		.syntax unified
+  89              		.thumb
+  90              		.thumb_func
+  92              	LED_Toggle:
+  93              	.LVL3:
+  94              	.LFB132:
+  15:Core/Src/periph.c **** 
+  16:Core/Src/periph.c **** void LED_Toggle(uint32_t pin) {
+  95              		.loc 1 16 31 is_stmt 1 view -0
+  96              		.cfi_startproc
+  97              		@ args = 0, pretend = 0, frame = 0
+  98              		@ frame_needed = 0, uses_anonymous_args = 0
+  99              		@ link register save eliminated.
+  17:Core/Src/periph.c ****     LED_PORT->ODR ^= (1U << pin);
+ 100              		.loc 1 17 5 view .LVU12
+ 101              		.loc 1 17 13 is_stmt 0 view .LVU13
+ 102 0000 0349     		ldr	r1, .L8
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 3
+
+
+ 103 0002 4B69     		ldr	r3, [r1, #20]
+ 104              		.loc 1 17 26 view .LVU14
+ 105 0004 0122     		movs	r2, #1
+ 106 0006 8240     		lsls	r2, r2, r0
+ 107              		.loc 1 17 19 view .LVU15
+ 108 0008 5340     		eors	r3, r3, r2
+ 109 000a 4B61     		str	r3, [r1, #20]
+  18:Core/Src/periph.c **** }
+ 110              		.loc 1 18 1 view .LVU16
+ 111 000c 7047     		bx	lr
+ 112              	.L9:
+ 113 000e 00BF     		.align	2
+ 114              	.L8:
+ 115 0010 000C0240 		.word	1073875968
+ 116              		.cfi_endproc
+ 117              	.LFE132:
+ 119              		.section	.text.LED_AllOff,"ax",%progbits
+ 120              		.align	1
+ 121              		.global	LED_AllOff
+ 122              		.syntax unified
+ 123              		.thumb
+ 124              		.thumb_func
+ 126              	LED_AllOff:
+ 127              	.LFB133:
+  19:Core/Src/periph.c **** 
+  20:Core/Src/periph.c **** void LED_AllOff(void) {
+ 128              		.loc 1 20 23 is_stmt 1 view -0
+ 129              		.cfi_startproc
+ 130              		@ args = 0, pretend = 0, frame = 0
+ 131              		@ frame_needed = 0, uses_anonymous_args = 0
+ 132              		@ link register save eliminated.
+  21:Core/Src/periph.c ****     LED_PORT->BSRR = (1U << (LED_GREEN_PIN + 16U))  |
+ 133              		.loc 1 21 5 view .LVU18
+ 134              		.loc 1 21 20 is_stmt 0 view .LVU19
+ 135 0000 024B     		ldr	r3, .L11
+ 136 0002 4FF07042 		mov	r2, #-268435456
+ 137 0006 9A61     		str	r2, [r3, #24]
+  22:Core/Src/periph.c ****                      (1U << (LED_ORANGE_PIN + 16U)) |
+  23:Core/Src/periph.c ****                      (1U << (LED_RED_PIN + 16U))    |
+  24:Core/Src/periph.c ****                      (1U << (LED_BLUE_PIN + 16U));
+  25:Core/Src/periph.c **** }
+ 138              		.loc 1 25 1 view .LVU20
+ 139 0008 7047     		bx	lr
+ 140              	.L12:
+ 141 000a 00BF     		.align	2
+ 142              	.L11:
+ 143 000c 000C0240 		.word	1073875968
+ 144              		.cfi_endproc
+ 145              	.LFE133:
+ 147              		.section	.text.Delay_ms,"ax",%progbits
+ 148              		.align	1
+ 149              		.global	Delay_ms
+ 150              		.syntax unified
+ 151              		.thumb
+ 152              		.thumb_func
+ 154              	Delay_ms:
+ 155              	.LVL4:
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 4
+
+
+ 156              	.LFB134:
+  26:Core/Src/periph.c **** 
+  27:Core/Src/periph.c **** /* ============================================================================
+  28:Core/Src/periph.c ****  * Блокирующая задержка (использовать только на старте
+  29:Core/Src/periph.c ****  * ============================================================================ */
+  30:Core/Src/periph.c **** void Delay_ms(uint32_t ms) {
+ 157              		.loc 1 30 28 is_stmt 1 view -0
+ 158              		.cfi_startproc
+ 159              		@ args = 0, pretend = 0, frame = 0
+ 160              		@ frame_needed = 0, uses_anonymous_args = 0
+ 161              		@ link register save eliminated.
+  31:Core/Src/periph.c ****     uint32_t start = sys_ms;
+ 162              		.loc 1 31 5 view .LVU22
+ 163              		.loc 1 31 14 is_stmt 0 view .LVU23
+ 164 0000 034B     		ldr	r3, .L15
+ 165 0002 1A68     		ldr	r2, [r3]
+ 166              	.LVL5:
+  32:Core/Src/periph.c ****     while ((sys_ms - start) < ms);
+ 167              		.loc 1 32 5 is_stmt 1 view .LVU24
+ 168              	.L14:
+ 169              		.loc 1 32 29 discriminator 1 view .LVU25
+ 170              		.loc 1 32 20 is_stmt 0 discriminator 1 view .LVU26
+ 171 0004 024B     		ldr	r3, .L15
+ 172 0006 1B68     		ldr	r3, [r3]
+ 173 0008 9B1A     		subs	r3, r3, r2
+ 174              		.loc 1 32 29 discriminator 1 view .LVU27
+ 175 000a 8342     		cmp	r3, r0
+ 176 000c FAD3     		bcc	.L14
+  33:Core/Src/periph.c **** }
+ 177              		.loc 1 33 1 view .LVU28
+ 178 000e 7047     		bx	lr
+ 179              	.L16:
+ 180              		.align	2
+ 181              	.L15:
+ 182 0010 00000000 		.word	sys_ms
+ 183              		.cfi_endproc
+ 184              	.LFE134:
+ 186              		.section	.text.Button_User_Raw,"ax",%progbits
+ 187              		.align	1
+ 188              		.global	Button_User_Raw
+ 189              		.syntax unified
+ 190              		.thumb
+ 191              		.thumb_func
+ 193              	Button_User_Raw:
+ 194              	.LFB135:
+  34:Core/Src/periph.c **** 
+  35:Core/Src/periph.c **** /* ============================================================================
+  36:Core/Src/periph.c ****  * Кнопки (сырое чтение без антидребезга — его добавим 
+  37:Core/Src/periph.c ****  * ============================================================================ */
+  38:Core/Src/periph.c **** uint8_t Button_User_Raw(void) {
+ 195              		.loc 1 38 31 is_stmt 1 view -0
+ 196              		.cfi_startproc
+ 197              		@ args = 0, pretend = 0, frame = 0
+ 198              		@ frame_needed = 0, uses_anonymous_args = 0
+ 199              		@ link register save eliminated.
+  39:Core/Src/periph.c ****     return (BTN_USER_PORT->IDR & (1U << BTN_USER_PIN)) ? 1U : 0U;
+ 200              		.loc 1 39 5 view .LVU30
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 5
+
+
+ 201              		.loc 1 39 26 is_stmt 0 view .LVU31
+ 202 0000 024B     		ldr	r3, .L18
+ 203 0002 1869     		ldr	r0, [r3, #16]
+  40:Core/Src/periph.c **** }
+ 204              		.loc 1 40 1 view .LVU32
+ 205 0004 00F00100 		and	r0, r0, #1
+ 206 0008 7047     		bx	lr
+ 207              	.L19:
+ 208 000a 00BF     		.align	2
+ 209              	.L18:
+ 210 000c 00000240 		.word	1073872896
+ 211              		.cfi_endproc
+ 212              	.LFE135:
+ 214              		.section	.text.Button_1_Raw,"ax",%progbits
+ 215              		.align	1
+ 216              		.global	Button_1_Raw
+ 217              		.syntax unified
+ 218              		.thumb
+ 219              		.thumb_func
+ 221              	Button_1_Raw:
+ 222              	.LFB136:
+  41:Core/Src/periph.c **** 
+  42:Core/Src/periph.c **** uint8_t Button_1_Raw(void) {
+ 223              		.loc 1 42 28 is_stmt 1 view -0
+ 224              		.cfi_startproc
+ 225              		@ args = 0, pretend = 0, frame = 0
+ 226              		@ frame_needed = 0, uses_anonymous_args = 0
+ 227              		@ link register save eliminated.
+  43:Core/Src/periph.c ****     uint8_t level = (BTN1_PORT->IDR & (1U << BTN1_PIN)) ? 1U : 0U;
+ 228              		.loc 1 43 5 view .LVU34
+ 229              		.loc 1 43 31 is_stmt 0 view .LVU35
+ 230 0000 054B     		ldr	r3, .L23
+ 231 0002 1B69     		ldr	r3, [r3, #16]
+ 232              		.loc 1 43 13 view .LVU36
+ 233 0004 13F4006F 		tst	r3, #2048
+ 234 0008 03D0     		beq	.L22
+ 235              		.loc 1 43 13 discriminator 1 view .LVU37
+ 236 000a 0120     		movs	r0, #1
+ 237              	.L21:
+ 238              	.LVL6:
+  44:Core/Src/periph.c ****     return BTN_EXT_ACTIVE_LOW ? (level == 0U) : (level == 1U);
+ 239              		.loc 1 44 5 is_stmt 1 view .LVU38
+  45:Core/Src/periph.c **** }
+ 240              		.loc 1 45 1 is_stmt 0 view .LVU39
+ 241 000c 80F00100 		eor	r0, r0, #1
+ 242              	.LVL7:
+ 243              		.loc 1 45 1 view .LVU40
+ 244 0010 7047     		bx	lr
+ 245              	.LVL8:
+ 246              	.L22:
+  43:Core/Src/periph.c ****     uint8_t level = (BTN1_PORT->IDR & (1U << BTN1_PIN)) ? 1U : 0U;
+ 247              		.loc 1 43 13 discriminator 2 view .LVU41
+ 248 0012 0020     		movs	r0, #0
+ 249 0014 FAE7     		b	.L21
+ 250              	.L24:
+ 251 0016 00BF     		.align	2
+ 252              	.L23:
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 6
+
+
+ 253 0018 00100240 		.word	1073876992
+ 254              		.cfi_endproc
+ 255              	.LFE136:
+ 257              		.section	.text.Button_2_Raw,"ax",%progbits
+ 258              		.align	1
+ 259              		.global	Button_2_Raw
+ 260              		.syntax unified
+ 261              		.thumb
+ 262              		.thumb_func
+ 264              	Button_2_Raw:
+ 265              	.LFB137:
+  46:Core/Src/periph.c **** 
+  47:Core/Src/periph.c **** uint8_t Button_2_Raw(void) {
+ 266              		.loc 1 47 28 is_stmt 1 view -0
+ 267              		.cfi_startproc
+ 268              		@ args = 0, pretend = 0, frame = 0
+ 269              		@ frame_needed = 0, uses_anonymous_args = 0
+ 270              		@ link register save eliminated.
+  48:Core/Src/periph.c ****     uint8_t level = (BTN2_PORT->IDR & (1U << BTN2_PIN)) ? 1U : 0U;
+ 271              		.loc 1 48 5 view .LVU43
+ 272              		.loc 1 48 31 is_stmt 0 view .LVU44
+ 273 0000 054B     		ldr	r3, .L28
+ 274 0002 1B69     		ldr	r3, [r3, #16]
+ 275              		.loc 1 48 13 view .LVU45
+ 276 0004 13F4005F 		tst	r3, #8192
+ 277 0008 03D0     		beq	.L27
+ 278              		.loc 1 48 13 discriminator 1 view .LVU46
+ 279 000a 0120     		movs	r0, #1
+ 280              	.L26:
+ 281              	.LVL9:
+  49:Core/Src/periph.c ****     return BTN_EXT_ACTIVE_LOW ? (level == 0U) : (level == 1U);
+ 282              		.loc 1 49 5 is_stmt 1 view .LVU47
+  50:Core/Src/periph.c **** }
+ 283              		.loc 1 50 1 is_stmt 0 view .LVU48
+ 284 000c 80F00100 		eor	r0, r0, #1
+ 285              	.LVL10:
+ 286              		.loc 1 50 1 view .LVU49
+ 287 0010 7047     		bx	lr
+ 288              	.LVL11:
+ 289              	.L27:
+  48:Core/Src/periph.c ****     uint8_t level = (BTN2_PORT->IDR & (1U << BTN2_PIN)) ? 1U : 0U;
+ 290              		.loc 1 48 13 discriminator 2 view .LVU50
+ 291 0012 0020     		movs	r0, #0
+ 292 0014 FAE7     		b	.L26
+ 293              	.L29:
+ 294 0016 00BF     		.align	2
+ 295              	.L28:
+ 296 0018 00100240 		.word	1073876992
+ 297              		.cfi_endproc
+ 298              	.LFE137:
+ 300              		.section	.text.Servo_SetPulse,"ax",%progbits
+ 301              		.align	1
+ 302              		.global	Servo_SetPulse
+ 303              		.syntax unified
+ 304              		.thumb
+ 305              		.thumb_func
+ 307              	Servo_SetPulse:
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 7
+
+
+ 308              	.LVL12:
+ 309              	.LFB138:
+  51:Core/Src/periph.c **** 
+  52:Core/Src/periph.c **** /* ============================================================================
+  53:Core/Src/periph.c ****  * Сервопривод
+  54:Core/Src/periph.c ****  * ============================================================================ */
+  55:Core/Src/periph.c **** 
+  56:Core/Src/periph.c **** // Задаёт длительность импульса в микросекундах с жёст
+  57:Core/Src/periph.c **** void Servo_SetPulse(uint16_t pulse_us) {
+ 310              		.loc 1 57 40 is_stmt 1 view -0
+ 311              		.cfi_startproc
+ 312              		@ args = 0, pretend = 0, frame = 0
+ 313              		@ frame_needed = 0, uses_anonymous_args = 0
+ 314              		@ link register save eliminated.
+  58:Core/Src/periph.c ****     if (pulse_us < SERVO_PULSE_MIN) {
+ 315              		.loc 1 58 5 view .LVU52
+ 316              		.loc 1 58 8 is_stmt 0 view .LVU53
+ 317 0000 B0F5FA7F 		cmp	r0, #500
+ 318 0004 06D3     		bcc	.L32
+  59:Core/Src/periph.c ****         pulse_us = SERVO_PULSE_MIN;
+  60:Core/Src/periph.c ****     } else if (pulse_us > SERVO_PULSE_MAX) {
+ 319              		.loc 1 60 12 is_stmt 1 view .LVU54
+ 320              		.loc 1 60 15 is_stmt 0 view .LVU55
+ 321 0006 40F6C413 		movw	r3, #2500
+ 322 000a 9842     		cmp	r0, r3
+ 323 000c 04D9     		bls	.L31
+  61:Core/Src/periph.c ****         pulse_us = SERVO_PULSE_MAX;
+ 324              		.loc 1 61 18 view .LVU56
+ 325 000e 40F6C410 		movw	r0, #2500
+ 326              	.LVL13:
+ 327              		.loc 1 61 18 view .LVU57
+ 328 0012 01E0     		b	.L31
+ 329              	.LVL14:
+ 330              	.L32:
+  59:Core/Src/periph.c ****         pulse_us = SERVO_PULSE_MIN;
+ 331              		.loc 1 59 18 view .LVU58
+ 332 0014 4FF4FA70 		mov	r0, #500
+ 333              	.LVL15:
+ 334              	.L31:
+  62:Core/Src/periph.c ****     }
+  63:Core/Src/periph.c ****     TIM1->CCR1 = pulse_us;
+ 335              		.loc 1 63 5 is_stmt 1 view .LVU59
+ 336              		.loc 1 63 16 is_stmt 0 view .LVU60
+ 337 0018 014B     		ldr	r3, .L34
+ 338 001a 5863     		str	r0, [r3, #52]
+  64:Core/Src/periph.c **** }
+ 339              		.loc 1 64 1 view .LVU61
+ 340 001c 7047     		bx	lr
+ 341              	.L35:
+ 342 001e 00BF     		.align	2
+ 343              	.L34:
+ 344 0020 00000140 		.word	1073807360
+ 345              		.cfi_endproc
+ 346              	.LFE138:
+ 348              		.section	.text.Servo_SetAngle,"ax",%progbits
+ 349              		.align	1
+ 350              		.global	Servo_SetAngle
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 8
+
+
+ 351              		.syntax unified
+ 352              		.thumb
+ 353              		.thumb_func
+ 355              	Servo_SetAngle:
+ 356              	.LVL16:
+ 357              	.LFB139:
+  65:Core/Src/periph.c **** 
+  66:Core/Src/periph.c **** // Переводит угол (0..180°) в длительность импульса и обно�
+  67:Core/Src/periph.c **** void Servo_SetAngle(uint8_t angle_deg) {
+ 358              		.loc 1 67 40 is_stmt 1 view -0
+ 359              		.cfi_startproc
+ 360              		@ args = 0, pretend = 0, frame = 0
+ 361              		@ frame_needed = 0, uses_anonymous_args = 0
+ 362              		.loc 1 67 40 is_stmt 0 view .LVU63
+ 363 0000 08B5     		push	{r3, lr}
+ 364              	.LCFI0:
+ 365              		.cfi_def_cfa_offset 8
+ 366              		.cfi_offset 3, -8
+ 367              		.cfi_offset 14, -4
+  68:Core/Src/periph.c ****     if (angle_deg > 180U) {
+ 368              		.loc 1 68 5 is_stmt 1 view .LVU64
+ 369              		.loc 1 68 8 is_stmt 0 view .LVU65
+ 370 0002 B428     		cmp	r0, #180
+ 371 0004 00D9     		bls	.L37
+  69:Core/Src/periph.c ****         angle_deg = 180U;
+ 372              		.loc 1 69 19 view .LVU66
+ 373 0006 B420     		movs	r0, #180
+ 374              	.LVL17:
+ 375              	.L37:
+  70:Core/Src/periph.c ****     }
+  71:Core/Src/periph.c ****     // Приводим angle_deg к uint32_t, чтобы избежать переполнения
+  72:Core/Src/periph.c ****     uint16_t pulse = SERVO_PULSE_MIN +
+ 376              		.loc 1 72 5 is_stmt 1 view .LVU67
+  73:Core/Src/periph.c ****                      (uint16_t)(((uint32_t)angle_deg * (SERVO_PULSE_MAX - SERVO_PULSE_MIN)) / 180U)
+ 377              		.loc 1 73 54 is_stmt 0 view .LVU68
+ 378 0008 4FF4FA63 		mov	r3, #2000
+ 379 000c 03FB00F0 		mul	r0, r3, r0
+ 380              	.LVL18:
+ 381              		.loc 1 73 93 view .LVU69
+ 382 0010 8008     		lsrs	r0, r0, #2
+ 383 0012 054B     		ldr	r3, .L40
+ 384 0014 A3FB0030 		umull	r3, r0, r3, r0
+ 385              		.loc 1 73 22 view .LVU70
+ 386 0018 C0F38F00 		ubfx	r0, r0, #2, #16
+  72:Core/Src/periph.c ****                      (uint16_t)(((uint32_t)angle_deg * (SERVO_PULSE_MAX - SERVO_PULSE_MIN)) / 180U)
+ 387              		.loc 1 72 14 view .LVU71
+ 388 001c 00F5FA70 		add	r0, r0, #500
+ 389              	.LVL19:
+  74:Core/Src/periph.c ****     Servo_SetPulse(pulse);
+ 390              		.loc 1 74 5 is_stmt 1 view .LVU72
+ 391 0020 80B2     		uxth	r0, r0
+ 392              		.loc 1 74 5 is_stmt 0 view .LVU73
+ 393 0022 FFF7FEFF 		bl	Servo_SetPulse
+ 394              	.LVL20:
+  75:Core/Src/periph.c **** }
+ 395              		.loc 1 75 1 view .LVU74
+ 396 0026 08BD     		pop	{r3, pc}
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 9
+
+
+ 397              	.L41:
+ 398              		.align	2
+ 399              	.L40:
+ 400 0028 176CC116 		.word	381774871
+ 401              		.cfi_endproc
+ 402              	.LFE139:
+ 404              		.section	.text.Servo_Release,"ax",%progbits
+ 405              		.align	1
+ 406              		.global	Servo_Release
+ 407              		.syntax unified
+ 408              		.thumb
+ 409              		.thumb_func
+ 411              	Servo_Release:
+ 412              	.LFB140:
+  76:Core/Src/periph.c **** 
+  77:Core/Src/periph.c **** // Снимает управляющие импульсы (серва перестаёт удерж
+  78:Core/Src/periph.c **** void Servo_Release(void) {
+ 413              		.loc 1 78 26 is_stmt 1 view -0
+ 414              		.cfi_startproc
+ 415              		@ args = 0, pretend = 0, frame = 0
+ 416              		@ frame_needed = 0, uses_anonymous_args = 0
+ 417              		@ link register save eliminated.
+  79:Core/Src/periph.c ****     TIM1->CCR1 = 0U;
+ 418              		.loc 1 79 5 view .LVU76
+ 419              		.loc 1 79 16 is_stmt 0 view .LVU77
+ 420 0000 014B     		ldr	r3, .L43
+ 421 0002 0022     		movs	r2, #0
+ 422 0004 5A63     		str	r2, [r3, #52]
+  80:Core/Src/periph.c **** }...
+ 423              		.loc 1 80 1 view .LVU78
+ 424 0006 7047     		bx	lr
+ 425              	.L44:
+ 426              		.align	2
+ 427              	.L43:
+ 428 0008 00000140 		.word	1073807360
+ 429              		.cfi_endproc
+ 430              	.LFE140:
+ 432              		.text
+ 433              	.Letext0:
+ 434              		.file 2 "C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include
+ 435              		.file 3 "C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include
+ 436              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F407xx/stm32f407xx.h"
+ 437              		.file 5 "Core/inc/it_handlers.h"
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 periph.c
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:21     .text.LED_On:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:27     .text.LED_On:00000000 LED_On
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:47     .text.LED_On:0000000c $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:52     .text.LED_Off:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:58     .text.LED_Off:00000000 LED_Off
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:81     .text.LED_Off:0000000c $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:86     .text.LED_Toggle:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:92     .text.LED_Toggle:00000000 LED_Toggle
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:115    .text.LED_Toggle:00000010 $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:120    .text.LED_AllOff:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:126    .text.LED_AllOff:00000000 LED_AllOff
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:143    .text.LED_AllOff:0000000c $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:148    .text.Delay_ms:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:154    .text.Delay_ms:00000000 Delay_ms
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:182    .text.Delay_ms:00000010 $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:187    .text.Button_User_Raw:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:193    .text.Button_User_Raw:00000000 Button_User_Raw
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:210    .text.Button_User_Raw:0000000c $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:215    .text.Button_1_Raw:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:221    .text.Button_1_Raw:00000000 Button_1_Raw
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:253    .text.Button_1_Raw:00000018 $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:258    .text.Button_2_Raw:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:264    .text.Button_2_Raw:00000000 Button_2_Raw
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:296    .text.Button_2_Raw:00000018 $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:301    .text.Servo_SetPulse:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:307    .text.Servo_SetPulse:00000000 Servo_SetPulse
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:344    .text.Servo_SetPulse:00000020 $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:349    .text.Servo_SetAngle:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:355    .text.Servo_SetAngle:00000000 Servo_SetAngle
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:400    .text.Servo_SetAngle:00000028 $d
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:405    .text.Servo_Release:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:411    .text.Servo_Release:00000000 Servo_Release
+C:\Users\vasyl\AppData\Local\Temp\cc05YVVG.s:428    .text.Servo_Release:00000008 $d
+
+UNDEFINED SYMBOLS
+sys_ms
