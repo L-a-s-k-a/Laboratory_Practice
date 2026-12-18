@@ -173,16 +173,19 @@ Discarded input sections
  .text          0x00000000        0x0 build_F407VE/periph.o
  .data          0x00000000        0x0 build_F407VE/periph.o
  .bss           0x00000000        0x0 build_F407VE/periph.o
+ .text.LED_On   0x00000000       0x10 build_F407VE/periph.o
  .text.LED_Off  0x00000000       0x10 build_F407VE/periph.o
  .text.LED_Toggle
                 0x00000000       0x14 build_F407VE/periph.o
+ .text.LED_AllOff
+                0x00000000       0x10 build_F407VE/periph.o
  .text.Delay_ms
                 0x00000000       0x14 build_F407VE/periph.o
- .text.ADC_ReadRaw
-                0x00000000       0x44 build_F407VE/periph.o
- .text.ADC_ReadAvg
+ .text.Servo_SetAngle
                 0x00000000       0x2c build_F407VE/periph.o
- .text.ADC_Map  0x00000000       0x30 build_F407VE/periph.o
+ .text          0x00000000        0x0 build_F407VE/gate.o
+ .data          0x00000000        0x0 build_F407VE/gate.o
+ .bss           0x00000000        0x0 build_F407VE/gate.o
  .text          0x00000000       0x14 build_F407VE/startup_stm32f407xx.o
  .data          0x00000000        0x0 build_F407VE/startup_stm32f407xx.o
  .bss           0x00000000        0x0 build_F407VE/startup_stm32f407xx.o
@@ -500,6 +503,7 @@ LOAD build_F407VE/main.o
 LOAD build_F407VE/it_handlers.o
 LOAD build_F407VE/init.o
 LOAD build_F407VE/periph.o
+LOAD build_F407VE/gate.o
 LOAD build_F407VE/startup_stm32f407xx.o
 LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a
 LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a
@@ -525,7 +529,7 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
                 0x08000000                g_pfnVectors
                 0x08000188                        . = ALIGN (0x4)
 
-.text           0x08000190     0x39bc
+.text           0x08000190     0x401c
                 0x08000190                        . = ALIGN (0x4)
  *(.text)
  .text          0x08000190       0xa0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
@@ -607,459 +611,478 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
                 0x08000c78                _lseek
  .text._sbrk    0x08000c7c       0x4c build_F407VE/sysmem.o
                 0x08000c7c                _sbrk
- .text.main     0x08000cc8       0xbc build_F407VE/main.o
+ .text.main     0x08000cc8       0x28 build_F407VE/main.o
                 0x08000cc8                main
  .text.TIM6_DAC_IRQHandler
-                0x08000d84       0x28 build_F407VE/it_handlers.o
-                0x08000d84                TIM6_DAC_IRQHandler
+                0x08000cf0       0x28 build_F407VE/it_handlers.o
+                0x08000cf0                TIM6_DAC_IRQHandler
  .text.RCC_Init
-                0x08000dac       0x8c build_F407VE/init.o
-                0x08000dac                RCC_Init
+                0x08000d18       0x8c build_F407VE/init.o
+                0x08000d18                RCC_Init
  .text.GPIO_Init
-                0x08000e38       0x64 build_F407VE/init.o
-                0x08000e38                GPIO_Init
+                0x08000da4       0x64 build_F407VE/init.o
+                0x08000da4                GPIO_Init
  .text.TIM6_Init
-                0x08000e9c       0x50 build_F407VE/init.o
-                0x08000e9c                TIM6_Init
+                0x08000e08       0x50 build_F407VE/init.o
+                0x08000e08                TIM6_Init
  .text.TIM1_Init
-                0x08000eec       0x8c build_F407VE/init.o
-                0x08000eec                TIM1_Init
+                0x08000e58       0x8c build_F407VE/init.o
+                0x08000e58                TIM1_Init
  .text.ADC1_Init
-                0x08000f78       0x6c build_F407VE/init.o
-                0x08000f78                ADC1_Init
+                0x08000ee4       0x6c build_F407VE/init.o
+                0x08000ee4                ADC1_Init
  .text.Button_Process
-                0x08000fe4       0x74 build_F407VE/periph.o
- .text.LED_On   0x08001058       0x10 build_F407VE/periph.o
-                0x08001058                LED_On
- .text.LED_AllOff
-                0x08001068       0x10 build_F407VE/periph.o
-                0x08001068                LED_AllOff
+                0x08000f50       0x74 build_F407VE/periph.o
  .text.Button_User_Raw
-                0x08001078       0x10 build_F407VE/periph.o
-                0x08001078                Button_User_Raw
+                0x08000fc4       0x10 build_F407VE/periph.o
+                0x08000fc4                Button_User_Raw
  .text.Button_1_Raw
-                0x08001088       0x1c build_F407VE/periph.o
-                0x08001088                Button_1_Raw
+                0x08000fd4       0x1c build_F407VE/periph.o
+                0x08000fd4                Button_1_Raw
  .text.Button_2_Raw
-                0x080010a4       0x1c build_F407VE/periph.o
-                0x080010a4                Button_2_Raw
+                0x08000ff0       0x1c build_F407VE/periph.o
+                0x08000ff0                Button_2_Raw
  .text.Servo_SetPulse
-                0x080010c0       0x24 build_F407VE/periph.o
-                0x080010c0                Servo_SetPulse
- .text.Servo_SetAngle
-                0x080010e4       0x2c build_F407VE/periph.o
-                0x080010e4                Servo_SetAngle
+                0x0800100c       0x24 build_F407VE/periph.o
+                0x0800100c                Servo_SetPulse
  .text.Servo_Release
-                0x08001110        0xc build_F407VE/periph.o
-                0x08001110                Servo_Release
+                0x08001030        0xc build_F407VE/periph.o
+                0x08001030                Servo_Release
+ .text.ADC_ReadRaw
+                0x0800103c       0x44 build_F407VE/periph.o
+                0x0800103c                ADC_ReadRaw
+ .text.ADC_ReadAvg
+                0x08001080       0x2c build_F407VE/periph.o
+                0x08001080                ADC_ReadAvg
+ .text.ADC_Map  0x080010ac       0x30 build_F407VE/periph.o
+                0x080010ac                ADC_Map
  .text.Buttons_Update
-                0x0800111c       0x3c build_F407VE/periph.o
-                0x0800111c                Buttons_Update
+                0x080010dc       0x3c build_F407VE/periph.o
+                0x080010dc                Buttons_Update
  .text.Button_User_ShortPress
-                0x08001158       0x14 build_F407VE/periph.o
-                0x08001158                Button_User_ShortPress
+                0x08001118       0x14 build_F407VE/periph.o
+                0x08001118                Button_User_ShortPress
  .text.Button_User_LongPress
-                0x0800116c       0x14 build_F407VE/periph.o
-                0x0800116c                Button_User_LongPress
+                0x0800112c       0x14 build_F407VE/periph.o
+                0x0800112c                Button_User_LongPress
  .text.Button_1_Clicked
-                0x08001180       0x14 build_F407VE/periph.o
-                0x08001180                Button_1_Clicked
+                0x08001140       0x14 build_F407VE/periph.o
+                0x08001140                Button_1_Clicked
  .text.Button_2_Clicked
-                0x08001194       0x14 build_F407VE/periph.o
-                0x08001194                Button_2_Clicked
+                0x08001154       0x14 build_F407VE/periph.o
+                0x08001154                Button_2_Clicked
+ .text.Gate_LoadDefaults
+                0x08001168       0x18 build_F407VE/gate.o
+ .text.Gate_TriggerFlash
+                0x08001180       0x1c build_F407VE/gate.o
+ .text.LED_Apply
+                0x0800119c       0x40 build_F407VE/gate.o
+ .text.Gate_StartMove
+                0x080011dc       0x98 build_F407VE/gate.o
+ .text.Gate_ProcessMotion
+                0x08001274       0xe4 build_F407VE/gate.o
+ .text.Gate_Init
+                0x08001358       0x4c build_F407VE/gate.o
+                0x08001358                Gate_Init
+ .text.Gate_Update
+                0x080013a4      0x2d4 build_F407VE/gate.o
+                0x080013a4                Gate_Update
+ .text.LEDs_Update
+                0x08001678      0x18c build_F407VE/gate.o
+                0x08001678                LEDs_Update
  .text.Reset_Handler
-                0x080011a8       0x50 build_F407VE/startup_stm32f407xx.o
-                0x080011a8                Reset_Handler
+                0x08001804       0x50 build_F407VE/startup_stm32f407xx.o
+                0x08001804                Reset_Handler
  .text.Default_Handler
-                0x080011f8        0x2 build_F407VE/startup_stm32f407xx.o
-                0x080011f8                RTC_Alarm_IRQHandler
-                0x080011f8                HASH_RNG_IRQHandler
-                0x080011f8                EXTI2_IRQHandler
-                0x080011f8                TIM8_CC_IRQHandler
-                0x080011f8                DebugMon_Handler
-                0x080011f8                TIM1_CC_IRQHandler
-                0x080011f8                DMA2_Stream5_IRQHandler
-                0x080011f8                HardFault_Handler
-                0x080011f8                DMA1_Stream5_IRQHandler
-                0x080011f8                SysTick_Handler
-                0x080011f8                PVD_IRQHandler
-                0x080011f8                SDIO_IRQHandler
-                0x080011f8                TAMP_STAMP_IRQHandler
-                0x080011f8                PendSV_Handler
-                0x080011f8                NMI_Handler
-                0x080011f8                CAN2_RX1_IRQHandler
-                0x080011f8                EXTI3_IRQHandler
-                0x080011f8                TIM8_TRG_COM_TIM14_IRQHandler
-                0x080011f8                TIM1_UP_TIM10_IRQHandler
-                0x080011f8                TIM8_UP_TIM13_IRQHandler
-                0x080011f8                I2C3_ER_IRQHandler
-                0x080011f8                EXTI0_IRQHandler
-                0x080011f8                I2C2_EV_IRQHandler
-                0x080011f8                DMA1_Stream2_IRQHandler
-                0x080011f8                CAN1_RX0_IRQHandler
-                0x080011f8                FPU_IRQHandler
-                0x080011f8                OTG_HS_WKUP_IRQHandler
-                0x080011f8                UsageFault_Handler
-                0x080011f8                CAN2_SCE_IRQHandler
-                0x080011f8                DMA2_Stream2_IRQHandler
-                0x080011f8                SPI1_IRQHandler
-                0x080011f8                TIM1_BRK_TIM9_IRQHandler
-                0x080011f8                DCMI_IRQHandler
-                0x080011f8                CAN2_RX0_IRQHandler
-                0x080011f8                DMA2_Stream3_IRQHandler
-                0x080011f8                USART6_IRQHandler
-                0x080011f8                USART3_IRQHandler
-                0x080011f8                CAN1_RX1_IRQHandler
-                0x080011f8                UART5_IRQHandler
-                0x080011f8                DMA2_Stream0_IRQHandler
-                0x080011f8                TIM4_IRQHandler
-                0x080011f8                I2C1_EV_IRQHandler
-                0x080011f8                DMA1_Stream6_IRQHandler
-                0x080011f8                DMA1_Stream1_IRQHandler
-                0x080011f8                UART4_IRQHandler
-                0x080011f8                TIM3_IRQHandler
-                0x080011f8                RCC_IRQHandler
-                0x080011f8                TIM8_BRK_TIM12_IRQHandler
-                0x080011f8                Default_Handler
-                0x080011f8                EXTI15_10_IRQHandler
-                0x080011f8                ADC_IRQHandler
-                0x080011f8                DMA1_Stream7_IRQHandler
-                0x080011f8                TIM7_IRQHandler
-                0x080011f8                CAN2_TX_IRQHandler
-                0x080011f8                TIM5_IRQHandler
-                0x080011f8                DMA2_Stream7_IRQHandler
-                0x080011f8                I2C3_EV_IRQHandler
-                0x080011f8                EXTI9_5_IRQHandler
-                0x080011f8                RTC_WKUP_IRQHandler
-                0x080011f8                ETH_WKUP_IRQHandler
-                0x080011f8                SPI2_IRQHandler
-                0x080011f8                OTG_HS_EP1_IN_IRQHandler
-                0x080011f8                MemManage_Handler
-                0x080011f8                DMA1_Stream0_IRQHandler
-                0x080011f8                CAN1_TX_IRQHandler
-                0x080011f8                SVC_Handler
-                0x080011f8                EXTI4_IRQHandler
-                0x080011f8                FSMC_IRQHandler
-                0x080011f8                ETH_IRQHandler
-                0x080011f8                OTG_HS_EP1_OUT_IRQHandler
-                0x080011f8                WWDG_IRQHandler
-                0x080011f8                TIM2_IRQHandler
-                0x080011f8                OTG_FS_WKUP_IRQHandler
-                0x080011f8                TIM1_TRG_COM_TIM11_IRQHandler
-                0x080011f8                OTG_HS_IRQHandler
-                0x080011f8                EXTI1_IRQHandler
-                0x080011f8                USART2_IRQHandler
-                0x080011f8                I2C2_ER_IRQHandler
-                0x080011f8                DMA2_Stream1_IRQHandler
-                0x080011f8                CAN1_SCE_IRQHandler
-                0x080011f8                FLASH_IRQHandler
-                0x080011f8                DMA2_Stream4_IRQHandler
-                0x080011f8                BusFault_Handler
-                0x080011f8                USART1_IRQHandler
-                0x080011f8                OTG_FS_IRQHandler
-                0x080011f8                SPI3_IRQHandler
-                0x080011f8                DMA1_Stream4_IRQHandler
-                0x080011f8                I2C1_ER_IRQHandler
-                0x080011f8                DMA2_Stream6_IRQHandler
-                0x080011f8                DMA1_Stream3_IRQHandler
- .text.__cvt    0x080011fa       0xbe C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
-                0x080011fa                __cvt
+                0x08001854        0x2 build_F407VE/startup_stm32f407xx.o
+                0x08001854                RTC_Alarm_IRQHandler
+                0x08001854                HASH_RNG_IRQHandler
+                0x08001854                EXTI2_IRQHandler
+                0x08001854                TIM8_CC_IRQHandler
+                0x08001854                DebugMon_Handler
+                0x08001854                TIM1_CC_IRQHandler
+                0x08001854                DMA2_Stream5_IRQHandler
+                0x08001854                HardFault_Handler
+                0x08001854                DMA1_Stream5_IRQHandler
+                0x08001854                SysTick_Handler
+                0x08001854                PVD_IRQHandler
+                0x08001854                SDIO_IRQHandler
+                0x08001854                TAMP_STAMP_IRQHandler
+                0x08001854                PendSV_Handler
+                0x08001854                NMI_Handler
+                0x08001854                CAN2_RX1_IRQHandler
+                0x08001854                EXTI3_IRQHandler
+                0x08001854                TIM8_TRG_COM_TIM14_IRQHandler
+                0x08001854                TIM1_UP_TIM10_IRQHandler
+                0x08001854                TIM8_UP_TIM13_IRQHandler
+                0x08001854                I2C3_ER_IRQHandler
+                0x08001854                EXTI0_IRQHandler
+                0x08001854                I2C2_EV_IRQHandler
+                0x08001854                DMA1_Stream2_IRQHandler
+                0x08001854                CAN1_RX0_IRQHandler
+                0x08001854                FPU_IRQHandler
+                0x08001854                OTG_HS_WKUP_IRQHandler
+                0x08001854                UsageFault_Handler
+                0x08001854                CAN2_SCE_IRQHandler
+                0x08001854                DMA2_Stream2_IRQHandler
+                0x08001854                SPI1_IRQHandler
+                0x08001854                TIM1_BRK_TIM9_IRQHandler
+                0x08001854                DCMI_IRQHandler
+                0x08001854                CAN2_RX0_IRQHandler
+                0x08001854                DMA2_Stream3_IRQHandler
+                0x08001854                USART6_IRQHandler
+                0x08001854                USART3_IRQHandler
+                0x08001854                CAN1_RX1_IRQHandler
+                0x08001854                UART5_IRQHandler
+                0x08001854                DMA2_Stream0_IRQHandler
+                0x08001854                TIM4_IRQHandler
+                0x08001854                I2C1_EV_IRQHandler
+                0x08001854                DMA1_Stream6_IRQHandler
+                0x08001854                DMA1_Stream1_IRQHandler
+                0x08001854                UART4_IRQHandler
+                0x08001854                TIM3_IRQHandler
+                0x08001854                RCC_IRQHandler
+                0x08001854                TIM8_BRK_TIM12_IRQHandler
+                0x08001854                Default_Handler
+                0x08001854                EXTI15_10_IRQHandler
+                0x08001854                ADC_IRQHandler
+                0x08001854                DMA1_Stream7_IRQHandler
+                0x08001854                TIM7_IRQHandler
+                0x08001854                CAN2_TX_IRQHandler
+                0x08001854                TIM5_IRQHandler
+                0x08001854                DMA2_Stream7_IRQHandler
+                0x08001854                I2C3_EV_IRQHandler
+                0x08001854                EXTI9_5_IRQHandler
+                0x08001854                RTC_WKUP_IRQHandler
+                0x08001854                ETH_WKUP_IRQHandler
+                0x08001854                SPI2_IRQHandler
+                0x08001854                OTG_HS_EP1_IN_IRQHandler
+                0x08001854                MemManage_Handler
+                0x08001854                DMA1_Stream0_IRQHandler
+                0x08001854                CAN1_TX_IRQHandler
+                0x08001854                SVC_Handler
+                0x08001854                EXTI4_IRQHandler
+                0x08001854                FSMC_IRQHandler
+                0x08001854                ETH_IRQHandler
+                0x08001854                OTG_HS_EP1_OUT_IRQHandler
+                0x08001854                WWDG_IRQHandler
+                0x08001854                TIM2_IRQHandler
+                0x08001854                OTG_FS_WKUP_IRQHandler
+                0x08001854                TIM1_TRG_COM_TIM11_IRQHandler
+                0x08001854                OTG_HS_IRQHandler
+                0x08001854                EXTI1_IRQHandler
+                0x08001854                USART2_IRQHandler
+                0x08001854                I2C2_ER_IRQHandler
+                0x08001854                DMA2_Stream1_IRQHandler
+                0x08001854                CAN1_SCE_IRQHandler
+                0x08001854                FLASH_IRQHandler
+                0x08001854                DMA2_Stream4_IRQHandler
+                0x08001854                BusFault_Handler
+                0x08001854                USART1_IRQHandler
+                0x08001854                OTG_FS_IRQHandler
+                0x08001854                SPI3_IRQHandler
+                0x08001854                DMA1_Stream4_IRQHandler
+                0x08001854                I2C1_ER_IRQHandler
+                0x08001854                DMA2_Stream6_IRQHandler
+                0x08001854                DMA1_Stream3_IRQHandler
+ .text.__cvt    0x08001856       0xbe C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
+                0x08001856                __cvt
  .text.__exponent
-                0x080012b8       0x76 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
-                0x080012b8                __exponent
- *fill*         0x0800132e        0x2 
+                0x08001914       0x76 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
+                0x08001914                __exponent
+ *fill*         0x0800198a        0x2 
  .text._printf_float
-                0x08001330      0x448 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
-                0x08001330                _printf_float
+                0x0800198c      0x448 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
+                0x0800198c                _printf_float
  .text._printf_common
-                0x08001778       0xea C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
-                0x08001778                _printf_common
- *fill*         0x08001862        0x2 
+                0x08001dd4       0xea C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x08001dd4                _printf_common
+ *fill*         0x08001ebe        0x2 
  .text._printf_i
-                0x08001864      0x254 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
-                0x08001864                _printf_i
- .text.std      0x08001ab8       0x6c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x08001ec0      0x254 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x08001ec0                _printf_i
+ .text.std      0x08002114       0x6c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
  .text.stdio_exit_handler
-                0x08001b24       0x18 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x08002180       0x18 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
  .text.cleanup_stdio
-                0x08001b3c       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x08002198       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
  .text.global_stdio_init.part.0
-                0x08001b7c       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x080021d8       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
  .text.__sfp_lock_acquire
-                0x08001bbc        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
-                0x08001bbc                __sfp_lock_acquire
+                0x08002218        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x08002218                __sfp_lock_acquire
  .text.__sfp_lock_release
-                0x08001bc8        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
-                0x08001bc8                __sfp_lock_release
- .text.__sinit  0x08001bd4       0x30 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
-                0x08001bd4                __sinit
+                0x08002224        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x08002224                __sfp_lock_release
+ .text.__sinit  0x08002230       0x30 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x08002230                __sinit
  .text._fwalk_sglue
-                0x08001c04       0x3a C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fwalk.o)
-                0x08001c04                _fwalk_sglue
- .text.__sread  0x08001c3e       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
-                0x08001c3e                __sread
+                0x08002260       0x3a C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fwalk.o)
+                0x08002260                _fwalk_sglue
+ .text.__sread  0x0800229a       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
+                0x0800229a                __sread
  .text.__swrite
-                0x08001c60       0x38 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
-                0x08001c60                __swrite
- .text.__sseek  0x08001c98       0x26 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
-                0x08001c98                __sseek
+                0x080022bc       0x38 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
+                0x080022bc                __swrite
+ .text.__sseek  0x080022f4       0x26 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
+                0x080022f4                __sseek
  .text.__sclose
-                0x08001cbe        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
-                0x08001cbe                __sclose
- .text.memset   0x08001cc6       0x10 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
-                0x08001cc6                memset
- *fill*         0x08001cd6        0x2 
+                0x0800231a        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
+                0x0800231a                __sclose
+ .text.memset   0x08002322       0x10 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
+                0x08002322                memset
+ *fill*         0x08002332        0x2 
  .text._localeconv_r
-                0x08001cd8        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-localeconv.o)
-                0x08001cd8                _localeconv_r
+                0x08002334        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-localeconv.o)
+                0x08002334                _localeconv_r
  .text._close_r
-                0x08001ce0       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-closer.o)
-                0x08001ce0                _close_r
+                0x0800233c       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-closer.o)
+                0x0800233c                _close_r
  .text._lseek_r
-                0x08001d00       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lseekr.o)
-                0x08001d00                _lseek_r
- .text._read_r  0x08001d24       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-readr.o)
-                0x08001d24                _read_r
+                0x0800235c       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lseekr.o)
+                0x0800235c                _lseek_r
+ .text._read_r  0x08002380       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-readr.o)
+                0x08002380                _read_r
  .text._write_r
-                0x08001d48       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-writer.o)
-                0x08001d48                _write_r
- .text.__errno  0x08001d6c        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
-                0x08001d6c                __errno
+                0x080023a4       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-writer.o)
+                0x080023a4                _write_r
+ .text.__errno  0x080023c8        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
+                0x080023c8                __errno
  .text.__libc_init_array
-                0x08001d78       0x48 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
-                0x08001d78                __libc_init_array
+                0x080023d4       0x48 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
+                0x080023d4                __libc_init_array
  .text.__retarget_lock_init_recursive
-                0x08001dc0        0x2 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
-                0x08001dc0                __retarget_lock_init_recursive
+                0x0800241c        0x2 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+                0x0800241c                __retarget_lock_init_recursive
  .text.__retarget_lock_acquire_recursive
-                0x08001dc2        0x2 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
-                0x08001dc2                __retarget_lock_acquire_recursive
+                0x0800241e        0x2 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+                0x0800241e                __retarget_lock_acquire_recursive
  .text.__retarget_lock_release_recursive
-                0x08001dc4        0x2 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
-                0x08001dc4                __retarget_lock_release_recursive
- .text.quorem   0x08001dc6      0x110 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
- *fill*         0x08001ed6        0x2 
- .text._dtoa_r  0x08001ed8      0xbac C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
-                0x08001ed8                _dtoa_r
- .text._free_r  0x08002a84       0x98 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
-                0x08002a84                _free_r
- .text.malloc   0x08002b1c       0x10 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
-                0x08002b1c                malloc
+                0x08002420        0x2 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+                0x08002420                __retarget_lock_release_recursive
+ .text.quorem   0x08002422      0x110 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
+ *fill*         0x08002532        0x6 
+ .text._dtoa_r  0x08002538      0xbac C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
+                0x08002538                _dtoa_r
+ .text._free_r  0x080030e4       0x98 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
+                0x080030e4                _free_r
+ .text.malloc   0x0800317c       0x10 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
+                0x0800317c                malloc
  .text.sbrk_aligned
-                0x08002b2c       0x44 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+                0x0800318c       0x44 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
  .text._malloc_r
-                0x08002b70       0xf8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
-                0x08002b70                _malloc_r
+                0x080031d0       0xf8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+                0x080031d0                _malloc_r
  .text.__malloc_lock
-                0x08002c68        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
-                0x08002c68                __malloc_lock
+                0x080032c8        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
+                0x080032c8                __malloc_lock
  .text.__malloc_unlock
-                0x08002c74        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
-                0x08002c74                __malloc_unlock
- .text._Balloc  0x08002c80       0x7c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08002c80                _Balloc
- .text._Bfree   0x08002cfc       0x44 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08002cfc                _Bfree
+                0x080032d4        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
+                0x080032d4                __malloc_unlock
+ .text._Balloc  0x080032e0       0x7c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x080032e0                _Balloc
+ .text._Bfree   0x0800335c       0x44 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x0800335c                _Bfree
  .text.__multadd
-                0x08002d40       0x8c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08002d40                __multadd
+                0x080033a0       0x8c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x080033a0                __multadd
  .text.__hi0bits
-                0x08002dcc       0x3c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08002dcc                __hi0bits
+                0x0800342c       0x3c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x0800342c                __hi0bits
  .text.__lo0bits
-                0x08002e08       0x5c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08002e08                __lo0bits
- .text.__i2b    0x08002e64       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08002e64                __i2b
+                0x08003468       0x5c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x08003468                __lo0bits
+ .text.__i2b    0x080034c4       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x080034c4                __i2b
  .text.__multiply
-                0x08002e90      0x16c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08002e90                __multiply
+                0x080034f0      0x16c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x080034f0                __multiply
  .text.__pow5mult
-                0x08002ffc       0xb8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08002ffc                __pow5mult
+                0x0800365c       0xb8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x0800365c                __pow5mult
  .text.__lshift
-                0x080030b4       0xe4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x080030b4                __lshift
- .text.__mcmp   0x08003198       0x36 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08003198                __mcmp
- *fill*         0x080031ce        0x2 
- .text.__mdiff  0x080031d0      0x130 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x080031d0                __mdiff
- .text.__d2b    0x08003300       0xb0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08003300                __d2b
+                0x08003714       0xe4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x08003714                __lshift
+ .text.__mcmp   0x080037f8       0x36 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x080037f8                __mcmp
+ *fill*         0x0800382e        0x2 
+ .text.__mdiff  0x08003830      0x130 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x08003830                __mdiff
+ .text.__d2b    0x08003960       0xb0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x08003960                __d2b
  .text.__sflush_r
-                0x080033b0      0x100 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fflush.o)
-                0x080033b0                __sflush_r
+                0x08003a10      0x100 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fflush.o)
+                0x08003a10                __sflush_r
  .text._fflush_r
-                0x080034b0       0x50 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fflush.o)
-                0x080034b0                _fflush_r
- .text._sbrk_r  0x08003500       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
-                0x08003500                _sbrk_r
- .text.memcpy   0x08003520       0x1c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy-stub.o)
-                0x08003520                memcpy
+                0x08003b10       0x50 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fflush.o)
+                0x08003b10                _fflush_r
+ .text._sbrk_r  0x08003b60       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
+                0x08003b60                _sbrk_r
+ .text.memcpy   0x08003b80       0x1c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy-stub.o)
+                0x08003b80                memcpy
  .text.__assert_func
-                0x0800353c       0x3c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-assert.o)
-                0x0800353c                __assert_func
+                0x08003b9c       0x3c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-assert.o)
+                0x08003b9c                __assert_func
  .text._calloc_r
-                0x08003578       0x28 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-callocr.o)
-                0x08003578                _calloc_r
+                0x08003bd8       0x28 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-callocr.o)
+                0x08003bd8                _calloc_r
  .text.__ascii_mbtowc
-                0x080035a0       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mbtowc_r.o)
-                0x080035a0                __ascii_mbtowc
+                0x08003c00       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mbtowc_r.o)
+                0x08003c00                __ascii_mbtowc
  .text.__ascii_wctomb
-                0x080035c4       0x1a C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wctomb_r.o)
-                0x080035c4                __ascii_wctomb
- *fill*         0x080035de        0x2 
- .text.fprintf  0x080035e0       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fprintf.o)
-                0x080035e0                fiprintf
-                0x080035e0                fprintf
- .text.abort    0x08003604        0xe C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-abort.o)
-                0x08003604                abort
+                0x08003c24       0x1a C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wctomb_r.o)
+                0x08003c24                __ascii_wctomb
+ *fill*         0x08003c3e        0x2 
+ .text.fprintf  0x08003c40       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fprintf.o)
+                0x08003c40                fiprintf
+                0x08003c40                fprintf
+ .text.abort    0x08003c64        0xe C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-abort.o)
+                0x08003c64                abort
  .text.__sfputc_r
-                0x08003612       0x2a C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
+                0x08003c72       0x2a C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
  .text.__sfputs_r
-                0x0800363c       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
-                0x0800363c                __sfputs_r
+                0x08003c9c       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
+                0x08003c9c                __sfputs_r
  .text._vfprintf_r
-                0x08003660      0x228 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
-                0x08003660                _vfprintf_r
-                0x08003660                _vfiprintf_r
+                0x08003cc0      0x228 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
+                0x08003cc0                _vfprintf_r
+                0x08003cc0                _vfiprintf_r
  .text.__swbuf_r
-                0x08003888       0x7a C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wbuf.o)
-                0x08003888                __swbuf_r
- *fill*         0x08003902        0x2 
+                0x08003ee8       0x7a C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wbuf.o)
+                0x08003ee8                __swbuf_r
+ *fill*         0x08003f62        0x2 
  .text.__swsetup_r
-                0x08003904       0xa8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wsetup.o)
-                0x08003904                __swsetup_r
+                0x08003f64       0xa8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wsetup.o)
+                0x08003f64                __swsetup_r
  .text._raise_r
-                0x080039ac       0x50 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signal.o)
-                0x080039ac                _raise_r
- .text.raise    0x080039fc       0x10 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signal.o)
-                0x080039fc                raise
- .text._kill_r  0x08003a0c       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signalr.o)
-                0x08003a0c                _kill_r
+                0x0800400c       0x50 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signal.o)
+                0x0800400c                _raise_r
+ .text.raise    0x0800405c       0x10 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signal.o)
+                0x0800405c                raise
+ .text._kill_r  0x0800406c       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signalr.o)
+                0x0800406c                _kill_r
  .text._getpid_r
-                0x08003a30        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signalr.o)
-                0x08003a30                _getpid_r
+                0x08004090        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signalr.o)
+                0x08004090                _getpid_r
  .text.__swhatbuf_r
-                0x08003a34       0x48 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-makebuf.o)
-                0x08003a34                __swhatbuf_r
+                0x08004094       0x48 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-makebuf.o)
+                0x08004094                __swhatbuf_r
  .text.__smakebuf_r
-                0x08003a7c       0x72 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-makebuf.o)
-                0x08003a7c                __smakebuf_r
- *fill*         0x08003aee        0x2 
+                0x080040dc       0x72 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-makebuf.o)
+                0x080040dc                __smakebuf_r
+ *fill*         0x0800414e        0x2 
  .text._fstat_r
-                0x08003af0       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fstatr.o)
-                0x08003af0                _fstat_r
+                0x08004150       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fstatr.o)
+                0x08004150                _fstat_r
  .text._isatty_r
-                0x08003b14       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-isattyr.o)
-                0x08003b14                _isatty_r
+                0x08004174       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-isattyr.o)
+                0x08004174                _isatty_r
  *(.glue_7)
- .glue_7        0x08003b34        0x0 linker stubs
+ .glue_7        0x08004194        0x0 linker stubs
  *(.glue_7t)
- .glue_7t       0x08003b34        0x0 linker stubs
+ .glue_7t       0x08004194        0x0 linker stubs
  *(.eh_frame)
- .eh_frame      0x08003b34        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
+ .eh_frame      0x08004194        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
  *(.init)
- .init          0x08003b34        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crti.o
-                0x08003b34                _init
- .init          0x08003b38        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtn.o
+ .init          0x08004194        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crti.o
+                0x08004194                _init
+ .init          0x08004198        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtn.o
  *(.fini)
- .fini          0x08003b40        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crti.o
-                0x08003b40                _fini
- .fini          0x08003b44        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtn.o
-                0x08003b4c                        . = ALIGN (0x4)
-                0x08003b4c                        _etext = .
+ .fini          0x080041a0        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crti.o
+                0x080041a0                _fini
+ .fini          0x080041a4        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtn.o
+                0x080041ac                        . = ALIGN (0x4)
+                0x080041ac                        _etext = .
 
-.vfp11_veneer   0x08003b4c        0x0
- .vfp11_veneer  0x08003b4c        0x0 linker stubs
+.vfp11_veneer   0x080041ac        0x0
+ .vfp11_veneer  0x080041ac        0x0 linker stubs
 
-.v4_bx          0x08003b4c        0x0
- .v4_bx         0x08003b4c        0x0 linker stubs
+.v4_bx          0x080041ac        0x0
+ .v4_bx         0x080041ac        0x0 linker stubs
 
-.iplt           0x08003b4c        0x0
- .iplt          0x08003b4c        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
+.iplt           0x080041ac        0x0
+ .iplt          0x080041ac        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
 
-.rodata         0x08003b50      0x374
-                0x08003b50                        . = ALIGN (0x4)
+.rodata         0x080041b0      0x374
+                0x080041b0                        . = ALIGN (0x4)
  *(.rodata)
  *(.rodata*)
  .rodata._printf_float.str1.1
-                0x08003b50      0x173 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
+                0x080041b0      0x173 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
                                  0x12 (size before relaxing)
  .rodata._printf_i.str1.1
-                0x08003cc3        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x08004323        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
                                  0x22 (size before relaxing)
  .rodata._dtoa_r.str1.1
-                0x08003cc3        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
+                0x08004323        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
                                  0x90 (size before relaxing)
  .rodata._Balloc.str1.1
-                0x08003cc3        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x08004323        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
                                  0x71 (size before relaxing)
  .rodata.__multadd.str1.1
-                0x08003cc3        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x08004323        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
                                  0x11 (size before relaxing)
- *fill*         0x08003cc3        0x1 
- .rodata.p05.0  0x08003cc4        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+ *fill*         0x08004323        0x1 
+ .rodata.p05.0  0x08004324        0xc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
  .rodata.__mprec_bigtens
-                0x08003cd0       0x28 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08003cd0                __mprec_bigtens
+                0x08004330       0x28 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x08004330                __mprec_bigtens
  .rodata.__mprec_tens
-                0x08003cf8       0xc8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
-                0x08003cf8                __mprec_tens
+                0x08004358       0xc8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x08004358                __mprec_tens
  .rodata._setlocale_r.str1.1
-                0x08003dc0        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-locale.o)
+                0x08004420        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-locale.o)
                                   0x9 (size before relaxing)
  .rodata.str1.1
-                0x08003dc0        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-locale.o)
+                0x08004420        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-locale.o)
                                   0x2 (size before relaxing)
  .rodata.__assert_func.str1.1
-                0x08003dc0        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-assert.o)
+                0x08004420        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-assert.o)
                                  0x3d (size before relaxing)
  .rodata._ctype_
-                0x08003dc0      0x101 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-ctype_.o)
-                0x08003dc0                _ctype_
+                0x08004420      0x101 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-ctype_.o)
+                0x08004420                _ctype_
  .rodata._vfprintf_r.str1.1
-                0x08003ec1        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
+                0x08004521        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
                                  0x11 (size before relaxing)
-                0x08003ec4                        . = ALIGN (0x4)
- *fill*         0x08003ec1        0x3 
+                0x08004524                        . = ALIGN (0x4)
+ *fill*         0x08004521        0x3 
 
 .ARM.extab
  *(.ARM.extab* .gnu.linkonce.armextab.*)
 
-.ARM            0x08003ec4        0x8
-                0x08003ec4                        __exidx_start = .
+.ARM            0x08004524        0x8
+                0x08004524                        __exidx_start = .
  *(.ARM.exidx*)
- .ARM.exidx     0x08003ec4        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
- .ARM.exidx     0x08003ecc        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
+ .ARM.exidx     0x08004524        0x8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
+ .ARM.exidx     0x0800452c        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
                                   0x8 (size before relaxing)
-                0x08003ecc                        __exidx_end = .
+                0x0800452c                        __exidx_end = .
 
-.rel.dyn        0x08003ecc        0x0
- .rel.iplt      0x08003ecc        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
+.rel.dyn        0x0800452c        0x0
+ .rel.iplt      0x0800452c        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
 
-.preinit_array  0x08003ecc        0x0
-                0x08003ecc                        PROVIDE (__preinit_array_start = .)
+.preinit_array  0x0800452c        0x0
+                0x0800452c                        PROVIDE (__preinit_array_start = .)
  *(.preinit_array*)
-                0x08003ecc                        PROVIDE (__preinit_array_end = .)
+                0x0800452c                        PROVIDE (__preinit_array_end = .)
 
-.init_array     0x08003ecc        0x4
-                0x08003ecc                        PROVIDE (__init_array_start = .)
+.init_array     0x0800452c        0x4
+                0x0800452c                        PROVIDE (__init_array_start = .)
  *(SORT_BY_NAME(.init_array.*))
  *(.init_array*)
- .init_array    0x08003ecc        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
-                0x08003ed0                        PROVIDE (__init_array_end = .)
+ .init_array    0x0800452c        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
+                0x08004530                        PROVIDE (__init_array_end = .)
 
-.fini_array     0x08003ed0        0x4
+.fini_array     0x08004530        0x4
                 [!provide]                        PROVIDE (__fini_array_start = .)
  *(SORT_BY_NAME(.fini_array.*))
  *(.fini_array*)
- .fini_array    0x08003ed0        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
+ .fini_array    0x08004530        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
                 [!provide]                        PROVIDE (__fini_array_end = .)
-                0x08003ed4                        _sidata = LOADADDR (.data)
+                0x08004534                        _sidata = LOADADDR (.data)
 
-.data           0x20000000      0x1c8 load address 0x08003ed4
+.data           0x20000000      0x1c8 load address 0x08004534
                 0x20000000                        . = ALIGN (0x4)
                 0x20000000                        _sdata = .
  *(.data)
@@ -1077,19 +1100,19 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
                 0x2000005c                __global_locale
                 0x200001c8                        . = ALIGN (0x4)
                 0x200001c8                        _edata = .
-                0x0800409c                        _siccmram = LOADADDR (.ccmram)
+                0x080046fc                        _siccmram = LOADADDR (.ccmram)
 
 .tm_clone_table
-                0x200001c8        0x0 load address 0x0800409c
+                0x200001c8        0x0 load address 0x080046fc
  .tm_clone_table
                 0x200001c8        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
  .tm_clone_table
                 0x200001c8        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtend.o
 
-.igot.plt       0x200001c8        0x0 load address 0x0800409c
+.igot.plt       0x200001c8        0x0 load address 0x080046fc
  .igot.plt      0x200001c8        0x0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtbegin.o
 
-.ccmram         0x10000000        0x0 load address 0x0800409c
+.ccmram         0x10000000        0x0 load address 0x080046fc
                 0x10000000                        . = ALIGN (0x4)
                 0x10000000                        _sccmram = .
  *(.ccmram)
@@ -1098,7 +1121,7 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
                 0x10000000                        _eccmram = .
                 0x10000000                        . = ALIGN (0x4)
 
-.bss            0x200001c8      0x1a0
+.bss            0x200001c8      0x1cc
                 0x200001c8                        _sbss = .
                 0x200001c8                        __bss_start__ = _sbss
  *(.bss)
@@ -1114,41 +1137,69 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
  .bss.btn_2     0x200001ec       0x10 build_F407VE/periph.o
  .bss.btn_1     0x200001fc       0x10 build_F407VE/periph.o
  .bss.btn_user  0x2000020c       0x10 build_F407VE/periph.o
- .bss.__sf      0x2000021c      0x138 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
-                0x2000021c                __sf
+ .bss.flash_start_ms
+                0x2000021c        0x4 build_F407VE/gate.o
+ .bss.flash_active
+                0x20000220        0x1 build_F407VE/gate.o
+ .bss.pass_reconfirm_pending
+                0x20000221        0x1 build_F407VE/gate.o
+ *fill*         0x20000222        0x2 
+ .bss.open_start_ms
+                0x20000224        0x4 build_F407VE/gate.o
+ .bss.last_servo_update_ms
+                0x20000228        0x4 build_F407VE/gate.o
+ .bss.move_duration_ms
+                0x2000022c        0x4 build_F407VE/gate.o
+ .bss.move_start_ms
+                0x20000230        0x4 build_F407VE/gate.o
+ .bss.move_target_pulse
+                0x20000234        0x2 build_F407VE/gate.o
+ .bss.move_start_pulse
+                0x20000236        0x2 build_F407VE/gate.o
+ .bss.current_pulse
+                0x20000238        0x2 build_F407VE/gate.o
+ .bss.gate_state
+                0x2000023a        0x1 build_F407VE/gate.o
+ .bss.current_mode
+                0x2000023b        0x1 build_F407VE/gate.o
+ .bss.gate_cfg  0x2000023c        0xc build_F407VE/gate.o
+                0x2000023c                gate_cfg
+ .bss.__sf      0x20000248      0x138 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x20000248                __sf
  .bss.__stdio_exit_handler
-                0x20000354        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
-                0x20000354                __stdio_exit_handler
- .bss.errno     0x20000358        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
-                0x20000358                errno
+                0x20000380        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x20000380                __stdio_exit_handler
+ .bss.errno     0x20000384        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
+                0x20000384                errno
  .bss.__lock___malloc_recursive_mutex
-                0x2000035c        0x1 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
-                0x2000035c                __lock___malloc_recursive_mutex
+                0x20000388        0x1 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+                0x20000388                __lock___malloc_recursive_mutex
  .bss.__lock___sfp_recursive_mutex
-                0x2000035d        0x1 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
-                0x2000035d                __lock___sfp_recursive_mutex
- *fill*         0x2000035e        0x2 
+                0x20000389        0x1 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+                0x20000389                __lock___sfp_recursive_mutex
+ *fill*         0x2000038a        0x2 
  .bss.__malloc_sbrk_start
-                0x20000360        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
-                0x20000360                __malloc_sbrk_start
+                0x2000038c        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+                0x2000038c                __malloc_sbrk_start
  .bss.__malloc_free_list
-                0x20000364        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
-                0x20000364                __malloc_free_list
+                0x20000390        0x4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+                0x20000390                __malloc_free_list
  *(COMMON)
-                0x20000368                        . = ALIGN (0x4)
-                0x20000368                        _ebss = .
-                0x20000368                        __bss_end__ = _ebss
+                0x20000394                        . = ALIGN (0x4)
+                0x20000394                        _ebss = .
+                0x20000394                        __bss_end__ = _ebss
 
 ._user_heap_stack
-                0x20000368      0x600
-                0x20000368                        . = ALIGN (0x8)
+                0x20000394      0x604
+                0x20000398                        . = ALIGN (0x8)
+ *fill*         0x20000394        0x4 
                 [!provide]                        PROVIDE (end = .)
-                0x20000368                        PROVIDE (_end = .)
-                0x20000568                        . = (. + _Min_Heap_Size)
- *fill*         0x20000368      0x200 
-                0x20000968                        . = (. + _Min_Stack_Size)
- *fill*         0x20000568      0x400 
-                0x20000968                        . = ALIGN (0x8)
+                0x20000398                        PROVIDE (_end = .)
+                0x20000598                        . = (. + _Min_Heap_Size)
+ *fill*         0x20000398      0x200 
+                0x20000998                        . = (. + _Min_Stack_Size)
+ *fill*         0x20000598      0x400 
+                0x20000998                        . = ALIGN (0x8)
 
 /DISCARD/
  libc.a(*)
@@ -1177,142 +1228,147 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
  .ARM.attributes
                 0x0000018e       0x34 build_F407VE/periph.o
  .ARM.attributes
-                0x000001c2       0x21 build_F407VE/startup_stm32f407xx.o
+                0x000001c2       0x34 build_F407VE/gate.o
  .ARM.attributes
-                0x000001e3       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
+                0x000001f6       0x21 build_F407VE/startup_stm32f407xx.o
  .ARM.attributes
-                0x00000217       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x00000217       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
  .ARM.attributes
-                0x0000024b       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+                0x0000024b       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
  .ARM.attributes
-                0x0000027f       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fwalk.o)
+                0x0000027f       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
  .ARM.attributes
-                0x000002b3       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
+                0x000002b3       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fwalk.o)
  .ARM.attributes
-                0x000002e7       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
+                0x000002e7       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
  .ARM.attributes
-                0x0000031b       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-localeconv.o)
+                0x0000031b       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
  .ARM.attributes
-                0x0000034f       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-closer.o)
+                0x0000034f       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-localeconv.o)
  .ARM.attributes
-                0x00000383       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
+                0x00000383       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-closer.o)
  .ARM.attributes
-                0x000003b7       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
+                0x000003b7       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
  .ARM.attributes
-                0x000003eb       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lseekr.o)
+                0x000003eb       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
  .ARM.attributes
-                0x0000041f       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-readr.o)
+                0x0000041f       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lseekr.o)
  .ARM.attributes
-                0x00000453       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-writer.o)
+                0x00000453       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-readr.o)
  .ARM.attributes
-                0x00000487       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
+                0x00000487       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-writer.o)
  .ARM.attributes
-                0x000004bb       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
+                0x000004bb       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
  .ARM.attributes
-                0x000004ef       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+                0x000004ef       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
  .ARM.attributes
-                0x00000523       0x1c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
+                0x00000523       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
  .ARM.attributes
-                0x0000053f       0x17 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
+                0x00000557       0x1c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
  .ARM.attributes
-                0x00000556       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
+                0x00000573       0x17 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
  .ARM.attributes
-                0x0000058a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
+                0x0000058a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
  .ARM.attributes
-                0x000005be       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
+                0x000005be       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
  .ARM.attributes
-                0x000005f2       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+                0x000005f2       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
  .ARM.attributes
-                0x00000626       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
+                0x00000626       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
  .ARM.attributes
-                0x0000065a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+                0x0000065a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
  .ARM.attributes
-                0x0000068e       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fflush.o)
+                0x0000068e       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
  .ARM.attributes
-                0x000006c2       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-locale.o)
+                0x000006c2       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fflush.o)
  .ARM.attributes
-                0x000006f6       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
+                0x000006f6       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-locale.o)
  .ARM.attributes
-                0x0000072a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy-stub.o)
+                0x0000072a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
  .ARM.attributes
-                0x0000075e       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-assert.o)
+                0x0000075e       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy-stub.o)
  .ARM.attributes
-                0x00000792       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-callocr.o)
+                0x00000792       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-assert.o)
  .ARM.attributes
-                0x000007c6       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mbtowc_r.o)
+                0x000007c6       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-callocr.o)
  .ARM.attributes
-                0x000007fa       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wctomb_r.o)
+                0x000007fa       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mbtowc_r.o)
  .ARM.attributes
-                0x0000082e       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-ctype_.o)
+                0x0000082e       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wctomb_r.o)
  .ARM.attributes
-                0x00000862       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fprintf.o)
+                0x00000862       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-ctype_.o)
  .ARM.attributes
-                0x00000896       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-abort.o)
+                0x00000896       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fprintf.o)
  .ARM.attributes
-                0x000008ca       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
+                0x000008ca       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-abort.o)
  .ARM.attributes
-                0x000008fe       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wbuf.o)
+                0x000008fe       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
  .ARM.attributes
-                0x00000932       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wsetup.o)
+                0x00000932       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wbuf.o)
  .ARM.attributes
-                0x00000966       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signal.o)
+                0x00000966       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wsetup.o)
  .ARM.attributes
-                0x0000099a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signalr.o)
+                0x0000099a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signal.o)
  .ARM.attributes
-                0x000009ce       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-makebuf.o)
+                0x000009ce       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signalr.o)
  .ARM.attributes
-                0x00000a02       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fstatr.o)
+                0x00000a02       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-makebuf.o)
  .ARM.attributes
-                0x00000a36       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-isattyr.o)
+                0x00000a36       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fstatr.o)
  .ARM.attributes
-                0x00000a6a       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
+                0x00000a6a       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-isattyr.o)
  .ARM.attributes
-                0x00000a8c       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
+                0x00000a9e       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
  .ARM.attributes
-                0x00000aae       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
+                0x00000ac0       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
  .ARM.attributes
-                0x00000ad0       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
+                0x00000ae2       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
  .ARM.attributes
-                0x00000af2       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_fixdfsi.o)
+                0x00000b04       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
  .ARM.attributes
-                0x00000b14       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtend.o
+                0x00000b26       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_fixdfsi.o)
  .ARM.attributes
-                0x00000b48       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtn.o
+                0x00000b48       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtend.o
+ .ARM.attributes
+                0x00000b7c       0x22 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard/crtn.o
 OUTPUT(build_F407VE/STM32F407VE.elf elf32-littlearm)
 LOAD linker stubs
 LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc.a
 LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a
 LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a
 
-.debug_info     0x00000000     0x2b5d
+.debug_info     0x00000000     0x3323
  .debug_info    0x00000000      0x5ac build_F407VE/system_stm32f4xx.o
  .debug_info    0x000005ac      0x849 build_F407VE/syscalls.o
  .debug_info    0x00000df5      0x18c build_F407VE/sysmem.o
- .debug_info    0x00000f81      0x2c0 build_F407VE/main.o
- .debug_info    0x00001241      0x225 build_F407VE/it_handlers.o
- .debug_info    0x00001466      0xd9b build_F407VE/init.o
- .debug_info    0x00002201      0x92c build_F407VE/periph.o
- .debug_info    0x00002b2d       0x30 build_F407VE/startup_stm32f407xx.o
+ .debug_info    0x00000f81      0x140 build_F407VE/main.o
+ .debug_info    0x000010c1      0x225 build_F407VE/it_handlers.o
+ .debug_info    0x000012e6      0xd9b build_F407VE/init.o
+ .debug_info    0x00002081      0x92c build_F407VE/periph.o
+ .debug_info    0x000029ad      0x946 build_F407VE/gate.o
+ .debug_info    0x000032f3       0x30 build_F407VE/startup_stm32f407xx.o
 
-.debug_abbrev   0x00000000      0x9ca
+.debug_abbrev   0x00000000      0xbe3
  .debug_abbrev  0x00000000      0x11b build_F407VE/system_stm32f4xx.o
  .debug_abbrev  0x0000011b      0x1e5 build_F407VE/syscalls.o
  .debug_abbrev  0x00000300       0xeb build_F407VE/sysmem.o
- .debug_abbrev  0x000003eb       0xde build_F407VE/main.o
- .debug_abbrev  0x000004c9       0xbe build_F407VE/it_handlers.o
- .debug_abbrev  0x00000587      0x1ac build_F407VE/init.o
- .debug_abbrev  0x00000733      0x27a build_F407VE/periph.o
- .debug_abbrev  0x000009ad       0x1d build_F407VE/startup_stm32f407xx.o
+ .debug_abbrev  0x000003eb       0x66 build_F407VE/main.o
+ .debug_abbrev  0x00000451       0xbe build_F407VE/it_handlers.o
+ .debug_abbrev  0x0000050f      0x1ac build_F407VE/init.o
+ .debug_abbrev  0x000006bb      0x27a build_F407VE/periph.o
+ .debug_abbrev  0x00000935      0x291 build_F407VE/gate.o
+ .debug_abbrev  0x00000bc6       0x1d build_F407VE/startup_stm32f407xx.o
 
-.debug_loc      0x00000000      0xb64
+.debug_loc      0x00000000     0x15e4
  .debug_loc     0x00000000      0x166 build_F407VE/system_stm32f4xx.o
  .debug_loc     0x00000166      0x583 build_F407VE/syscalls.o
  .debug_loc     0x000006e9       0x90 build_F407VE/sysmem.o
- .debug_loc     0x00000779       0xa8 build_F407VE/main.o
- .debug_loc     0x00000821       0x44 build_F407VE/init.o
- .debug_loc     0x00000865      0x2ff build_F407VE/periph.o
+ .debug_loc     0x00000779       0x20 build_F407VE/main.o
+ .debug_loc     0x00000799       0x44 build_F407VE/init.o
+ .debug_loc     0x000007dd      0x2ff build_F407VE/periph.o
+ .debug_loc     0x00000adc      0xb08 build_F407VE/gate.o
 
-.debug_aranges  0x00000000      0x250
+.debug_aranges  0x00000000      0x2a8
  .debug_aranges
                 0x00000000       0x28 build_F407VE/system_stm32f4xx.o
  .debug_aranges
@@ -1328,9 +1384,11 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
  .debug_aranges
                 0x00000170       0xb8 build_F407VE/periph.o
  .debug_aranges
-                0x00000228       0x28 build_F407VE/startup_stm32f407xx.o
+                0x00000228       0x58 build_F407VE/gate.o
+ .debug_aranges
+                0x00000280       0x28 build_F407VE/startup_stm32f407xx.o
 
-.debug_ranges   0x00000000      0x1f0
+.debug_ranges   0x00000000      0x238
  .debug_ranges  0x00000000       0x18 build_F407VE/system_stm32f4xx.o
  .debug_ranges  0x00000018       0x98 build_F407VE/syscalls.o
  .debug_ranges  0x000000b0       0x10 build_F407VE/sysmem.o
@@ -1338,34 +1396,38 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
  .debug_ranges  0x000000d0       0x10 build_F407VE/it_handlers.o
  .debug_ranges  0x000000e0       0x30 build_F407VE/init.o
  .debug_ranges  0x00000110       0xc0 build_F407VE/periph.o
- .debug_ranges  0x000001d0       0x20 build_F407VE/startup_stm32f407xx.o
+ .debug_ranges  0x000001d0       0x48 build_F407VE/gate.o
+ .debug_ranges  0x00000218       0x20 build_F407VE/startup_stm32f407xx.o
 
-.debug_line     0x00000000     0x1750
+.debug_line     0x00000000     0x1ee8
  .debug_line    0x00000000      0x298 build_F407VE/system_stm32f4xx.o
  .debug_line    0x00000298      0x407 build_F407VE/syscalls.o
  .debug_line    0x0000069f      0x202 build_F407VE/sysmem.o
- .debug_line    0x000008a1      0x203 build_F407VE/main.o
- .debug_line    0x00000aa4      0x19a build_F407VE/it_handlers.o
- .debug_line    0x00000c3e      0x49c build_F407VE/init.o
- .debug_line    0x000010da      0x5ec build_F407VE/periph.o
- .debug_line    0x000016c6       0x8a build_F407VE/startup_stm32f407xx.o
+ .debug_line    0x000008a1       0x7d build_F407VE/main.o
+ .debug_line    0x0000091e      0x19a build_F407VE/it_handlers.o
+ .debug_line    0x00000ab8      0x49c build_F407VE/init.o
+ .debug_line    0x00000f54      0x5ec build_F407VE/periph.o
+ .debug_line    0x00001540      0x91e build_F407VE/gate.o
+ .debug_line    0x00001e5e       0x8a build_F407VE/startup_stm32f407xx.o
 
-.debug_str      0x00000000      0xf19
- .debug_str     0x00000000      0xf19 build_F407VE/system_stm32f4xx.o
+.debug_str      0x00000000     0x11c6
+ .debug_str     0x00000000     0x11c6 build_F407VE/system_stm32f4xx.o
                                 0x361 (size before relaxing)
- .debug_str     0x00000f19        0x0 build_F407VE/syscalls.o
+ .debug_str     0x000011c6        0x0 build_F407VE/syscalls.o
                                 0x3e7 (size before relaxing)
- .debug_str     0x00000f19        0x0 build_F407VE/sysmem.o
+ .debug_str     0x000011c6        0x0 build_F407VE/sysmem.o
                                 0x213 (size before relaxing)
- .debug_str     0x00000f19        0x0 build_F407VE/main.o
-                                0x25e (size before relaxing)
- .debug_str     0x00000f19        0x0 build_F407VE/it_handlers.o
+ .debug_str     0x000011c6        0x0 build_F407VE/main.o
+                                0x1cb (size before relaxing)
+ .debug_str     0x000011c6        0x0 build_F407VE/it_handlers.o
                                 0x1df (size before relaxing)
- .debug_str     0x00000f19        0x0 build_F407VE/init.o
+ .debug_str     0x000011c6        0x0 build_F407VE/init.o
                                 0x98e (size before relaxing)
- .debug_str     0x00000f19        0x0 build_F407VE/periph.o
+ .debug_str     0x000011c6        0x0 build_F407VE/periph.o
                                 0x45e (size before relaxing)
- .debug_str     0x00000f19        0x0 build_F407VE/startup_stm32f407xx.o
+ .debug_str     0x000011c6        0x0 build_F407VE/gate.o
+                                0x510 (size before relaxing)
+ .debug_str     0x000011c6        0x0 build_F407VE/startup_stm32f407xx.o
                                  0x7e (size before relaxing)
 
 .comment        0x00000000       0x45
@@ -1383,61 +1445,64 @@ LOAD C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../
                                  0x46 (size before relaxing)
  .comment       0x00000045        0x0 build_F407VE/periph.o
                                  0x46 (size before relaxing)
+ .comment       0x00000045        0x0 build_F407VE/gate.o
+                                 0x46 (size before relaxing)
 
-.debug_frame    0x00000000     0x14a0
+.debug_frame    0x00000000     0x1564
  .debug_frame   0x00000000       0x30 build_F407VE/system_stm32f4xx.o
  .debug_frame   0x00000030      0x190 build_F407VE/syscalls.o
  .debug_frame   0x000001c0       0x28 build_F407VE/sysmem.o
- .debug_frame   0x000001e8       0x2c build_F407VE/main.o
- .debug_frame   0x00000214       0x20 build_F407VE/it_handlers.o
- .debug_frame   0x00000234       0x60 build_F407VE/init.o
- .debug_frame   0x00000294      0x17c build_F407VE/periph.o
- .debug_frame   0x00000410       0x90 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
- .debug_frame   0x000004a0       0x60 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
- .debug_frame   0x00000500      0x144 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
- .debug_frame   0x00000644       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fwalk.o)
- .debug_frame   0x00000678       0x88 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
- .debug_frame   0x00000700       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
- .debug_frame   0x00000720       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-localeconv.o)
- .debug_frame   0x00000760       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-closer.o)
- .debug_frame   0x0000078c       0x38 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
- .debug_frame   0x000007c4       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lseekr.o)
- .debug_frame   0x000007f0       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-readr.o)
- .debug_frame   0x0000081c       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-writer.o)
- .debug_frame   0x00000848       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
- .debug_frame   0x00000868       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
- .debug_frame   0x00000894       0xb0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
- .debug_frame   0x00000944       0x4c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
- .debug_frame   0x00000990       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
- .debug_frame   0x000009b0       0x6c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
- .debug_frame   0x00000a1c       0x38 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
- .debug_frame   0x00000a54       0x30 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
- .debug_frame   0x00000a84       0x50 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
- .debug_frame   0x00000ad4       0x30 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
- .debug_frame   0x00000b04      0x258 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
- .debug_frame   0x00000d5c       0x5c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fflush.o)
- .debug_frame   0x00000db8       0x48 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-locale.o)
- .debug_frame   0x00000e00       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
- .debug_frame   0x00000e2c       0x28 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy-stub.o)
- .debug_frame   0x00000e54       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-assert.o)
- .debug_frame   0x00000e94       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-callocr.o)
- .debug_frame   0x00000ec0       0x48 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mbtowc_r.o)
- .debug_frame   0x00000f08       0x3c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wctomb_r.o)
- .debug_frame   0x00000f44       0x64 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fprintf.o)
- .debug_frame   0x00000fa8       0x28 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-abort.o)
- .debug_frame   0x00000fd0       0xa8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
- .debug_frame   0x00001078       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wbuf.o)
- .debug_frame   0x000010b8       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wsetup.o)
- .debug_frame   0x000010e4       0xcc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signal.o)
- .debug_frame   0x000011b0       0x3c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signalr.o)
- .debug_frame   0x000011ec       0x58 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-makebuf.o)
- .debug_frame   0x00001244       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fstatr.o)
- .debug_frame   0x00001270       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-isattyr.o)
- .debug_frame   0x0000129c       0xac C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
- .debug_frame   0x00001348       0x50 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
- .debug_frame   0x00001398       0xc4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
- .debug_frame   0x0000145c       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
- .debug_frame   0x0000147c       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_fixdfsi.o)
+ .debug_frame   0x000001e8       0x28 build_F407VE/main.o
+ .debug_frame   0x00000210       0x20 build_F407VE/it_handlers.o
+ .debug_frame   0x00000230       0x60 build_F407VE/init.o
+ .debug_frame   0x00000290      0x17c build_F407VE/periph.o
+ .debug_frame   0x0000040c       0xc8 build_F407VE/gate.o
+ .debug_frame   0x000004d4       0x90 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
+ .debug_frame   0x00000564       0x60 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+ .debug_frame   0x000005c4      0x144 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+ .debug_frame   0x00000708       0x34 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fwalk.o)
+ .debug_frame   0x0000073c       0x88 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-stdio.o)
+ .debug_frame   0x000007c4       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
+ .debug_frame   0x000007e4       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-localeconv.o)
+ .debug_frame   0x00000824       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-closer.o)
+ .debug_frame   0x00000850       0x38 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
+ .debug_frame   0x00000888       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lseekr.o)
+ .debug_frame   0x000008b4       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-readr.o)
+ .debug_frame   0x000008e0       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-writer.o)
+ .debug_frame   0x0000090c       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
+ .debug_frame   0x0000092c       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
+ .debug_frame   0x00000958       0xb0 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+ .debug_frame   0x00000a08       0x4c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
+ .debug_frame   0x00000a54       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
+ .debug_frame   0x00000a74       0x6c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-dtoa.o)
+ .debug_frame   0x00000ae0       0x38 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
+ .debug_frame   0x00000b18       0x30 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
+ .debug_frame   0x00000b48       0x50 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+ .debug_frame   0x00000b98       0x30 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
+ .debug_frame   0x00000bc8      0x258 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mprec.o)
+ .debug_frame   0x00000e20       0x5c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fflush.o)
+ .debug_frame   0x00000e7c       0x48 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-locale.o)
+ .debug_frame   0x00000ec4       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
+ .debug_frame   0x00000ef0       0x28 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy-stub.o)
+ .debug_frame   0x00000f18       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-assert.o)
+ .debug_frame   0x00000f58       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-callocr.o)
+ .debug_frame   0x00000f84       0x48 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mbtowc_r.o)
+ .debug_frame   0x00000fcc       0x3c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wctomb_r.o)
+ .debug_frame   0x00001008       0x64 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fprintf.o)
+ .debug_frame   0x0000106c       0x28 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-abort.o)
+ .debug_frame   0x00001094       0xa8 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
+ .debug_frame   0x0000113c       0x40 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wbuf.o)
+ .debug_frame   0x0000117c       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-wsetup.o)
+ .debug_frame   0x000011a8       0xcc C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signal.o)
+ .debug_frame   0x00001274       0x3c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-signalr.o)
+ .debug_frame   0x000012b0       0x58 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-makebuf.o)
+ .debug_frame   0x00001308       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fstatr.o)
+ .debug_frame   0x00001334       0x2c C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-isattyr.o)
+ .debug_frame   0x00001360       0xac C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
+ .debug_frame   0x0000140c       0x50 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
+ .debug_frame   0x0000145c       0xc4 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
+ .debug_frame   0x00001520       0x20 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
+ .debug_frame   0x00001540       0x24 C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/thumb/v7e-m+fp/hard\libgcc.a(_arm_fixdfsi.o)
 
 .debug_line_str
                 0x00000000      0x1c2
@@ -1470,22 +1535,24 @@ ADC1_Init                                         build_F407VE/init.o
                                                   build_F407VE/main.o
 ADC_IRQHandler                                    build_F407VE/startup_stm32f407xx.o
 ADC_Map                                           build_F407VE/periph.o
+                                                  build_F407VE/gate.o
 ADC_ReadAvg                                       build_F407VE/periph.o
+                                                  build_F407VE/gate.o
 ADC_ReadRaw                                       build_F407VE/periph.o
 AHBPrescTable                                     build_F407VE/system_stm32f4xx.o
 APBPrescTable                                     build_F407VE/system_stm32f4xx.o
 BusFault_Handler                                  build_F407VE/startup_stm32f407xx.o
 Button_1_Clicked                                  build_F407VE/periph.o
-                                                  build_F407VE/main.o
+                                                  build_F407VE/gate.o
 Button_1_Raw                                      build_F407VE/periph.o
 Button_2_Clicked                                  build_F407VE/periph.o
-                                                  build_F407VE/main.o
+                                                  build_F407VE/gate.o
 Button_2_Raw                                      build_F407VE/periph.o
 Button_User_LongPress                             build_F407VE/periph.o
-                                                  build_F407VE/main.o
+                                                  build_F407VE/gate.o
 Button_User_Raw                                   build_F407VE/periph.o
 Button_User_ShortPress                            build_F407VE/periph.o
-                                                  build_F407VE/main.o
+                                                  build_F407VE/gate.o
 Buttons_Update                                    build_F407VE/periph.o
                                                   build_F407VE/main.o
 CAN1_RX0_IRQHandler                               build_F407VE/startup_stm32f407xx.o
@@ -1530,6 +1597,10 @@ FPU_IRQHandler                                    build_F407VE/startup_stm32f407
 FSMC_IRQHandler                                   build_F407VE/startup_stm32f407xx.o
 GPIO_Init                                         build_F407VE/init.o
                                                   build_F407VE/main.o
+Gate_Init                                         build_F407VE/gate.o
+                                                  build_F407VE/main.o
+Gate_Update                                       build_F407VE/gate.o
+                                                  build_F407VE/main.o
 HASH_RNG_IRQHandler                               build_F407VE/startup_stm32f407xx.o
 HardFault_Handler                                 build_F407VE/startup_stm32f407xx.o
 I2C1_ER_IRQHandler                                build_F407VE/startup_stm32f407xx.o
@@ -1539,11 +1610,11 @@ I2C2_EV_IRQHandler                                build_F407VE/startup_stm32f407
 I2C3_ER_IRQHandler                                build_F407VE/startup_stm32f407xx.o
 I2C3_EV_IRQHandler                                build_F407VE/startup_stm32f407xx.o
 LED_AllOff                                        build_F407VE/periph.o
-                                                  build_F407VE/main.o
 LED_Off                                           build_F407VE/periph.o
 LED_On                                            build_F407VE/periph.o
-                                                  build_F407VE/main.o
 LED_Toggle                                        build_F407VE/periph.o
+LEDs_Update                                       build_F407VE/gate.o
+                                                  build_F407VE/main.o
 MemManage_Handler                                 build_F407VE/startup_stm32f407xx.o
 NMI_Handler                                       build_F407VE/startup_stm32f407xx.o
 OTG_FS_IRQHandler                                 build_F407VE/startup_stm32f407xx.o
@@ -1566,10 +1637,10 @@ SPI2_IRQHandler                                   build_F407VE/startup_stm32f407
 SPI3_IRQHandler                                   build_F407VE/startup_stm32f407xx.o
 SVC_Handler                                       build_F407VE/startup_stm32f407xx.o
 Servo_Release                                     build_F407VE/periph.o
-                                                  build_F407VE/main.o
+                                                  build_F407VE/gate.o
 Servo_SetAngle                                    build_F407VE/periph.o
-                                                  build_F407VE/main.o
 Servo_SetPulse                                    build_F407VE/periph.o
+                                                  build_F407VE/gate.o
 SysTick_Handler                                   build_F407VE/startup_stm32f407xx.o
 SystemCoreClock                                   build_F407VE/system_stm32f4xx.o
 SystemCoreClockUpdate                             build_F407VE/system_stm32f4xx.o
@@ -1967,6 +2038,7 @@ fiprintf                                          C:/Users/vasyl/my/cmpt/kursova
 fprintf                                           C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-fprintf.o)
 free                                              C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
 g_pfnVectors                                      build_F407VE/startup_stm32f407xx.o
+gate_cfg                                          build_F407VE/gate.o
 hardware_init_hook                                C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/crt0.o
 initialise_monitor_handles                        build_F407VE/syscalls.o
 localeconv                                        C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-localeconv.o)
@@ -2001,6 +2073,7 @@ strcmp                                            C:/Users/vasyl/my/cmpt/kursova
 strlen                                            C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
                                                   C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_float.o)
 sys_ms                                            build_F407VE/it_handlers.o
+                                                  build_F407VE/gate.o
                                                   build_F407VE/periph.o
 vfiprintf                                         C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)
 vfprintf                                          C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf.o)

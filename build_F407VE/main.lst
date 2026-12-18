@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s 			page 1
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccOi1Fek.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -29,286 +29,84 @@ ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s 			page 1
   27              	main:
   28              	.LFB130:
    1:Core/Src/main.c **** #include "init.h"
-   2:Core/Src/main.c **** #include "it_handlers.h"
-   3:Core/Src/main.c **** #include "periph.h"
+   2:Core/Src/main.c **** #include "periph.h"
+   3:Core/Src/main.c **** #include "gate.h"
    4:Core/Src/main.c **** 
    5:Core/Src/main.c **** int main(void) {
   29              		.loc 1 5 16 view -0
   30              		.cfi_startproc
-  31              		@ args = 0, pretend = 0, frame = 0
-  32              		@ frame_needed = 0, uses_anonymous_args = 0
-  33 0000 70B5     		push	{r4, r5, r6, lr}
-  34              	.LCFI0:
-  35              		.cfi_def_cfa_offset 16
-  36              		.cfi_offset 4, -16
-  37              		.cfi_offset 5, -12
-  38              		.cfi_offset 6, -8
-  39              		.cfi_offset 14, -4
-   6:Core/Src/main.c ****     RCC_Init();
-  40              		.loc 1 6 5 view .LVU1
-  41 0002 FFF7FEFF 		bl	RCC_Init
-  42              	.LVL0:
-   7:Core/Src/main.c ****     GPIO_Init();
-  43              		.loc 1 7 5 view .LVU2
-  44 0006 FFF7FEFF 		bl	GPIO_Init
-  45              	.LVL1:
-   8:Core/Src/main.c ****     TIM6_Init();
-  46              		.loc 1 8 5 view .LVU3
-  47 000a FFF7FEFF 		bl	TIM6_Init
-  48              	.LVL2:
-   9:Core/Src/main.c ****     TIM1_Init();
-  49              		.loc 1 9 5 view .LVU4
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s 			page 2
+  31              		@ Volatile: function does not return.
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34 0000 08B5     		push	{r3, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 8
+  37              		.cfi_offset 3, -8
+  38              		.cfi_offset 14, -4
+   6:Core/Src/main.c ****     /* 1. Разовая инициализация всей периферии (init.c) */
+   7:Core/Src/main.c ****     RCC_Init();     // 168 МГц от внешнего кварца 8 МГц
+  39              		.loc 1 7 5 view .LVU1
+  40 0002 FFF7FEFF 		bl	RCC_Init
+  41              	.LVL0:
+   8:Core/Src/main.c ****     GPIO_Init();    // 4 светодиода и 3 кнопки
+  42              		.loc 1 8 5 view .LVU2
+  43 0006 FFF7FEFF 		bl	GPIO_Init
+  44              	.LVL1:
+   9:Core/Src/main.c ****     TIM6_Init();    // Системное время 1 мс (it_handlers.c)
+  45              		.loc 1 9 5 view .LVU3
+  46 000a FFF7FEFF 		bl	TIM6_Init
+  47              	.LVL2:
+  10:Core/Src/main.c ****     TIM1_Init();    // Аппаратный ШИМ 50 Гц на PE9 (сервопривод)
+  48              		.loc 1 10 5 view .LVU4
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccOi1Fek.s 			page 2
 
 
-  50 000e FFF7FEFF 		bl	TIM1_Init
-  51              	.LVL3:
-  10:Core/Src/main.c ****     ADC1_Init();
-  52              		.loc 1 10 5 view .LVU5
-  53 0012 FFF7FEFF 		bl	ADC1_Init
-  54              	.LVL4:
-  11:Core/Src/main.c **** 
-  12:Core/Src/main.c ****     uint8_t test_mode = 0U;  // 0 = Зелёный, 1 = Синий, 2 = Оранжевый
-  55              		.loc 1 12 5 view .LVU6
-  13:Core/Src/main.c ****     uint8_t is_off = 0U;     // 1 = система выключена (Красный)
-  56              		.loc 1 13 5 view .LVU7
-  14:Core/Src/main.c **** 
-  15:Core/Src/main.c ****     Servo_SetAngle(SERVO_ANGLE_CLOSED);
-  57              		.loc 1 15 5 view .LVU8
-  58 0016 0020     		movs	r0, #0
-  59 0018 FFF7FEFF 		bl	Servo_SetAngle
-  60              	.LVL5:
-  16:Core/Src/main.c ****     LED_On(LED_GREEN_PIN);
-  61              		.loc 1 16 5 view .LVU9
-  62 001c 0C20     		movs	r0, #12
-  63 001e FFF7FEFF 		bl	LED_On
-  64              	.LVL6:
-  13:Core/Src/main.c ****     uint8_t is_off = 0U;     // 1 = система выключена (Красный)
-  65              		.loc 1 13 13 is_stmt 0 view .LVU10
-  66 0022 0024     		movs	r4, #0
-  12:Core/Src/main.c ****     uint8_t is_off = 0U;     // 1 = система выключена (Красный)
-  67              		.loc 1 12 13 view .LVU11
-  68 0024 2546     		mov	r5, r4
-  69              	.LVL7:
-  70              	.L2:
-  17:Core/Src/main.c **** 
-  18:Core/Src/main.c ****     while (1) {
-  71              		.loc 1 18 5 is_stmt 1 view .LVU12
-  19:Core/Src/main.c ****         // 1. Постоянно обновляем состояние кнопок (отрабат
-  20:Core/Src/main.c ****         Buttons_Update();
-  72              		.loc 1 20 9 view .LVU13
-  73 0026 FFF7FEFF 		bl	Buttons_Update
-  74              	.LVL8:
-  21:Core/Src/main.c **** 
-  22:Core/Src/main.c ****         // 2. Длинное нажатие B1 (1.5 с) -> переключение блокиро�
-  23:Core/Src/main.c ****         if (Button_User_LongPress()) {
-  75              		.loc 1 23 9 view .LVU14
-  76              		.loc 1 23 13 is_stmt 0 view .LVU15
-  77 002a FFF7FEFF 		bl	Button_User_LongPress
-  78              	.LVL9:
-  79              		.loc 1 23 12 discriminator 1 view .LVU16
-  80 002e 88B9     		cbnz	r0, .L11
-  81              	.LVL10:
-  82              	.L3:
-  24:Core/Src/main.c ****             is_off = !is_off;
-  25:Core/Src/main.c ****             LED_AllOff();
-  26:Core/Src/main.c **** 
-  27:Core/Src/main.c ****             if (is_off) {
-  28:Core/Src/main.c ****                 LED_On(LED_RED_PIN);
-  29:Core/Src/main.c ****                 Servo_Release();  // Снимаем ШИМ при выключении
-  30:Core/Src/main.c ****             } else {
-  31:Core/Src/main.c ****                 test_mode = 0U;   // При включении возвращаемся в перв
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s 			page 3
-
-
-  32:Core/Src/main.c ****                 LED_On(LED_GREEN_PIN);
-  33:Core/Src/main.c ****             }
-  34:Core/Src/main.c ****         }
-  35:Core/Src/main.c **** 
-  36:Core/Src/main.c ****         // 3. Короткое нажатие B1 -> переключение тестового р�
-  37:Core/Src/main.c ****         if (Button_User_ShortPress() && !is_off) {
-  83              		.loc 1 37 9 is_stmt 1 view .LVU17
-  84              		.loc 1 37 13 is_stmt 0 view .LVU18
-  85 0030 FFF7FEFF 		bl	Button_User_ShortPress
-  86              	.LVL11:
-  87              		.loc 1 37 12 discriminator 1 view .LVU19
-  88 0034 00B1     		cbz	r0, .L5
-  89              		.loc 1 37 38 discriminator 2 view .LVU20
-  90 0036 FCB1     		cbz	r4, .L12
-  91              	.L5:
-  38:Core/Src/main.c ****             test_mode = (test_mode + 1U) % 3U;
-  39:Core/Src/main.c ****             LED_AllOff();
-  40:Core/Src/main.c **** 
-  41:Core/Src/main.c ****             if (test_mode == 0U)      LED_On(LED_GREEN_PIN);
-  42:Core/Src/main.c ****             else if (test_mode == 1U) LED_On(LED_BLUE_PIN);
-  43:Core/Src/main.c ****             else                      LED_On(LED_ORANGE_PIN);
-  44:Core/Src/main.c ****         }
-  45:Core/Src/main.c **** 
-  46:Core/Src/main.c ****         // 4. Клики BTN1 / BTN2 работают только когда система вкл
-  47:Core/Src/main.c ****         if (Button_1_Clicked() && !is_off) {
-  92              		.loc 1 47 9 is_stmt 1 view .LVU21
-  93              		.loc 1 47 13 is_stmt 0 view .LVU22
-  94 0038 FFF7FEFF 		bl	Button_1_Clicked
-  95              	.LVL12:
-  96              		.loc 1 47 12 discriminator 1 view .LVU23
-  97 003c 00B1     		cbz	r0, .L8
-  98              		.loc 1 47 32 discriminator 2 view .LVU24
-  99 003e B4B3     		cbz	r4, .L13
- 100              	.L8:
-  48:Core/Src/main.c ****             Servo_SetAngle(SERVO_ANGLE_OPEN);
-  49:Core/Src/main.c ****         }
-  50:Core/Src/main.c ****         if (Button_2_Clicked() && !is_off) {
- 101              		.loc 1 50 9 is_stmt 1 view .LVU25
- 102              		.loc 1 50 13 is_stmt 0 view .LVU26
- 103 0040 FFF7FEFF 		bl	Button_2_Clicked
- 104              	.LVL13:
- 105              		.loc 1 50 12 discriminator 1 view .LVU27
- 106 0044 0028     		cmp	r0, #0
- 107 0046 EED0     		beq	.L2
- 108              		.loc 1 50 32 discriminator 2 view .LVU28
- 109 0048 002C     		cmp	r4, #0
- 110 004a ECD1     		bne	.L2
-  51:Core/Src/main.c ****             Servo_SetAngle(SERVO_ANGLE_CLOSED);
- 111              		.loc 1 51 13 is_stmt 1 view .LVU29
- 112 004c 2046     		mov	r0, r4
- 113 004e FFF7FEFF 		bl	Servo_SetAngle
- 114              	.LVL14:
- 115 0052 E8E7     		b	.L2
- 116              	.L11:
-  24:Core/Src/main.c ****             LED_AllOff();
- 117              		.loc 1 24 13 view .LVU30
-  24:Core/Src/main.c ****             LED_AllOff();
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s 			page 4
-
-
- 118              		.loc 1 24 22 is_stmt 0 view .LVU31
- 119 0054 84F00106 		eor	r6, r4, #1
- 120              	.LVL15:
-  25:Core/Src/main.c **** 
- 121              		.loc 1 25 13 is_stmt 1 view .LVU32
- 122 0058 FFF7FEFF 		bl	LED_AllOff
- 123              	.LVL16:
-  27:Core/Src/main.c ****                 LED_On(LED_RED_PIN);
- 124              		.loc 1 27 13 view .LVU33
-  27:Core/Src/main.c ****                 LED_On(LED_RED_PIN);
- 125              		.loc 1 27 16 is_stmt 0 view .LVU34
- 126 005c 34B9     		cbnz	r4, .L4
-  28:Core/Src/main.c ****                 Servo_Release();  // Снимаем ШИМ при выключении
- 127              		.loc 1 28 17 is_stmt 1 view .LVU35
- 128 005e 0E20     		movs	r0, #14
- 129 0060 FFF7FEFF 		bl	LED_On
- 130              	.LVL17:
-  29:Core/Src/main.c ****             } else {
- 131              		.loc 1 29 17 view .LVU36
- 132 0064 FFF7FEFF 		bl	Servo_Release
- 133              	.LVL18:
-  24:Core/Src/main.c ****             LED_AllOff();
- 134              		.loc 1 24 20 is_stmt 0 view .LVU37
- 135 0068 3446     		mov	r4, r6
- 136 006a E1E7     		b	.L3
- 137              	.L4:
-  31:Core/Src/main.c ****                 LED_On(LED_GREEN_PIN);
- 138              		.loc 1 31 17 is_stmt 1 view .LVU38
- 139              	.LVL19:
-  32:Core/Src/main.c ****             }
- 140              		.loc 1 32 17 view .LVU39
- 141 006c 0C20     		movs	r0, #12
- 142 006e FFF7FEFF 		bl	LED_On
- 143              	.LVL20:
-  24:Core/Src/main.c ****             LED_AllOff();
- 144              		.loc 1 24 20 is_stmt 0 view .LVU40
- 145 0072 3446     		mov	r4, r6
-  31:Core/Src/main.c ****                 LED_On(LED_GREEN_PIN);
- 146              		.loc 1 31 27 view .LVU41
- 147 0074 0025     		movs	r5, #0
- 148 0076 DBE7     		b	.L3
- 149              	.LVL21:
- 150              	.L12:
-  38:Core/Src/main.c ****             LED_AllOff();
- 151              		.loc 1 38 13 is_stmt 1 view .LVU42
-  38:Core/Src/main.c ****             LED_AllOff();
- 152              		.loc 1 38 36 is_stmt 0 view .LVU43
- 153 0078 0135     		adds	r5, r5, #1
- 154              	.LVL22:
-  38:Core/Src/main.c ****             LED_AllOff();
- 155              		.loc 1 38 42 view .LVU44
- 156 007a 0F4B     		ldr	r3, .L16
- 157 007c A3FB0523 		umull	r2, r3, r3, r5
- 158 0080 23F00102 		bic	r2, r3, #1
- 159 0084 02EB5303 		add	r3, r2, r3, lsr #1
- 160 0088 ED1A     		subs	r5, r5, r3
-  38:Core/Src/main.c ****             LED_AllOff();
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s 			page 5
-
-
- 161              		.loc 1 38 23 view .LVU45
- 162 008a EDB2     		uxtb	r5, r5
- 163              	.LVL23:
-  39:Core/Src/main.c **** 
- 164              		.loc 1 39 13 is_stmt 1 view .LVU46
- 165 008c FFF7FEFF 		bl	LED_AllOff
- 166              	.LVL24:
-  41:Core/Src/main.c ****             else if (test_mode == 1U) LED_On(LED_BLUE_PIN);
- 167              		.loc 1 41 13 view .LVU47
-  41:Core/Src/main.c ****             else if (test_mode == 1U) LED_On(LED_BLUE_PIN);
- 168              		.loc 1 41 16 is_stmt 0 view .LVU48
- 169 0090 2DB1     		cbz	r5, .L14
-  42:Core/Src/main.c ****             else                      LED_On(LED_ORANGE_PIN);
- 170              		.loc 1 42 18 is_stmt 1 view .LVU49
-  42:Core/Src/main.c ****             else                      LED_On(LED_ORANGE_PIN);
- 171              		.loc 1 42 21 is_stmt 0 view .LVU50
- 172 0092 012D     		cmp	r5, #1
- 173 0094 07D0     		beq	.L15
-  43:Core/Src/main.c ****         }
- 174              		.loc 1 43 39 is_stmt 1 view .LVU51
- 175 0096 0D20     		movs	r0, #13
- 176 0098 FFF7FEFF 		bl	LED_On
- 177              	.LVL25:
- 178 009c CCE7     		b	.L5
- 179              	.L14:
-  41:Core/Src/main.c ****             else if (test_mode == 1U) LED_On(LED_BLUE_PIN);
- 180              		.loc 1 41 39 discriminator 1 view .LVU52
- 181 009e 0C20     		movs	r0, #12
- 182 00a0 FFF7FEFF 		bl	LED_On
- 183              	.LVL26:
- 184 00a4 C8E7     		b	.L5
- 185              	.L15:
-  42:Core/Src/main.c ****             else                      LED_On(LED_ORANGE_PIN);
- 186              		.loc 1 42 39 discriminator 1 view .LVU53
- 187 00a6 0F20     		movs	r0, #15
- 188 00a8 FFF7FEFF 		bl	LED_On
- 189              	.LVL27:
- 190 00ac C4E7     		b	.L5
- 191              	.L13:
-  48:Core/Src/main.c ****         }
- 192              		.loc 1 48 13 view .LVU54
- 193 00ae 5A20     		movs	r0, #90
- 194 00b0 FFF7FEFF 		bl	Servo_SetAngle
- 195              	.LVL28:
- 196 00b4 C4E7     		b	.L8
- 197              	.L17:
- 198 00b6 00BF     		.align	2
- 199              	.L16:
- 200 00b8 ABAAAAAA 		.word	-1431655765
- 201              		.cfi_endproc
- 202              	.LFE130:
- 204              		.text
- 205              	.Letext0:
- 206              		.file 2 "C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include
- 207              		.file 3 "C:/Users/vasyl/my/cmpt/kursovaya/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include
- 208              		.file 4 "Core/inc/periph.h"
- 209              		.file 5 "Core/inc/init.h"
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s 			page 6
-
-
-ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s 			page 7
+  49 000e FFF7FEFF 		bl	TIM1_Init
+  50              	.LVL3:
+  11:Core/Src/main.c ****     ADC1_Init();    // 12-битный АЦП на PA1 (потенциометр)
+  51              		.loc 1 11 5 view .LVU5
+  52 0012 FFF7FEFF 		bl	ADC1_Init
+  53              	.LVL4:
+  12:Core/Src/main.c **** 
+  13:Core/Src/main.c ****     /* 2. Инициализация логики ворот (gate.c) */
+  14:Core/Src/main.c ****     Gate_Init();
+  54              		.loc 1 14 5 view .LVU6
+  55 0016 FFF7FEFF 		bl	Gate_Init
+  56              	.LVL5:
+  57              	.L2:
+  15:Core/Src/main.c **** 
+  16:Core/Src/main.c ****     /* 3. Главный неблокирующий цикл */
+  17:Core/Src/main.c ****     while (1) {
+  58              		.loc 1 17 5 view .LVU7
+  18:Core/Src/main.c ****         Buttons_Update();  // Антидребезг и события кнопок (periph.c)
+  59              		.loc 1 18 9 view .LVU8
+  60 001a FFF7FEFF 		bl	Buttons_Update
+  61              	.LVL6:
+  19:Core/Src/main.c ****         Gate_Update();     // Конечный автомат ворот и плавный ход (
+  62              		.loc 1 19 9 view .LVU9
+  63 001e FFF7FEFF 		bl	Gate_Update
+  64              	.LVL7:
+  20:Core/Src/main.c ****         LEDs_Update();     // Индикация режима и состояния ворот (gat
+  65              		.loc 1 20 9 discriminator 2 view .LVU10
+  66 0022 FFF7FEFF 		bl	LEDs_Update
+  67              	.LVL8:
+  17:Core/Src/main.c ****         Buttons_Update();  // Антидребезг и события кнопок (periph.c)
+  68              		.loc 1 17 11 view .LVU11
+  69 0026 F8E7     		b	.L2
+  70              		.cfi_endproc
+  71              	.LFE130:
+  73              		.text
+  74              	.Letext0:
+  75              		.file 2 "Core/inc/gate.h"
+  76              		.file 3 "Core/inc/periph.h"
+  77              		.file 4 "Core/inc/init.h"
+ARM GAS  C:\Users\vasyl\AppData\Local\Temp\ccOi1Fek.s 			page 3
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 main.c
-C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s:21     .text.main:00000000 $t
-C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s:27     .text.main:00000000 main
-C:\Users\vasyl\AppData\Local\Temp\ccydXFQA.s:200    .text.main:000000b8 $d
+C:\Users\vasyl\AppData\Local\Temp\ccOi1Fek.s:21     .text.main:00000000 $t
+C:\Users\vasyl\AppData\Local\Temp\ccOi1Fek.s:27     .text.main:00000000 main
 
 UNDEFINED SYMBOLS
 RCC_Init
@@ -316,12 +114,7 @@ GPIO_Init
 TIM6_Init
 TIM1_Init
 ADC1_Init
-Servo_SetAngle
-LED_On
+Gate_Init
 Buttons_Update
-Button_User_LongPress
-Button_User_ShortPress
-Button_1_Clicked
-Button_2_Clicked
-LED_AllOff
-Servo_Release
+Gate_Update
+LEDs_Update

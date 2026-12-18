@@ -154,6 +154,7 @@ Core/Src/main.c \
 Core/Src/it_handlers.c \
 Core/Src/init.c \
 Core/Src/periph.c \
+Core/Src/gate.c
 
 # ASM sources
 ASM_SOURCES =  \
