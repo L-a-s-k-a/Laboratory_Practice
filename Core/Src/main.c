@@ -47,7 +47,7 @@ int button_PF14_pressed(void)
 // Переключение PF14 в режим выхода
 void PF14_Output(void)
 {
-    // Убеждаемся, что кнопка PF14 отпущена
+    // убеждаемся, что кнопка PF14 отпущена
     while((GPIOF->IDR & (1UL << 14)) == 0)
     {
     }
@@ -115,6 +115,7 @@ int main(void)
                     PF14_Input();
                     pf14_output = 0;
                 }
+                delay_button();
             }
         }
 
@@ -129,14 +130,17 @@ int main(void)
                 if(led == 0)
                 {
                     GPIOF->BSRR = GPIO_BSRR_BS13;
+                    delay_button();
                 }
                 else if(led == 1)
                 {
                     GPIOF->BSRR = GPIO_BSRR_BS12;
+                    delay_button();
                 }
                 else if(led == 2)
                 {
                     GPIOF->BSRR = GPIO_BSRR_BS15;
+                    delay_button();
                 }
                 else
                 {
@@ -144,6 +148,7 @@ int main(void)
                     GPIOF->BSRR = GPIO_BSRR_BR13 | GPIO_BSRR_BR12 | GPIO_BSRR_BR15;
 
                     led = 0;
+                    delay_button();
                     continue;
                 }
 
