@@ -419,7 +419,6 @@ fn main() -> ! {
 
         let leds = garland.update_leds(now);
         // MCUViewer читает эти простые значения напрямую из RAM через ST-LINK.
-        // Нумерацию выбранного диода и набора показываем с единицы, как для человека.
         unsafe {
             write_volatile(&raw mut PLOT_LED_MASK, u32::from(leds));
             write_volatile(&raw mut PLOT_ACTIVE_COUNT, garland.active_count as u32);
