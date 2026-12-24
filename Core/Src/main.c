@@ -1,14 +1,14 @@
 #include "init.h"
 
-uint8_t current_mode = 0; // 0 - Режим 1, 1 - Режим 2
+uint8_t current_mode = 0;
 
-/* 0.5 Гц (2000), 1.7 Гц (588), 2.2 Гц (455) */
+/* 0.5 Гц (2000) 2.0 с, 1.7 Гц (588) 0.588 , 2.2 Гц (455) c 0.455 c */
 uint32_t mode1_periods[3] = {2000, 588, 455};
 uint8_t mode1_freq_idx = 0;
 uint8_t mode1_step = 0;
 uint32_t mode1_last_tick = 0;
 
-/*  0.3 Гц (1667), 0.8 Гц (625), 1.4 Гц (357) */
+/*  0.3 Гц (1667) 3.33 с, 0.8 Гц (625) 1.25, 1.4 Гц (357) 0.714 */
 uint32_t mode2_half_periods[3]   = {1667, 625, 357};
 uint8_t mode2_freq_state[3]      = {1, 1, 1};
 uint8_t mode2_freq_rising[3]     = {1, 1, 1};
