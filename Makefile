@@ -47,80 +47,101 @@ else ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F429ZI)
 else ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F446RE)
 	BUILD_DIR = build_F446RE
 endif
+
+#######################################
+# auto-detect CMSIS / STMDevices
+# (ищем сначала в папке проекта, потом в F:/STM32/MAKE)
+#######################################
+ifneq ($(wildcard CMSIS),)
+	CMSIS_ROOT = CMSIS
+else ifneq ($(wildcard F:/STM32/MAKE/CMSIS),)
+	CMSIS_ROOT = F:/STM32/MAKE/CMSIS
+else
+	CMSIS_ROOT = CMSIS
+endif
+
+ifneq ($(wildcard STMDevices),)
+	STMDEV_ROOT = STMDevices
+else ifneq ($(wildcard F:/STM32/MAKE/STMDevices),)
+	STMDEV_ROOT = F:/STM32/MAKE/STMDevices
+else
+	STMDEV_ROOT = STMDevices
+endif
+
 ######################################
 # selecting source
 ######################################
 # C sources
 
 ifeq ($(TARGET_SERIES), STM32F103)
-	SYS = CMSIS/Devices/STM32F1xx/Src/system_stm32f1xx.c \ CMSIS/Devices/Src/syscalls.c \ CMSIS/Devices/Src/sysmem.c
-	CMSIS_INC_DEV = CMSIS/Devices/STM32F1xx/Inc
-	CMSIS_INC = CMSIS/Include
+	SYS = $(CMSIS_ROOT)/Devices/STM32F1xx/Src/system_stm32f1xx.c $(CMSIS_ROOT)/Devices/Src/syscalls.c $(CMSIS_ROOT)/Devices/Src/sysmem.c
+	CMSIS_INC_DEV = $(CMSIS_ROOT)/Devices/STM32F1xx/Inc
+	CMSIS_INC = $(CMSIS_ROOT)/Include
 	ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F103C8)
-		ASM = STMDevices/STM32F103C8Tx/startup_stm32f103xb.s
-		CMSIS_INC_UNIT = CMSIS/Devices/STM32F1xx/Inc/STM32f103xB
-		LD = STMDevices/STM32F103C8Tx/STM32F103C8Tx_FLASH.ld
+		ASM = $(STMDEV_ROOT)/STM32F103C8Tx/startup_stm32f103xb.s
+		CMSIS_INC_UNIT = $(CMSIS_ROOT)/Devices/STM32F1xx/Inc/STM32f103xB
+		LD = $(STMDEV_ROOT)/STM32F103C8Tx/STM32F103C8Tx_FLASH.ld
 		DEF = STM32F103xB
 	else ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F103C6)
-		ASM = STMDevices/STM32F103x6/startup_stm32f103x6.s
-		CMSIS_INC_UNIT = CMSIS/Devices/STM32F1xx/Inc/STM32f103x6
-		LD = STMDevices/STM32F103x6/STM32F103X6_FLASH.ld
+		ASM = $(STMDEV_ROOT)/STM32F103x6/startup_stm32f103x6.s
+		CMSIS_INC_UNIT = $(CMSIS_ROOT)/Devices/STM32F1xx/Inc/STM32f103x6
+		LD = $(STMDEV_ROOT)/STM32F103x6/STM32F103X6_FLASH.ld
 		DEF = STM32F103x6
 	endif
 	MCPU = cortex-m3
 	MFPU = NONE
 	TRGT_CFG = stm32f1x
 else ifeq ($(TARGET_SERIES), STM32F407)
-	SYS = CMSIS/Devices/STM32F4xx/Src/system_stm32f4xx.c \ CMSIS/Devices/Src/syscalls.c \ CMSIS/Devices/Src/sysmem.c
-	ASM = STMDevices/STM32F407xx/startup_stm32f407xx.s
-	CMSIS_INC_DEV = CMSIS/Devices/STM32F4xx/Inc
-	CMSIS_INC_UNIT = CMSIS/Devices/STM32F4xx/Inc/STM32F407xx
-	CMSIS_INC = CMSIS/Include
+	SYS = $(CMSIS_ROOT)/Devices/STM32F4xx/Src/system_stm32f4xx.c $(CMSIS_ROOT)/Devices/Src/syscalls.c $(CMSIS_ROOT)/Devices/Src/sysmem.c
+	ASM = $(STMDEV_ROOT)/STM32F407xx/startup_stm32f407xx.s
+	CMSIS_INC_DEV = $(CMSIS_ROOT)/Devices/STM32F4xx/Inc
+	CMSIS_INC_UNIT = $(CMSIS_ROOT)/Devices/STM32F4xx/Inc/STM32F407xx
+	CMSIS_INC = $(CMSIS_ROOT)/Include
 	ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F407VE)
-		LD = STMDevices/STM32F407xx/STM32F407VETx_FLASH.ld
+		LD = $(STMDEV_ROOT)/STM32F407xx/STM32F407VETx_FLASH.ld
 	endif
 	DEF = STM32F407xx
 	MCPU = cortex-m4
-	MFPU = fpv4-sp-d16 
+	MFPU = fpv4-sp-d16
 	TRGT_CFG = stm32f4x
 else ifeq ($(TARGET_SERIES), STM32F411)
-	SYS = CMSIS/Devices/STM32F4xx/Src/system_stm32f4xx.c \ CMSIS/Devices/Src/syscalls.c \ CMSIS/Devices/Src/sysmem.c
-	ASM = STMDevices/STM32F411xe/startup_stm32f411xe.s
-	CMSIS_INC_DEV = CMSIS/Devices/STM32F4xx/Inc
-	CMSIS_INC_UNIT = CMSIS/Devices/STM32F4xx/Inc/STM32F411xE
-	CMSIS_INC = CMSIS/Include
+	SYS = $(CMSIS_ROOT)/Devices/STM32F4xx/Src/system_stm32f4xx.c $(CMSIS_ROOT)/Devices/Src/syscalls.c $(CMSIS_ROOT)/Devices/Src/sysmem.c
+	ASM = $(STMDEV_ROOT)/STM32F411xe/startup_stm32f411xe.s
+	CMSIS_INC_DEV = $(CMSIS_ROOT)/Devices/STM32F4xx/Inc
+	CMSIS_INC_UNIT = $(CMSIS_ROOT)/Devices/STM32F4xx/Inc/STM32F411xE
+	CMSIS_INC = $(CMSIS_ROOT)/Include
 	ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F411VE)
-		LD = STMDevices/STM32F411xe/STM32F411VETx_FLASH.ld
+		LD = $(STMDEV_ROOT)/STM32F411xe/STM32F411VETx_FLASH.ld
 	else ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F411CE)
-		LD = STMDevices/STM32F411xe/STM32F411CEUx_FLASH.ld
+		LD = $(STMDEV_ROOT)/STM32F411xe/STM32F411CEUx_FLASH.ld
 	else ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F411RE)
-		LD = STMDevices/STM32F411xe/STM32F411RETx_FLASH.ld
+		LD = $(STMDEV_ROOT)/STM32F411xe/STM32F411RETx_FLASH.ld
 	endif
 	DEF = STM32F411xE
 	MCPU = cortex-m4
 	MFPU = fpv4-sp-d16
 	TRGT_CFG = stm32f4x
 else ifeq ($(TARGET_SERIES), STM32F429)
-	SYS = CMSIS/Devices/STM32F4xx/Src/system_stm32f4xx.c \ CMSIS/Devices/Src/syscalls.c \ CMSIS/Devices/Src/sysmem.c
-	ASM = STMDevices/STM32F429xx/startup_stm32f429xx.s
-	CMSIS_INC_DEV = CMSIS/Devices/STM32F4xx/Inc
-	CMSIS_INC_UNIT = CMSIS/Devices/STM32F4xx/Inc/STM32F429xx
-	CMSIS_INC = CMSIS/Include
+	SYS = $(CMSIS_ROOT)/Devices/STM32F4xx/Src/system_stm32f4xx.c $(CMSIS_ROOT)/Devices/Src/syscalls.c $(CMSIS_ROOT)/Devices/Src/sysmem.c
+	ASM = $(STMDEV_ROOT)/STM32F429xx/startup_stm32f429xx.s
+	CMSIS_INC_DEV = $(CMSIS_ROOT)/Devices/STM32F4xx/Inc
+	CMSIS_INC_UNIT = $(CMSIS_ROOT)/Devices/STM32F4xx/Inc/STM32F429xx
+	CMSIS_INC = $(CMSIS_ROOT)/Include
 	ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F429ZI)
-		LD = STMDevices/STM32F429xx/STM32F429ZITx_FLASH.ld
+		LD = $(STMDEV_ROOT)/STM32F429xx/STM32F429ZITx_FLASH.ld
 	endif
 	DEF = STM32F429xx
 	MCPU = cortex-m4
-	MFPU = fpv4-sp-d16  #"vfpv4-d16"
+	MFPU = fpv4-sp-d16
 	TRGT_CFG = stm32f4x
 else ifeq ($(TARGET_SERIES), STM32F446)
-	SYS = CMSIS/Devices/STM32F4xx/Src/system_stm32f4xx.c \ CMSIS/Devices/Src/syscalls.c \ CMSIS/Devices/Src/sysmem.c
-	ASM = STMDevices/STM32F446xx/startup_stm32f446xx.s
-	CMSIS_INC_DEV = CMSIS/Devices/STM32F4xx/Inc
-	CMSIS_INC_UNIT = CMSIS/Devices/STM32F4xx/Inc/STM32F446xx
-	CMSIS_INC = CMSIS/Include
+	SYS = $(CMSIS_ROOT)/Devices/STM32F4xx/Src/system_stm32f4xx.c $(CMSIS_ROOT)/Devices/Src/syscalls.c $(CMSIS_ROOT)/Devices/Src/sysmem.c
+	ASM = $(STMDEV_ROOT)/STM32F446xx/startup_stm32f446xx.s
+	CMSIS_INC_DEV = $(CMSIS_ROOT)/Devices/STM32F4xx/Inc
+	CMSIS_INC_UNIT = $(CMSIS_ROOT)/Devices/STM32F4xx/Inc/STM32F446xx
+	CMSIS_INC = $(CMSIS_ROOT)/Include
 	ifeq ($(TARGET_SERIES)$(TARGET_VERSION), STM32F446RE)
-		LD = STMDevices/STM32F446xx/STM32F446RETx_FLASH.ld
+		LD = $(STMDEV_ROOT)/STM32F446xx/STM32F446RETx_FLASH.ld
 	endif
 	DEF = STM32F446xx
 	MCPU = cortex-m4
@@ -131,22 +152,13 @@ endif
 ######################################
 # source
 ######################################
-# C sources
-C_SOURCES =  \
-$(SYS) \
-Core/Src/main.c \
-Core/Src/init.c \
-
-# ASM sources
-ASM_SOURCES =  \
-$(ASM)
+C_SOURCES = $(SYS) Core/Src/main.c Core/Src/init.c Core/Src/it_handlers.c
+ASM_SOURCES = $(ASM)
 
 #######################################
 # binaries
 #######################################
 PREFIX = arm-none-eabi-
-# The gcc compiler bin path can be either defined in make command via GCC_PATH variable (> make GCC_PATH=xxx)
-# either it can be added to the PATH environment variable.
 ifdef GCC_PATH
 	CC = $(GCC_PATH)/$(PREFIX)gcc
 	AS = $(GCC_PATH)/$(PREFIX)gcc -x assembler-with-cpp
@@ -160,68 +172,43 @@ else
 endif
 HEX = $(CP) -O ihex
 BIN = $(CP) -O binary -S
- 
+
 #######################################
 # CFLAGS
 #######################################
-# cpu
 CPU = -mcpu=$(MCPU)
 
 ifneq ($(MFPU), NONE)
-	# fpu
 	FPU = -mfpu=$(MFPU)
-	# float-abi
 	FLOAT-ABI = -mfloat-abi=hard
 endif
 
-# mcu
 MCU = $(CPU) -mthumb $(FPU) $(FLOAT-ABI)
 
-# macros for gcc
-# AS defines
-AS_DEFS = 
+AS_DEFS =
+C_DEFS = -D$(DEF)
+AS_INCLUDES =
 
-# C defines
-C_DEFS =  \
--D$(DEF) \
+C_INCLUDES = -I$(CMSIS_INC_DEV) -I$(CMSIS_INC_UNIT) -I$(CMSIS_INC) -ICore/Inc
 
-# AS includes
-AS_INCLUDES = 
-
-# C includes
-C_INCLUDES =  \
--I$(CMSIS_INC_DEV) \
--I$(CMSIS_INC_UNIT) \
--I$(CMSIS_INC) \
--ICore/Inc \
-
-# compile gcc flags
 ASFLAGS = $(MCU) $(AS_DEFS) $(AS_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
-
 CFLAGS += $(MCU) $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
 
 ifeq ($(DEBUG), 1)
 	CFLAGS += -g -gdwarf-2
 endif
 
-# Generate dependency information
 CFLAGS += -MMD -MP -MF"$(@:%.o=%.d)"
 
 #######################################
 # LDFLAGS
 #######################################
-# link script
-LDSCRIPT = $(LD) -Wl,--no-warn-rwx-segment # "-Wl,--no-warn-rwx-segment" - отключает вывод предупреждения о том,
-#										   # что .elf содержит сегмент LOAD с правами RWX (Read, Write, X)
-#										   # Нужно разбораться с этой проблемой  
-#										   #
-# libraries
-LIBS = -lc -lm -lnosys 
-LIBDIR = 
+LDSCRIPT = $(LD) -Wl,--no-warn-rwx-segment
+LIBS = -lc -lm -lnosys
+LIBDIR =
 LDFLAGS = $(MCU) -specs=nano.specs -T$(LDSCRIPT) $(LIBDIR) $(LIBS) -Wl,-Map=$(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).map,--cref -Wl,--gc-sections
 
-# default action: build all
-all: $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).elf $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).hex $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).bin 
+all: $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).elf $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).hex $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).bin
 	@echo "==========================================="
 	@echo "|| The build was completed successfully! ||"
 	@echo "==========================================="
@@ -229,14 +216,12 @@ all: $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).elf $(BUILD_DIR)/$(TARGET_SE
 #######################################
 # build the application
 #######################################
-# list of objects
 OBJECTS = $(addprefix $(BUILD_DIR)/,$(notdir $(C_SOURCES:.c=.o)))
 vpath %.c $(sort $(dir $(C_SOURCES)))
-# list of ASM program objects
 OBJECTS += $(addprefix $(BUILD_DIR)/,$(notdir $(ASM_SOURCES:.s=.o)))
 vpath %.s $(sort $(dir $(ASM_SOURCES)))
 
-$(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR) 
+$(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR)
 	$(CC) -c $(CFLAGS) -Wa,-a,-ad,-alms=$(BUILD_DIR)/$(notdir $(<:.c=.lst)) $< -o $@
 
 $(BUILD_DIR)/%.o: %.s Makefile | $(BUILD_DIR)
@@ -244,16 +229,16 @@ $(BUILD_DIR)/%.o: %.s Makefile | $(BUILD_DIR)
 
 $(BUILD_DIR)/%.hex: $(BUILD_DIR)/%.elf | $(BUILD_DIR)
 	$(HEX) $< $@
-	
+
 $(BUILD_DIR)/%.bin: $(BUILD_DIR)/%.elf | $(BUILD_DIR)
-	$(BIN) $< $@	
+	$(BIN) $< $@
 
 $(BUILD_DIR)/$(TARGET_SERIES)$(TARGET_VERSION).elf: $(OBJECTS) Makefile
 	@echo "---------------------   SIZE   ----------------------"
 	@$(CC) $(OBJECTS) $(LDFLAGS) -o $@  -Wl,--print-memory-usage
-	@echo "" 
+	@echo ""
 	@$(SZ) $@
-	@echo "-----------------------------------------------------"	
+	@echo "-----------------------------------------------------"
 
 $(BUILD_DIR):
 	@"mkdir" $@
@@ -263,7 +248,7 @@ $(BUILD_DIR):
 #######################################
 clean:
 	@"rm" -fR $(BUILD_DIR)
-  
+
 #######################################
 # openocd
 #######################################
@@ -288,6 +273,7 @@ erase:
 		-c "stm32f4x mass_erase 0" \
 		-c "exit"
 	@echo "=== Chip erased ==="
+
 #######################################
 # dependencies
 #######################################
