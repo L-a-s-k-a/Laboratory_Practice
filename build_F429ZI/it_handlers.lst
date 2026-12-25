@@ -1,0 +1,303 @@
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"it_handlers.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/it_handlers.c"
+  20              		.section	.text.SysTick_Handler,"ax",%progbits
+  21              		.align	1
+  22              		.global	SysTick_Handler
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	SysTick_Handler:
+  28              	.LFB130:
+   1:Core/Src/it_handlers.c **** #include "it_handlers.h"
+   2:Core/Src/it_handlers.c **** 
+   3:Core/Src/it_handlers.c **** volatile uint32_t        system_time_ms = 0U;
+   4:Core/Src/it_handlers.c **** volatile Traffic_State_t traffic = {
+   5:Core/Src/it_handlers.c ****     .mode               = MODE_STANDARD,
+   6:Core/Src/it_handlers.c ****     .phase              = PHASE_GREEN,
+   7:Core/Src/it_handlers.c ****     .cfg_active         = false,
+   8:Core/Src/it_handlers.c ****     .leds_disabled_flag = false,
+   9:Core/Src/it_handlers.c ****     .phase_start_ms     = 0U,
+  10:Core/Src/it_handlers.c ****     .green_duration_ms  = 6000U,
+  11:Core/Src/it_handlers.c ****     .yellow_duration_ms = 2000U,
+  12:Core/Src/it_handlers.c ****     .red_duration_ms    = 5000U,
+  13:Core/Src/it_handlers.c ****     .min_green_ms       = 3000U,
+  14:Core/Src/it_handlers.c ****     .blink_remaining    = 0U,
+  15:Core/Src/it_handlers.c ****     .blink_state        = false,
+  16:Core/Src/it_handlers.c ****     .last_blink_ms      = 0U
+  17:Core/Src/it_handlers.c **** };
+  18:Core/Src/it_handlers.c **** 
+  19:Core/Src/it_handlers.c **** volatile bool btn1_cfg_toggle_req = false;
+  20:Core/Src/it_handlers.c **** volatile bool btn2_ped_req        = false;
+  21:Core/Src/it_handlers.c **** 
+  22:Core/Src/it_handlers.c **** static volatile uint32_t btn1_last_ms = 0U;
+  23:Core/Src/it_handlers.c **** static volatile uint32_t btn2_last_ms = 0U;
+  24:Core/Src/it_handlers.c **** 
+  25:Core/Src/it_handlers.c **** void SysTick_Handler(void)
+  26:Core/Src/it_handlers.c **** {
+  29              		.loc 1 26 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s 			page 2
+
+
+  33              		@ link register save eliminated.
+  27:Core/Src/it_handlers.c ****     system_time_ms++;
+  34              		.loc 1 27 5 view .LVU1
+  35              		.loc 1 27 19 is_stmt 0 view .LVU2
+  36 0000 024A     		ldr	r2, .L2
+  37 0002 1368     		ldr	r3, [r2]
+  38 0004 0133     		adds	r3, r3, #1
+  39 0006 1360     		str	r3, [r2]
+  28:Core/Src/it_handlers.c **** }
+  40              		.loc 1 28 1 view .LVU3
+  41 0008 7047     		bx	lr
+  42              	.L3:
+  43 000a 00BF     		.align	2
+  44              	.L2:
+  45 000c 00000000 		.word	system_time_ms
+  46              		.cfi_endproc
+  47              	.LFE130:
+  49              		.section	.text.EXTI15_10_IRQHandler,"ax",%progbits
+  50              		.align	1
+  51              		.global	EXTI15_10_IRQHandler
+  52              		.syntax unified
+  53              		.thumb
+  54              		.thumb_func
+  56              	EXTI15_10_IRQHandler:
+  57              	.LFB131:
+  29:Core/Src/it_handlers.c **** 
+  30:Core/Src/it_handlers.c **** void EXTI15_10_IRQHandler(void)
+  31:Core/Src/it_handlers.c **** {
+  58              		.loc 1 31 1 is_stmt 1 view -0
+  59              		.cfi_startproc
+  60              		@ args = 0, pretend = 0, frame = 0
+  61              		@ frame_needed = 0, uses_anonymous_args = 0
+  62              		@ link register save eliminated.
+  32:Core/Src/it_handlers.c ****     uint32_t now = system_time_ms;
+  63              		.loc 1 32 5 view .LVU5
+  64              		.loc 1 32 14 is_stmt 0 view .LVU6
+  65 0000 1A4B     		ldr	r3, .L7
+  66 0002 1B68     		ldr	r3, [r3]
+  67              	.LVL0:
+  33:Core/Src/it_handlers.c **** 
+  34:Core/Src/it_handlers.c ****     /* Кнопка 1 (PE13): включение/выключение настройки адапт
+  35:Core/Src/it_handlers.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR13) != RESET)
+  68              		.loc 1 35 5 is_stmt 1 view .LVU7
+  69              		.loc 1 35 9 is_stmt 0 view .LVU8
+  70 0004 1A4A     		ldr	r2, .L7+4
+  71 0006 5269     		ldr	r2, [r2, #20]
+  72              		.loc 1 35 8 view .LVU9
+  73 0008 12F4005F 		tst	r2, #8192
+  74 000c 13D0     		beq	.L5
+  36:Core/Src/it_handlers.c ****     {
+  37:Core/Src/it_handlers.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR13);
+  75              		.loc 1 37 9 is_stmt 1 view .LVU10
+  76 000e 1849     		ldr	r1, .L7+4
+  77 0010 4A69     		ldr	r2, [r1, #20]
+  78 0012 42F40052 		orr	r2, r2, #8192
+  79 0016 4A61     		str	r2, [r1, #20]
+  38:Core/Src/it_handlers.c ****         if ((now - btn1_last_ms) >= DEBOUNCE_MS)
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s 			page 3
+
+
+  80              		.loc 1 38 9 view .LVU11
+  81              		.loc 1 38 18 is_stmt 0 view .LVU12
+  82 0018 164A     		ldr	r2, .L7+8
+  83 001a 1268     		ldr	r2, [r2]
+  84 001c 9A1A     		subs	r2, r3, r2
+  85              		.loc 1 38 12 view .LVU13
+  86 001e 312A     		cmp	r2, #49
+  87 0020 09D9     		bls	.L5
+  39:Core/Src/it_handlers.c ****         {
+  40:Core/Src/it_handlers.c ****             btn1_last_ms = now;
+  88              		.loc 1 40 13 is_stmt 1 view .LVU14
+  89              		.loc 1 40 26 is_stmt 0 view .LVU15
+  90 0022 144A     		ldr	r2, .L7+8
+  91 0024 1360     		str	r3, [r2]
+  41:Core/Src/it_handlers.c ****             if (READ_BIT(GPIOE->IDR, GPIO_IDR_ID13) != RESET)
+  92              		.loc 1 41 13 is_stmt 1 view .LVU16
+  93              		.loc 1 41 17 is_stmt 0 view .LVU17
+  94 0026 144A     		ldr	r2, .L7+12
+  95 0028 1269     		ldr	r2, [r2, #16]
+  96              		.loc 1 41 16 view .LVU18
+  97 002a 12F4005F 		tst	r2, #8192
+  98 002e 02D0     		beq	.L5
+  42:Core/Src/it_handlers.c ****             {
+  43:Core/Src/it_handlers.c ****                 btn1_cfg_toggle_req = true;
+  99              		.loc 1 43 17 is_stmt 1 view .LVU19
+ 100              		.loc 1 43 37 is_stmt 0 view .LVU20
+ 101 0030 124A     		ldr	r2, .L7+16
+ 102 0032 0121     		movs	r1, #1
+ 103 0034 1170     		strb	r1, [r2]
+ 104              	.L5:
+  44:Core/Src/it_handlers.c ****             }
+  45:Core/Src/it_handlers.c ****         }
+  46:Core/Src/it_handlers.c ****     }
+  47:Core/Src/it_handlers.c **** 
+  48:Core/Src/it_handlers.c ****     /* Кнопка 2 (PF14): запрос пешехода */
+  49:Core/Src/it_handlers.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR14) != RESET)
+ 105              		.loc 1 49 5 is_stmt 1 view .LVU21
+ 106              		.loc 1 49 9 is_stmt 0 view .LVU22
+ 107 0036 0E4A     		ldr	r2, .L7+4
+ 108 0038 5269     		ldr	r2, [r2, #20]
+ 109              		.loc 1 49 8 view .LVU23
+ 110 003a 12F4804F 		tst	r2, #16384
+ 111 003e 13D0     		beq	.L4
+  50:Core/Src/it_handlers.c ****     {
+  51:Core/Src/it_handlers.c ****         SET_BIT(EXTI->PR, EXTI_PR_PR14);
+ 112              		.loc 1 51 9 is_stmt 1 view .LVU24
+ 113 0040 0B49     		ldr	r1, .L7+4
+ 114 0042 4A69     		ldr	r2, [r1, #20]
+ 115 0044 42F48042 		orr	r2, r2, #16384
+ 116 0048 4A61     		str	r2, [r1, #20]
+  52:Core/Src/it_handlers.c ****         if ((now - btn2_last_ms) >= DEBOUNCE_MS)
+ 117              		.loc 1 52 9 view .LVU25
+ 118              		.loc 1 52 18 is_stmt 0 view .LVU26
+ 119 004a 0D4A     		ldr	r2, .L7+20
+ 120 004c 1268     		ldr	r2, [r2]
+ 121 004e 9A1A     		subs	r2, r3, r2
+ 122              		.loc 1 52 12 view .LVU27
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s 			page 4
+
+
+ 123 0050 312A     		cmp	r2, #49
+ 124 0052 09D9     		bls	.L4
+  53:Core/Src/it_handlers.c ****         {
+  54:Core/Src/it_handlers.c ****             btn2_last_ms = now;
+ 125              		.loc 1 54 13 is_stmt 1 view .LVU28
+ 126              		.loc 1 54 26 is_stmt 0 view .LVU29
+ 127 0054 0A4A     		ldr	r2, .L7+20
+ 128 0056 1360     		str	r3, [r2]
+  55:Core/Src/it_handlers.c ****             if (READ_BIT(GPIOF->IDR, GPIO_IDR_ID14) != RESET)
+ 129              		.loc 1 55 13 is_stmt 1 view .LVU30
+ 130              		.loc 1 55 17 is_stmt 0 view .LVU31
+ 131 0058 0A4B     		ldr	r3, .L7+24
+ 132              	.LVL1:
+ 133              		.loc 1 55 17 view .LVU32
+ 134 005a 1B69     		ldr	r3, [r3, #16]
+ 135              		.loc 1 55 16 view .LVU33
+ 136 005c 13F4804F 		tst	r3, #16384
+ 137 0060 02D0     		beq	.L4
+  56:Core/Src/it_handlers.c ****             {
+  57:Core/Src/it_handlers.c ****                 btn2_ped_req = true;
+ 138              		.loc 1 57 17 is_stmt 1 view .LVU34
+ 139              		.loc 1 57 30 is_stmt 0 view .LVU35
+ 140 0062 094B     		ldr	r3, .L7+28
+ 141 0064 0122     		movs	r2, #1
+ 142              		.loc 1 57 30 view .LVU36
+ 143 0066 1A70     		strb	r2, [r3]
+ 144              	.LVL2:
+ 145              	.L4:
+  58:Core/Src/it_handlers.c ****             }
+  59:Core/Src/it_handlers.c ****         }
+  60:Core/Src/it_handlers.c ****     }
+  61:Core/Src/it_handlers.c **** }...
+ 146              		.loc 1 61 1 view .LVU37
+ 147 0068 7047     		bx	lr
+ 148              	.L8:
+ 149 006a 00BF     		.align	2
+ 150              	.L7:
+ 151 006c 00000000 		.word	system_time_ms
+ 152 0070 003C0140 		.word	1073822720
+ 153 0074 00000000 		.word	btn1_last_ms
+ 154 0078 00100240 		.word	1073876992
+ 155 007c 00000000 		.word	btn1_cfg_toggle_req
+ 156 0080 00000000 		.word	btn2_last_ms
+ 157 0084 00140240 		.word	1073878016
+ 158 0088 00000000 		.word	btn2_ped_req
+ 159              		.cfi_endproc
+ 160              	.LFE131:
+ 162              		.section	.bss.btn2_last_ms,"aw",%nobits
+ 163              		.align	2
+ 166              	btn2_last_ms:
+ 167 0000 00000000 		.space	4
+ 168              		.section	.bss.btn1_last_ms,"aw",%nobits
+ 169              		.align	2
+ 172              	btn1_last_ms:
+ 173 0000 00000000 		.space	4
+ 174              		.global	btn2_ped_req
+ 175              		.section	.bss.btn2_ped_req,"aw",%nobits
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s 			page 5
+
+
+ 178              	btn2_ped_req:
+ 179 0000 00       		.space	1
+ 180              		.global	btn1_cfg_toggle_req
+ 181              		.section	.bss.btn1_cfg_toggle_req,"aw",%nobits
+ 184              	btn1_cfg_toggle_req:
+ 185 0000 00       		.space	1
+ 186              		.global	traffic
+ 187              		.section	.data.traffic,"aw"
+ 188              		.align	2
+ 191              	traffic:
+ 192 0000 00       		.byte	0
+ 193 0001 00       		.byte	0
+ 194 0002 00       		.byte	0
+ 195 0003 00       		.byte	0
+ 196 0004 00000000 		.word	0
+ 197 0008 70170000 		.word	6000
+ 198 000c D0070000 		.word	2000
+ 199 0010 88130000 		.word	5000
+ 200 0014 B80B0000 		.word	3000
+ 201 0018 00       		.byte	0
+ 202 0019 00       		.byte	0
+ 203 001a 0000     		.space	2
+ 204 001c 00000000 		.word	0
+ 205              		.global	system_time_ms
+ 206              		.section	.bss.system_time_ms,"aw",%nobits
+ 207              		.align	2
+ 210              	system_time_ms:
+ 211 0000 00000000 		.space	4
+ 212              		.text
+ 213              	.Letext0:
+ 214              		.file 2 "C:/STM/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_types.h"
+ 215              		.file 3 "C:/STM/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 216              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ 217              		.file 5 "CMSIS/Devices/STM32F4xx/Inc/stm32f4xx.h"
+ 218              		.file 6 "Core/Inc/it_handlers.h"
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 it_handlers.c
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:21     .text.SysTick_Handler:00000000 $t
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:27     .text.SysTick_Handler:00000000 SysTick_Handler
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:45     .text.SysTick_Handler:0000000c $d
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:210    .bss.system_time_ms:00000000 system_time_ms
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:50     .text.EXTI15_10_IRQHandler:00000000 $t
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:56     .text.EXTI15_10_IRQHandler:00000000 EXTI15_10_IRQHandler
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:151    .text.EXTI15_10_IRQHandler:0000006c $d
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:172    .bss.btn1_last_ms:00000000 btn1_last_ms
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:184    .bss.btn1_cfg_toggle_req:00000000 btn1_cfg_toggle_req
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:166    .bss.btn2_last_ms:00000000 btn2_last_ms
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:178    .bss.btn2_ped_req:00000000 btn2_ped_req
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:163    .bss.btn2_last_ms:00000000 $d
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:169    .bss.btn1_last_ms:00000000 $d
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:179    .bss.btn2_ped_req:00000000 $d
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:185    .bss.btn1_cfg_toggle_req:00000000 $d
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:191    .data.traffic:00000000 traffic
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:188    .data.traffic:00000000 $d
+C:\Users\time_\AppData\Local\Temp\ccGJ0fMH.s:207    .bss.system_time_ms:00000000 $d
+
+NO UNDEFINED SYMBOLS

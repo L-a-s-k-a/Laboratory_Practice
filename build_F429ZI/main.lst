@@ -1,0 +1,1592 @@
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"main.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/main.c"
+  20              		.section	.text.set_leds,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	set_leds:
+  27              	.LVL0:
+  28              	.LFB130:
+   1:Core/Src/main.c **** #include "init.h"
+   2:Core/Src/main.c **** #include "it_handlers.h"
+   3:Core/Src/main.c **** 
+   4:Core/Src/main.c **** #define BLINK_HALF_PERIOD_MS  500U   // ~1 Гц (полный цикл 1000 мс)
+   5:Core/Src/main.c **** #define GREEN_BLINK_CYCLES    3U     // 3 мигания зелёного перед сменой �
+   6:Core/Src/main.c **** #define PED_REDUCE_MS         4000U  // Целая часть сокращения при нажа�
+   7:Core/Src/main.c **** 
+   8:Core/Src/main.c **** /* Переменные для наблюдения в MCUViewer */
+   9:Core/Src/main.c **** uint16_t adc_raw_value         = 0U;
+  10:Core/Src/main.c **** uint8_t  ui_traffic_mode       = 1U; // 1: стандартный, 2: адаптивный, 3: но
+  11:Core/Src/main.c **** uint8_t  ui_config_enabled     = 0U; // 0: выключена, 1: включена
+  12:Core/Src/main.c **** uint32_t ui_green_remaining_ms = 0U; // NEW: оставшееся время зелёного си�
+  13:Core/Src/main.c **** 
+  14:Core/Src/main.c **** static void set_leds(bool green_on, bool yellow_on, bool red_on)
+  15:Core/Src/main.c **** {
+  29              		.loc 1 15 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  16:Core/Src/main.c ****     GPIOE->BSRR = green_on  ? GPIO_BSRR_BS11 : GPIO_BSRR_BR11; // PE11
+  34              		.loc 1 16 5 view .LVU1
+  35              		.loc 1 16 46 is_stmt 0 view .LVU2
+  36 0000 68B1     		cbz	r0, .L5
+  37              		.loc 1 16 46 discriminator 1 view .LVU3
+  38 0002 4FF40060 		mov	r0, #2048
+  39              	.LVL1:
+  40              	.L2:
+  41              		.loc 1 16 17 discriminator 4 view .LVU4
+  42 0006 0A4B     		ldr	r3, .L8
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 2
+
+
+  43 0008 9861     		str	r0, [r3, #24]
+  17:Core/Src/main.c ****     GPIOD->BSRR = yellow_on ? GPIO_BSRR_BS14 : GPIO_BSRR_BR14; // PD14
+  44              		.loc 1 17 5 is_stmt 1 view .LVU5
+  45              		.loc 1 17 46 is_stmt 0 view .LVU6
+  46 000a 59B1     		cbz	r1, .L6
+  47              		.loc 1 17 46 discriminator 1 view .LVU7
+  48 000c 4FF48041 		mov	r1, #16384
+  49              	.LVL2:
+  50              	.L3:
+  51              		.loc 1 17 17 discriminator 4 view .LVU8
+  52 0010 084B     		ldr	r3, .L8+4
+  53 0012 9961     		str	r1, [r3, #24]
+  18:Core/Src/main.c ****     GPIOA->BSRR = red_on    ? GPIO_BSRR_BS6  : GPIO_BSRR_BR6;  // PA6
+  54              		.loc 1 18 5 is_stmt 1 view .LVU9
+  55              		.loc 1 18 46 is_stmt 0 view .LVU10
+  56 0014 4AB1     		cbz	r2, .L7
+  57              		.loc 1 18 46 discriminator 1 view .LVU11
+  58 0016 4022     		movs	r2, #64
+  59              	.LVL3:
+  60              	.L4:
+  61              		.loc 1 18 17 discriminator 4 view .LVU12
+  62 0018 074B     		ldr	r3, .L8+8
+  63 001a 9A61     		str	r2, [r3, #24]
+  19:Core/Src/main.c **** }
+  64              		.loc 1 19 1 view .LVU13
+  65 001c 7047     		bx	lr
+  66              	.LVL4:
+  67              	.L5:
+  16:Core/Src/main.c ****     GPIOD->BSRR = yellow_on ? GPIO_BSRR_BS14 : GPIO_BSRR_BR14; // PD14
+  68              		.loc 1 16 46 discriminator 2 view .LVU14
+  69 001e 4FF00060 		mov	r0, #134217728
+  70              	.LVL5:
+  16:Core/Src/main.c ****     GPIOD->BSRR = yellow_on ? GPIO_BSRR_BS14 : GPIO_BSRR_BR14; // PD14
+  71              		.loc 1 16 46 discriminator 2 view .LVU15
+  72 0022 F0E7     		b	.L2
+  73              	.L6:
+  17:Core/Src/main.c ****     GPIOA->BSRR = red_on    ? GPIO_BSRR_BS6  : GPIO_BSRR_BR6;  // PA6
+  74              		.loc 1 17 46 discriminator 2 view .LVU16
+  75 0024 4FF08041 		mov	r1, #1073741824
+  76              	.LVL6:
+  17:Core/Src/main.c ****     GPIOA->BSRR = red_on    ? GPIO_BSRR_BS6  : GPIO_BSRR_BR6;  // PA6
+  77              		.loc 1 17 46 discriminator 2 view .LVU17
+  78 0028 F2E7     		b	.L3
+  79              	.L7:
+  18:Core/Src/main.c **** }
+  80              		.loc 1 18 46 discriminator 2 view .LVU18
+  81 002a 4FF48002 		mov	r2, #4194304
+  82              	.LVL7:
+  18:Core/Src/main.c **** }
+  83              		.loc 1 18 46 discriminator 2 view .LVU19
+  84 002e F3E7     		b	.L4
+  85              	.L9:
+  86              		.align	2
+  87              	.L8:
+  88 0030 00100240 		.word	1073876992
+  89 0034 000C0240 		.word	1073875968
+  90 0038 00000240 		.word	1073872896
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 3
+
+
+  91              		.cfi_endproc
+  92              	.LFE130:
+  94              		.section	.text.reset_cycle,"ax",%progbits
+  95              		.align	1
+  96              		.syntax unified
+  97              		.thumb
+  98              		.thumb_func
+ 100              	reset_cycle:
+ 101              	.LVL8:
+ 102              	.LFB131:
+  20:Core/Src/main.c **** 
+  21:Core/Src/main.c **** static void reset_cycle(uint32_t now, uint8_t *phase, uint32_t *cycle_start_ms,
+  22:Core/Src/main.c ****                         uint8_t *blink_steps, bool *blink_on, uint32_t *last_blink_ms,
+  23:Core/Src/main.c ****                         uint8_t *ped_flag)
+  24:Core/Src/main.c **** {
+ 103              		.loc 1 24 1 is_stmt 1 view -0
+ 104              		.cfi_startproc
+ 105              		@ args = 12, pretend = 0, frame = 0
+ 106              		@ frame_needed = 0, uses_anonymous_args = 0
+ 107              		@ link register save eliminated.
+  25:Core/Src/main.c ****     *phase = 0U;
+ 108              		.loc 1 25 5 view .LVU21
+ 109              		.loc 1 25 12 is_stmt 0 view .LVU22
+ 110 0000 4FF0000C 		mov	ip, #0
+ 111 0004 81F800C0 		strb	ip, [r1]
+  26:Core/Src/main.c ****     *cycle_start_ms = now;
+ 112              		.loc 1 26 5 is_stmt 1 view .LVU23
+ 113              		.loc 1 26 21 is_stmt 0 view .LVU24
+ 114 0008 1060     		str	r0, [r2]
+  27:Core/Src/main.c ****     *blink_steps = 0U;
+ 115              		.loc 1 27 5 is_stmt 1 view .LVU25
+ 116              		.loc 1 27 18 is_stmt 0 view .LVU26
+ 117 000a 83F800C0 		strb	ip, [r3]
+  28:Core/Src/main.c ****     *blink_on = false;
+ 118              		.loc 1 28 5 is_stmt 1 view .LVU27
+ 119              		.loc 1 28 15 is_stmt 0 view .LVU28
+ 120 000e 009B     		ldr	r3, [sp]
+ 121              	.LVL9:
+ 122              		.loc 1 28 15 view .LVU29
+ 123 0010 83F800C0 		strb	ip, [r3]
+  29:Core/Src/main.c ****     *last_blink_ms = now;
+ 124              		.loc 1 29 5 is_stmt 1 view .LVU30
+ 125              		.loc 1 29 20 is_stmt 0 view .LVU31
+ 126 0014 019B     		ldr	r3, [sp, #4]
+ 127 0016 1860     		str	r0, [r3]
+  30:Core/Src/main.c ****     *ped_flag = 0U;
+ 128              		.loc 1 30 5 is_stmt 1 view .LVU32
+ 129              		.loc 1 30 15 is_stmt 0 view .LVU33
+ 130 0018 029B     		ldr	r3, [sp, #8]
+ 131 001a 83F800C0 		strb	ip, [r3]
+  31:Core/Src/main.c **** }
+ 132              		.loc 1 31 1 view .LVU34
+ 133 001e 7047     		bx	lr
+ 134              		.cfi_endproc
+ 135              	.LFE131:
+ 137              		.section	.text.main,"ax",%progbits
+ 138              		.align	1
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 4
+
+
+ 139              		.global	main
+ 140              		.syntax unified
+ 141              		.thumb
+ 142              		.thumb_func
+ 144              	main:
+ 145              	.LFB132:
+  32:Core/Src/main.c **** 
+  33:Core/Src/main.c **** int main(void)
+  34:Core/Src/main.c **** {
+ 146              		.loc 1 34 1 is_stmt 1 view -0
+ 147              		.cfi_startproc
+ 148              		@ args = 0, pretend = 0, frame = 16
+ 149              		@ frame_needed = 0, uses_anonymous_args = 0
+ 150 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 151              	.LCFI0:
+ 152              		.cfi_def_cfa_offset 36
+ 153              		.cfi_offset 4, -36
+ 154              		.cfi_offset 5, -32
+ 155              		.cfi_offset 6, -28
+ 156              		.cfi_offset 7, -24
+ 157              		.cfi_offset 8, -20
+ 158              		.cfi_offset 9, -16
+ 159              		.cfi_offset 10, -12
+ 160              		.cfi_offset 11, -8
+ 161              		.cfi_offset 14, -4
+ 162 0004 89B0     		sub	sp, sp, #36
+ 163              	.LCFI1:
+ 164              		.cfi_def_cfa_offset 72
+  35:Core/Src/main.c ****     RCC_Init();
+ 165              		.loc 1 35 5 view .LVU36
+ 166 0006 FFF7FEFF 		bl	RCC_Init
+ 167              	.LVL10:
+  36:Core/Src/main.c ****     GPIO_Ini();
+ 168              		.loc 1 36 5 view .LVU37
+ 169 000a FFF7FEFF 		bl	GPIO_Ini
+ 170              	.LVL11:
+  37:Core/Src/main.c ****     EXTI_ITR_Ini();
+ 171              		.loc 1 37 5 view .LVU38
+ 172 000e FFF7FEFF 		bl	EXTI_ITR_Ini
+ 173              	.LVL12:
+  38:Core/Src/main.c ****     SysTick_Init();
+ 174              		.loc 1 38 5 view .LVU39
+ 175 0012 FFF7FEFF 		bl	SysTick_Init
+ 176              	.LVL13:
+  39:Core/Src/main.c ****     ADC1_Pot_Init();
+ 177              		.loc 1 39 5 view .LVU40
+ 178 0016 FFF7FEFF 		bl	ADC1_Pot_Init
+ 179              	.LVL14:
+  40:Core/Src/main.c **** 
+  41:Core/Src/main.c ****     uint8_t  mode_num          = 3U; // 1 — стандартный, 2 — адаптивный, 3
+ 180              		.loc 1 41 5 view .LVU41
+  42:Core/Src/main.c ****     uint8_t  phase             = 0U;
+ 181              		.loc 1 42 5 view .LVU42
+ 182              		.loc 1 42 14 is_stmt 0 view .LVU43
+ 183 001a 0023     		movs	r3, #0
+ 184 001c 8DF81F30 		strb	r3, [sp, #31]
+  43:Core/Src/main.c ****     uint8_t  ped_flag          = 0U;
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 5
+
+
+ 185              		.loc 1 43 5 is_stmt 1 view .LVU44
+ 186              		.loc 1 43 14 is_stmt 0 view .LVU45
+ 187 0020 8DF81E30 		strb	r3, [sp, #30]
+  44:Core/Src/main.c ****     uint8_t  blink_steps       = 0U;
+ 188              		.loc 1 44 5 is_stmt 1 view .LVU46
+ 189              		.loc 1 44 14 is_stmt 0 view .LVU47
+ 190 0024 8DF81D30 		strb	r3, [sp, #29]
+  45:Core/Src/main.c ****     bool     blink_on          = false;
+ 191              		.loc 1 45 5 is_stmt 1 view .LVU48
+ 192              		.loc 1 45 14 is_stmt 0 view .LVU49
+ 193 0028 8DF81C30 		strb	r3, [sp, #28]
+  46:Core/Src/main.c **** 
+  47:Core/Src/main.c ****     uint32_t green_base_ms     = 6000U;
+ 194              		.loc 1 47 5 is_stmt 1 view .LVU50
+ 195              	.LVL15:
+  48:Core/Src/main.c ****     uint32_t adaptive_green_ms = 6000U;
+ 196              		.loc 1 48 5 view .LVU51
+  49:Core/Src/main.c ****     uint32_t yellow_ms         = 2000U;
+ 197              		.loc 1 49 5 view .LVU52
+  50:Core/Src/main.c ****     uint32_t red_ms            = 5000U;
+ 198              		.loc 1 50 5 view .LVU53
+  51:Core/Src/main.c ****     uint32_t night_period_ms   = 1000U;
+ 199              		.loc 1 51 5 view .LVU54
+  52:Core/Src/main.c **** 
+  53:Core/Src/main.c ****     uint32_t cycle_start_ms    = system_time_ms;
+ 200              		.loc 1 53 5 view .LVU55
+ 201              		.loc 1 53 14 is_stmt 0 view .LVU56
+ 202 002c AC4B     		ldr	r3, .L68
+ 203 002e 1A68     		ldr	r2, [r3]
+ 204 0030 0692     		str	r2, [sp, #24]
+  54:Core/Src/main.c ****     uint32_t last_blink_ms     = system_time_ms;
+ 205              		.loc 1 54 5 is_stmt 1 view .LVU57
+ 206              		.loc 1 54 14 is_stmt 0 view .LVU58
+ 207 0032 1B68     		ldr	r3, [r3]
+ 208 0034 0593     		str	r3, [sp, #20]
+  55:Core/Src/main.c **** 
+  56:Core/Src/main.c ****     /* Инициализируем d6_prev текущим состоянием PE9 (pull-up => в 
+  57:Core/Src/main.c ****     uint8_t  d6_prev           = (READ_BIT(GPIOE->IDR, GPIO_IDR_ID9) != RESET) ? 1U : 0U;
+ 209              		.loc 1 57 5 is_stmt 1 view .LVU59
+ 210              		.loc 1 57 35 is_stmt 0 view .LVU60
+ 211 0036 AB4B     		ldr	r3, .L68+4
+ 212 0038 1B69     		ldr	r3, [r3, #16]
+ 213              		.loc 1 57 14 view .LVU61
+ 214 003a 13F4007F 		tst	r3, #512
+ 215 003e 08D0     		beq	.L46
+ 216              		.loc 1 57 14 discriminator 1 view .LVU62
+ 217 0040 4FF00109 		mov	r9, #1
+ 218              	.L12:
+ 219 0044 0027     		movs	r7, #0
+ 220 0046 3E46     		mov	r6, r7
+ 221 0048 BA46     		mov	r10, r7
+ 222 004a 41F27078 		movw	r8, #6000
+ 223 004e 0325     		movs	r5, #3
+ 224 0050 91E0     		b	.L13
+ 225              	.L46:
+ 226              		.loc 1 57 14 discriminator 2 view .LVU63
+ 227 0052 4FF00009 		mov	r9, #0
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 6
+
+
+ 228 0056 F5E7     		b	.L12
+ 229              	.LVL16:
+ 230              	.L47:
+ 231              	.LBB2:
+  58:Core/Src/main.c ****     uint32_t d6_debounce_ms    = 0U;
+  59:Core/Src/main.c ****     uint8_t  pc13_prev         = 0U;
+  60:Core/Src/main.c ****     uint32_t pc13_debounce_ms  = 0U;
+  61:Core/Src/main.c **** 
+  62:Core/Src/main.c ****     while (1)
+  63:Core/Src/main.c ****     {
+  64:Core/Src/main.c ****         uint32_t now = system_time_ms;
+  65:Core/Src/main.c **** 
+  66:Core/Src/main.c ****         /* Пользовательская кнопка на плате (PC13): toggle флага 
+  67:Core/Src/main.c ****         uint8_t pc13_now = (READ_BIT(GPIOC->IDR, GPIO_IDR_ID13) != RESET) ? 1U : 0U;
+ 232              		.loc 1 67 17 discriminator 2 view .LVU64
+ 233 0058 0023     		movs	r3, #0
+ 234 005a 95E0     		b	.L14
+ 235              	.LVL17:
+ 236              	.L61:
+  68:Core/Src/main.c ****         if ((pc13_now != pc13_prev) && ((now - pc13_debounce_ms) >= DEBOUNCE_MS))
+  69:Core/Src/main.c ****         {
+  70:Core/Src/main.c ****             pc13_debounce_ms = now;
+  71:Core/Src/main.c ****             pc13_prev = pc13_now;
+  72:Core/Src/main.c ****             if (pc13_now == 1U)
+  73:Core/Src/main.c ****             {
+  74:Core/Src/main.c ****                 traffic.leds_disabled_flag = !traffic.leds_disabled_flag;
+ 237              		.loc 1 74 17 is_stmt 1 view .LVU65
+ 238              		.loc 1 74 54 is_stmt 0 view .LVU66
+ 239 005c A249     		ldr	r1, .L68+8
+ 240 005e CA78     		ldrb	r2, [r1, #3]	@ zero_extendqisi2
+ 241              		.loc 1 74 17 view .LVU67
+ 242 0060 82F00102 		eor	r2, r2, #1
+ 243              		.loc 1 74 44 view .LVU68
+ 244 0064 CA70     		strb	r2, [r1, #3]
+  70:Core/Src/main.c ****             pc13_prev = pc13_now;
+ 245              		.loc 1 70 30 view .LVU69
+ 246 0066 2746     		mov	r7, r4
+  71:Core/Src/main.c ****             if (pc13_now == 1U)
+ 247              		.loc 1 71 23 view .LVU70
+ 248 0068 1E46     		mov	r6, r3
+ 249 006a 97E0     		b	.L15
+ 250              	.LVL18:
+ 251              	.L49:
+  75:Core/Src/main.c ****             }
+  76:Core/Src/main.c ****         }
+  77:Core/Src/main.c **** 
+  78:Core/Src/main.c ****         if (traffic.leds_disabled_flag)
+  79:Core/Src/main.c ****         {
+  80:Core/Src/main.c ****             set_leds(false, false, false);
+  81:Core/Src/main.c ****             reset_cycle(now, &phase, &cycle_start_ms, &blink_steps, &blink_on, &last_blink_ms, &ped
+  82:Core/Src/main.c ****             ui_traffic_mode       = mode_num;
+  83:Core/Src/main.c ****             ui_config_enabled     = traffic.cfg_active ? 1U : 0U;
+ 252              		.loc 1 83 35 discriminator 2 view .LVU71
+ 253 006c 0022     		movs	r2, #0
+ 254 006e B6E0     		b	.L17
+ 255              	.L16:
+ 256              	.LBB3:
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 7
+
+
+  84:Core/Src/main.c ****             ui_green_remaining_ms = 0U; // светофор отключён — зелёного �
+  85:Core/Src/main.c ****         }
+  86:Core/Src/main.c ****         else
+  87:Core/Src/main.c ****         {
+  88:Core/Src/main.c ****             /* Кнопка смены режимов (Arduino D6 -> PE9, pull-up, нажатие =
+  89:Core/Src/main.c ****             uint8_t d6_now = (READ_BIT(GPIOE->IDR, GPIO_IDR_ID9) != RESET) ? 1U : 0U;
+ 257              		.loc 1 89 13 is_stmt 1 view .LVU72
+ 258              		.loc 1 89 31 is_stmt 0 view .LVU73
+ 259 0070 9C4B     		ldr	r3, .L68+4
+ 260 0072 1B69     		ldr	r3, [r3, #16]
+ 261              		.loc 1 89 21 view .LVU74
+ 262 0074 13F4007F 		tst	r3, #512
+ 263 0078 00F0B780 		beq	.L50
+ 264              		.loc 1 89 21 discriminator 1 view .LVU75
+ 265 007c 4FF0010B 		mov	fp, #1
+ 266              	.L19:
+ 267              	.LVL19:
+  90:Core/Src/main.c ****             if ((d6_now != d6_prev) && ((now - d6_debounce_ms) >= DEBOUNCE_MS))
+ 268              		.loc 1 90 13 is_stmt 1 view .LVU76
+ 269              		.loc 1 90 16 is_stmt 0 view .LVU77
+ 270 0080 D945     		cmp	r9, fp
+ 271 0082 1DD0     		beq	.L20
+ 272              		.loc 1 90 46 discriminator 1 view .LVU78
+ 273 0084 A4EB0A03 		sub	r3, r4, r10
+ 274              		.loc 1 90 37 discriminator 1 view .LVU79
+ 275 0088 312B     		cmp	r3, #49
+ 276 008a 19D9     		bls	.L20
+  91:Core/Src/main.c ****             {
+  92:Core/Src/main.c ****                 d6_debounce_ms = now;
+ 277              		.loc 1 92 17 is_stmt 1 view .LVU80
+ 278              	.LVL20:
+  93:Core/Src/main.c ****                 d6_prev = d6_now;
+ 279              		.loc 1 93 17 view .LVU81
+  94:Core/Src/main.c ****                 if (d6_now == 0U)
+ 280              		.loc 1 94 17 view .LVU82
+ 281              		.loc 1 94 20 is_stmt 0 view .LVU83
+ 282 008c BBF1000F 		cmp	fp, #0
+ 283 0090 40F0B080 		bne	.L51
+  95:Core/Src/main.c ****                 {
+  96:Core/Src/main.c ****                     mode_num = (mode_num < 3U) ? (uint8_t)(mode_num + 1U) : 1U;
+ 284              		.loc 1 96 21 is_stmt 1 view .LVU84
+ 285              		.loc 1 96 30 is_stmt 0 view .LVU85
+ 286 0094 022D     		cmp	r5, #2
+ 287 0096 00F2AB80 		bhi	.L52
+ 288              		.loc 1 96 30 discriminator 1 view .LVU86
+ 289 009a 0135     		adds	r5, r5, #1
+ 290              	.LVL21:
+ 291              		.loc 1 96 30 discriminator 1 view .LVU87
+ 292 009c EDB2     		uxtb	r5, r5
+ 293              	.L21:
+ 294              	.LVL22:
+  97:Core/Src/main.c ****                     reset_cycle(now, &phase, &cycle_start_ms, &blink_steps, &blink_on, &last_blink_
+ 295              		.loc 1 97 21 is_stmt 1 view .LVU88
+ 296 009e 0DF11E03 		add	r3, sp, #30
+ 297 00a2 0293     		str	r3, [sp, #8]
+ 298 00a4 05AB     		add	r3, sp, #20
+ 299 00a6 0193     		str	r3, [sp, #4]
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 8
+
+
+ 300 00a8 07AB     		add	r3, sp, #28
+ 301 00aa 0093     		str	r3, [sp]
+ 302 00ac 0DF11D03 		add	r3, sp, #29
+ 303 00b0 06AA     		add	r2, sp, #24
+ 304 00b2 0DF11F01 		add	r1, sp, #31
+ 305 00b6 2046     		mov	r0, r4
+ 306 00b8 FFF7FEFF 		bl	reset_cycle
+ 307              	.LVL23:
+  92:Core/Src/main.c ****                 d6_prev = d6_now;
+ 308              		.loc 1 92 32 is_stmt 0 view .LVU89
+ 309 00bc A246     		mov	r10, r4
+  93:Core/Src/main.c ****                 if (d6_now == 0U)
+ 310              		.loc 1 93 25 view .LVU90
+ 311 00be D946     		mov	r9, fp
+ 312              	.LVL24:
+ 313              	.L20:
+  98:Core/Src/main.c ****                 }
+  99:Core/Src/main.c ****             }
+ 100:Core/Src/main.c **** 
+ 101:Core/Src/main.c ****             /* Кнопка настройки (PE13): toggle режима настройки */
+ 102:Core/Src/main.c ****             if (btn1_cfg_toggle_req)
+ 314              		.loc 1 102 13 is_stmt 1 view .LVU91
+ 315              		.loc 1 102 17 is_stmt 0 view .LVU92
+ 316 00c0 8A4B     		ldr	r3, .L68+12
+ 317 00c2 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 318              		.loc 1 102 16 view .LVU93
+ 319 00c4 3BB1     		cbz	r3, .L22
+ 103:Core/Src/main.c ****             {
+ 104:Core/Src/main.c ****                 btn1_cfg_toggle_req = false;
+ 320              		.loc 1 104 17 is_stmt 1 view .LVU94
+ 321              		.loc 1 104 37 is_stmt 0 view .LVU95
+ 322 00c6 894B     		ldr	r3, .L68+12
+ 323 00c8 0022     		movs	r2, #0
+ 324 00ca 1A70     		strb	r2, [r3]
+ 105:Core/Src/main.c ****                 traffic.cfg_active = !traffic.cfg_active;
+ 325              		.loc 1 105 17 is_stmt 1 view .LVU96
+ 326              		.loc 1 105 46 is_stmt 0 view .LVU97
+ 327 00cc 864A     		ldr	r2, .L68+8
+ 328 00ce 9378     		ldrb	r3, [r2, #2]	@ zero_extendqisi2
+ 329              		.loc 1 105 17 view .LVU98
+ 330 00d0 83F00103 		eor	r3, r3, #1
+ 331              		.loc 1 105 36 view .LVU99
+ 332 00d4 9370     		strb	r3, [r2, #2]
+ 333              	.L22:
+ 106:Core/Src/main.c ****             }
+ 107:Core/Src/main.c **** 
+ 108:Core/Src/main.c ****             /* Чтение АЦП (PA3) и обновление адаптивной переме�
+ 109:Core/Src/main.c ****             adc_raw_value = ADC_Read_Polling(3U);
+ 334              		.loc 1 109 13 is_stmt 1 view .LVU100
+ 335              		.loc 1 109 29 is_stmt 0 view .LVU101
+ 336 00d6 0320     		movs	r0, #3
+ 337 00d8 FFF7FEFF 		bl	ADC_Read_Polling
+ 338              	.LVL25:
+ 339              		.loc 1 109 27 discriminator 1 view .LVU102
+ 340 00dc 844B     		ldr	r3, .L68+16
+ 341 00de 1880     		strh	r0, [r3]	@ movhi
+ 110:Core/Src/main.c ****             if (traffic.cfg_active)
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 9
+
+
+ 342              		.loc 1 110 13 is_stmt 1 view .LVU103
+ 343              		.loc 1 110 24 is_stmt 0 view .LVU104
+ 344 00e0 814B     		ldr	r3, .L68+8
+ 345 00e2 9B78     		ldrb	r3, [r3, #2]	@ zero_extendqisi2
+ 346              		.loc 1 110 16 view .LVU105
+ 347 00e4 002B     		cmp	r3, #0
+ 348 00e6 40F08880 		bne	.L58
+ 349              	.L23:
+ 111:Core/Src/main.c ****             {
+ 112:Core/Src/main.c ****                 uint32_t min_allowed_ms = green_base_ms / 2U;
+ 113:Core/Src/main.c ****                 uint32_t raw_mapped_ms  = Process_ADC_Time(adc_raw_value, min_allowed_ms, 15000U);
+ 114:Core/Src/main.c ****                 adaptive_green_ms = (raw_mapped_ms >= min_allowed_ms) ? raw_mapped_ms : min_allowed
+ 115:Core/Src/main.c ****             }
+ 116:Core/Src/main.c **** 
+ 117:Core/Src/main.c ****             /* Кнопка пешехода (PF14): выставляет флаг уменьшен
+ 118:Core/Src/main.c ****             if (btn2_ped_req)
+ 350              		.loc 1 118 13 is_stmt 1 view .LVU106
+ 351              		.loc 1 118 17 is_stmt 0 view .LVU107
+ 352 00ea 824B     		ldr	r3, .L68+20
+ 353 00ec 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 354              		.loc 1 118 16 view .LVU108
+ 355 00ee 43B1     		cbz	r3, .L24
+ 119:Core/Src/main.c ****             {
+ 120:Core/Src/main.c ****                 btn2_ped_req = false;
+ 356              		.loc 1 120 17 is_stmt 1 view .LVU109
+ 357              		.loc 1 120 30 is_stmt 0 view .LVU110
+ 358 00f0 804B     		ldr	r3, .L68+20
+ 359 00f2 0022     		movs	r2, #0
+ 360 00f4 1A70     		strb	r2, [r3]
+ 121:Core/Src/main.c ****                 if (phase == 0U)
+ 361              		.loc 1 121 17 is_stmt 1 view .LVU111
+ 362              		.loc 1 121 27 is_stmt 0 view .LVU112
+ 363 00f6 9DF81F30 		ldrb	r3, [sp, #31]	@ zero_extendqisi2
+ 364              		.loc 1 121 20 view .LVU113
+ 365 00fa 13B9     		cbnz	r3, .L24
+ 122:Core/Src/main.c ****                 {
+ 123:Core/Src/main.c ****                     ped_flag = 1U;
+ 366              		.loc 1 123 21 is_stmt 1 view .LVU114
+ 367              		.loc 1 123 30 is_stmt 0 view .LVU115
+ 368 00fc 0123     		movs	r3, #1
+ 369 00fe 8DF81E30 		strb	r3, [sp, #30]
+ 370              	.L24:
+ 124:Core/Src/main.c ****                 }
+ 125:Core/Src/main.c ****             }
+ 126:Core/Src/main.c **** 
+ 127:Core/Src/main.c ****             /* -------- Расчёт текущей длительности зелёного и о
+ 128:Core/Src/main.c ****             uint32_t half_green_ms = green_base_ms / 2U;
+ 371              		.loc 1 128 13 is_stmt 1 view .LVU116
+ 372              	.LVL26:
+ 129:Core/Src/main.c ****             uint32_t base_green_ms = (mode_num == 2U)
+ 373              		.loc 1 129 13 view .LVU117
+ 130:Core/Src/main.c ****                                      ? ((adaptive_green_ms >= half_green_ms) ? adaptive_green_ms : 
+ 131:Core/Src/main.c ****                                      : green_base_ms;
+ 374              		.loc 1 131 38 is_stmt 0 view .LVU118
+ 375 0102 022D     		cmp	r5, #2
+ 376 0104 00F08680 		beq	.L59
+ 377              		.loc 1 131 38 discriminator 2 view .LVU119
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 10
+
+
+ 378 0108 41F2707B 		movw	fp, #6000
+ 379              	.LVL27:
+ 380              	.L25:
+ 132:Core/Src/main.c ****             uint32_t ped_cut_ms    = (uint32_t)ped_flag * PED_REDUCE_MS;
+ 381              		.loc 1 132 13 is_stmt 1 view .LVU120
+ 382              		.loc 1 132 38 is_stmt 0 view .LVU121
+ 383 010c 9DF81E30 		ldrb	r3, [sp, #30]	@ zero_extendqisi2
+ 384              		.loc 1 132 22 view .LVU122
+ 385 0110 4FF47A62 		mov	r2, #4000
+ 386 0114 02FB03F3 		mul	r3, r2, r3
+ 387              	.LVL28:
+ 133:Core/Src/main.c ****             uint32_t switch_ms     = (base_green_ms > (half_green_ms + ped_cut_ms))
+ 388              		.loc 1 133 13 is_stmt 1 view .LVU123
+ 389              		.loc 1 133 70 is_stmt 0 view .LVU124
+ 390 0118 03F6B832 		addw	r2, r3, #3000
+ 134:Core/Src/main.c ****                                      ? (base_green_ms - ped_cut_ms)
+ 135:Core/Src/main.c ****                                      : half_green_ms;
+ 391              		.loc 1 135 38 view .LVU125
+ 392 011c 5A45     		cmp	r2, fp
+ 393 011e 7FD2     		bcs	.L54
+ 394              		.loc 1 135 38 discriminator 1 view .LVU126
+ 395 0120 ABEB030B 		sub	fp, fp, r3
+ 396              	.LVL29:
+ 397              	.L26:
+ 136:Core/Src/main.c **** 
+ 137:Core/Src/main.c ****             if (((mode_num == 1U) || (mode_num == 2U)) && (phase == 0U))
+ 398              		.loc 1 137 13 is_stmt 1 view .LVU127
+ 399              		.loc 1 137 35 is_stmt 0 view .LVU128
+ 400 0124 6B1E     		subs	r3, r5, #1
+ 401              	.LVL30:
+ 402              		.loc 1 137 35 view .LVU129
+ 403 0126 DBB2     		uxtb	r3, r3
+ 404              		.loc 1 137 16 view .LVU130
+ 405 0128 012B     		cmp	r3, #1
+ 406 012a 7CD9     		bls	.L60
+ 138:Core/Src/main.c ****             {
+ 139:Core/Src/main.c ****                 uint32_t elapsed = now - cycle_start_ms;
+ 140:Core/Src/main.c ****                 ui_green_remaining_ms = (elapsed < switch_ms) ? (switch_ms - elapsed) : 0U;
+ 141:Core/Src/main.c ****             }
+ 142:Core/Src/main.c ****             else
+ 143:Core/Src/main.c ****             {
+ 144:Core/Src/main.c ****                 ui_green_remaining_ms = 0U; // не в зелёной фазе
+ 407              		.loc 1 144 17 is_stmt 1 view .LVU131
+ 408              		.loc 1 144 39 is_stmt 0 view .LVU132
+ 409 012c 724B     		ldr	r3, .L68+24
+ 410 012e 0022     		movs	r2, #0
+ 411              	.LVL31:
+ 412              		.loc 1 144 39 view .LVU133
+ 413 0130 1A60     		str	r2, [r3]
+ 145:Core/Src/main.c ****             }
+ 146:Core/Src/main.c **** 
+ 147:Core/Src/main.c ****             switch (mode_num)
+ 414              		.loc 1 147 13 is_stmt 1 view .LVU134
+ 415              	.L31:
+ 148:Core/Src/main.c ****             {
+ 149:Core/Src/main.c ****             case 1U: /* Стандартный режим */
+ 150:Core/Src/main.c ****             {
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 11
+
+
+ 151:Core/Src/main.c ****                 if (phase == 0U)
+ 152:Core/Src/main.c ****                 {
+ 153:Core/Src/main.c ****                     set_leds(true, false, false);
+ 154:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= switch_ms)
+ 155:Core/Src/main.c ****                     {
+ 156:Core/Src/main.c ****                         ped_flag = 0U;
+ 157:Core/Src/main.c ****                         phase = 1U;
+ 158:Core/Src/main.c ****                         blink_steps = GREEN_BLINK_CYCLES * 2U;
+ 159:Core/Src/main.c ****                         blink_on = true;
+ 160:Core/Src/main.c ****                         last_blink_ms = now;
+ 161:Core/Src/main.c ****                     }
+ 162:Core/Src/main.c ****                 }
+ 163:Core/Src/main.c ****                 else if (phase == 1U)
+ 164:Core/Src/main.c ****                 {
+ 165:Core/Src/main.c ****                     set_leds(blink_on, false, false);
+ 166:Core/Src/main.c ****                     if ((now - last_blink_ms) >= BLINK_HALF_PERIOD_MS)
+ 167:Core/Src/main.c ****                     {
+ 168:Core/Src/main.c ****                         last_blink_ms = now;
+ 169:Core/Src/main.c ****                         blink_on = !blink_on;
+ 170:Core/Src/main.c ****                         if (blink_steps > 0U)
+ 171:Core/Src/main.c ****                         {
+ 172:Core/Src/main.c ****                             blink_steps--;
+ 173:Core/Src/main.c ****                         }
+ 174:Core/Src/main.c ****                         if (blink_steps == 0U)
+ 175:Core/Src/main.c ****                         {
+ 176:Core/Src/main.c ****                             set_leds(false, false, false);
+ 177:Core/Src/main.c ****                             phase = 2U;
+ 178:Core/Src/main.c ****                             cycle_start_ms = now;
+ 179:Core/Src/main.c ****                         }
+ 180:Core/Src/main.c ****                     }
+ 181:Core/Src/main.c ****                 }
+ 182:Core/Src/main.c ****                 else if (phase == 2U)
+ 183:Core/Src/main.c ****                 {
+ 184:Core/Src/main.c ****                     set_leds(false, true, false);
+ 185:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= yellow_ms)
+ 186:Core/Src/main.c ****                     {
+ 187:Core/Src/main.c ****                         phase = 3U;
+ 188:Core/Src/main.c ****                         cycle_start_ms = now;
+ 189:Core/Src/main.c ****                     }
+ 190:Core/Src/main.c ****                 }
+ 191:Core/Src/main.c ****                 else
+ 192:Core/Src/main.c ****                 {
+ 193:Core/Src/main.c ****                     set_leds(false, false, true);
+ 194:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= red_ms)
+ 195:Core/Src/main.c ****                     {
+ 196:Core/Src/main.c ****                         reset_cycle(now, &phase, &cycle_start_ms, &blink_steps, &blink_on, &last_bl
+ 197:Core/Src/main.c ****                     }
+ 198:Core/Src/main.c ****                 }
+ 199:Core/Src/main.c ****                 break;
+ 200:Core/Src/main.c ****             }
+ 201:Core/Src/main.c **** 
+ 202:Core/Src/main.c ****             case 2U: /* Адаптивный режим */
+ 203:Core/Src/main.c ****             {
+ 204:Core/Src/main.c ****                 if (phase == 0U)
+ 205:Core/Src/main.c ****                 {
+ 206:Core/Src/main.c ****                     set_leds(true, false, false);
+ 207:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= switch_ms)
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 12
+
+
+ 208:Core/Src/main.c ****                     {
+ 209:Core/Src/main.c ****                         ped_flag = 0U;
+ 210:Core/Src/main.c ****                         phase = 1U;
+ 211:Core/Src/main.c ****                         blink_steps = GREEN_BLINK_CYCLES * 2U;
+ 212:Core/Src/main.c ****                         blink_on = true;
+ 213:Core/Src/main.c ****                         last_blink_ms = now;
+ 214:Core/Src/main.c ****                     }
+ 215:Core/Src/main.c ****                 }
+ 216:Core/Src/main.c ****                 else if (phase == 1U)
+ 217:Core/Src/main.c ****                 {
+ 218:Core/Src/main.c ****                     set_leds(blink_on, false, false);
+ 219:Core/Src/main.c ****                     if ((now - last_blink_ms) >= BLINK_HALF_PERIOD_MS)
+ 220:Core/Src/main.c ****                     {
+ 221:Core/Src/main.c ****                         last_blink_ms = now;
+ 222:Core/Src/main.c ****                         blink_on = !blink_on;
+ 223:Core/Src/main.c ****                         if (blink_steps > 0U)
+ 224:Core/Src/main.c ****                         {
+ 225:Core/Src/main.c ****                             blink_steps--;
+ 226:Core/Src/main.c ****                         }
+ 227:Core/Src/main.c ****                         if (blink_steps == 0U)
+ 228:Core/Src/main.c ****                         {
+ 229:Core/Src/main.c ****                             set_leds(false, false, false);
+ 230:Core/Src/main.c ****                             phase = 2U;
+ 231:Core/Src/main.c ****                             cycle_start_ms = now;
+ 232:Core/Src/main.c ****                         }
+ 233:Core/Src/main.c ****                     }
+ 234:Core/Src/main.c ****                 }
+ 235:Core/Src/main.c ****                 else if (phase == 2U)
+ 236:Core/Src/main.c ****                 {
+ 237:Core/Src/main.c ****                     set_leds(false, true, false);
+ 238:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= yellow_ms)
+ 239:Core/Src/main.c ****                     {
+ 240:Core/Src/main.c ****                         phase = 3U;
+ 241:Core/Src/main.c ****                         cycle_start_ms = now;
+ 242:Core/Src/main.c ****                     }
+ 243:Core/Src/main.c ****                 }
+ 244:Core/Src/main.c ****                 else
+ 245:Core/Src/main.c ****                 {
+ 246:Core/Src/main.c ****                     set_leds(false, false, true);
+ 247:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= red_ms)
+ 248:Core/Src/main.c ****                     {
+ 249:Core/Src/main.c ****                         reset_cycle(now, &phase, &cycle_start_ms, &blink_steps, &blink_on, &last_bl
+ 250:Core/Src/main.c ****                     }
+ 251:Core/Src/main.c ****                 }
+ 252:Core/Src/main.c ****                 break;
+ 253:Core/Src/main.c ****             }
+ 254:Core/Src/main.c **** 
+ 255:Core/Src/main.c ****             case 3U: /* Ночной режим: мигает жёлтый */
+ 256:Core/Src/main.c ****             default:
+ 257:Core/Src/main.c ****             {
+ 258:Core/Src/main.c ****                 if ((now - cycle_start_ms) < night_period_ms)
+ 416              		.loc 1 258 17 view .LVU135
+ 417              		.loc 1 258 26 is_stmt 0 view .LVU136
+ 418 0132 069B     		ldr	r3, [sp, #24]
+ 419 0134 E31A     		subs	r3, r4, r3
+ 420              		.loc 1 258 20 view .LVU137
+ 421 0136 B3F57A7F 		cmp	r3, #1000
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 13
+
+
+ 422 013a 80F08381 		bcs	.L43
+ 259:Core/Src/main.c ****                 {
+ 260:Core/Src/main.c ****                     if ((now - last_blink_ms) >= BLINK_HALF_PERIOD_MS)
+ 423              		.loc 1 260 21 is_stmt 1 view .LVU138
+ 424              		.loc 1 260 30 is_stmt 0 view .LVU139
+ 425 013e 059B     		ldr	r3, [sp, #20]
+ 426 0140 E31A     		subs	r3, r4, r3
+ 427              		.loc 1 260 24 view .LVU140
+ 428 0142 B3F5FA7F 		cmp	r3, #500
+ 429 0146 06D3     		bcc	.L44
+ 261:Core/Src/main.c ****                     {
+ 262:Core/Src/main.c ****                         last_blink_ms = now;
+ 430              		.loc 1 262 25 is_stmt 1 view .LVU141
+ 431              		.loc 1 262 39 is_stmt 0 view .LVU142
+ 432 0148 0594     		str	r4, [sp, #20]
+ 263:Core/Src/main.c ****                         blink_on = !blink_on;
+ 433              		.loc 1 263 25 is_stmt 1 view .LVU143
+ 434 014a 9DF81C30 		ldrb	r3, [sp, #28]	@ zero_extendqisi2
+ 435 014e 83F00103 		eor	r3, r3, #1
+ 436              		.loc 1 263 34 is_stmt 0 view .LVU144
+ 437 0152 8DF81C30 		strb	r3, [sp, #28]
+ 438              	.L44:
+ 264:Core/Src/main.c ****                     }
+ 265:Core/Src/main.c ****                     set_leds(false, blink_on, false);
+ 439              		.loc 1 265 21 is_stmt 1 view .LVU145
+ 440 0156 0022     		movs	r2, #0
+ 441 0158 9DF81C10 		ldrb	r1, [sp, #28]	@ zero_extendqisi2
+ 442 015c 1046     		mov	r0, r2
+ 443 015e FFF7FEFF 		bl	set_leds
+ 444              	.LVL32:
+ 445              	.L35:
+ 266:Core/Src/main.c ****                 }
+ 267:Core/Src/main.c ****                 else
+ 268:Core/Src/main.c ****                 {
+ 269:Core/Src/main.c ****                     cycle_start_ms = now;
+ 270:Core/Src/main.c ****                 }
+ 271:Core/Src/main.c ****                 break;
+ 272:Core/Src/main.c ****             }
+ 273:Core/Src/main.c ****             }
+ 274:Core/Src/main.c **** 
+ 275:Core/Src/main.c ****             ui_traffic_mode   = mode_num;
+ 446              		.loc 1 275 13 view .LVU146
+ 447              		.loc 1 275 31 is_stmt 0 view .LVU147
+ 448 0162 664B     		ldr	r3, .L68+28
+ 449 0164 1D70     		strb	r5, [r3]
+ 276:Core/Src/main.c ****             ui_config_enabled = traffic.cfg_active ? 1U : 0U;
+ 450              		.loc 1 276 13 is_stmt 1 view .LVU148
+ 451              		.loc 1 276 40 is_stmt 0 view .LVU149
+ 452 0166 604B     		ldr	r3, .L68+8
+ 453 0168 9B78     		ldrb	r3, [r3, #2]	@ zero_extendqisi2
+ 454              		.loc 1 276 31 view .LVU150
+ 455 016a 002B     		cmp	r3, #0
+ 456 016c 00F06C81 		beq	.L56
+ 457              		.loc 1 276 31 discriminator 1 view .LVU151
+ 458 0170 0122     		movs	r2, #1
+ 459              	.L45:
+ 460              		.loc 1 276 31 discriminator 4 view .LVU152
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 14
+
+
+ 461 0172 634B     		ldr	r3, .L68+32
+ 462 0174 1A70     		strb	r2, [r3]
+ 463              	.LVL33:
+ 464              	.L13:
+ 465              		.loc 1 276 31 discriminator 4 view .LVU153
+ 466              	.LBE3:
+ 467              	.LBE2:
+  62:Core/Src/main.c ****     {
+ 468              		.loc 1 62 5 is_stmt 1 view .LVU154
+ 469              	.LBB8:
+  64:Core/Src/main.c **** 
+ 470              		.loc 1 64 9 view .LVU155
+  64:Core/Src/main.c **** 
+ 471              		.loc 1 64 18 is_stmt 0 view .LVU156
+ 472 0176 5A4B     		ldr	r3, .L68
+ 473 0178 1C68     		ldr	r4, [r3]
+ 474              	.LVL34:
+  67:Core/Src/main.c ****         if ((pc13_now != pc13_prev) && ((now - pc13_debounce_ms) >= DEBOUNCE_MS))
+ 475              		.loc 1 67 9 is_stmt 1 view .LVU157
+  67:Core/Src/main.c ****         if ((pc13_now != pc13_prev) && ((now - pc13_debounce_ms) >= DEBOUNCE_MS))
+ 476              		.loc 1 67 29 is_stmt 0 view .LVU158
+ 477 017a 624B     		ldr	r3, .L68+36
+ 478 017c 1B69     		ldr	r3, [r3, #16]
+  67:Core/Src/main.c ****         if ((pc13_now != pc13_prev) && ((now - pc13_debounce_ms) >= DEBOUNCE_MS))
+ 479              		.loc 1 67 17 view .LVU159
+ 480 017e 13F4005F 		tst	r3, #8192
+ 481 0182 3FF469AF 		beq	.L47
+  67:Core/Src/main.c ****         if ((pc13_now != pc13_prev) && ((now - pc13_debounce_ms) >= DEBOUNCE_MS))
+ 482              		.loc 1 67 17 discriminator 1 view .LVU160
+ 483 0186 0123     		movs	r3, #1
+ 484              	.L14:
+ 485              	.LVL35:
+  68:Core/Src/main.c ****         {
+ 486              		.loc 1 68 9 is_stmt 1 view .LVU161
+  68:Core/Src/main.c ****         {
+ 487              		.loc 1 68 12 is_stmt 0 view .LVU162
+ 488 0188 9E42     		cmp	r6, r3
+ 489 018a 07D0     		beq	.L15
+  68:Core/Src/main.c ****         {
+ 490              		.loc 1 68 46 discriminator 1 view .LVU163
+ 491 018c E21B     		subs	r2, r4, r7
+  68:Core/Src/main.c ****         {
+ 492              		.loc 1 68 37 discriminator 1 view .LVU164
+ 493 018e 312A     		cmp	r2, #49
+ 494 0190 04D9     		bls	.L15
+  70:Core/Src/main.c ****             pc13_prev = pc13_now;
+ 495              		.loc 1 70 13 is_stmt 1 view .LVU165
+ 496              	.LVL36:
+  71:Core/Src/main.c ****             if (pc13_now == 1U)
+ 497              		.loc 1 71 13 view .LVU166
+  72:Core/Src/main.c ****             {
+ 498              		.loc 1 72 13 view .LVU167
+  72:Core/Src/main.c ****             {
+ 499              		.loc 1 72 16 is_stmt 0 view .LVU168
+ 500 0192 002B     		cmp	r3, #0
+ 501 0194 7FF462AF 		bne	.L61
+  70:Core/Src/main.c ****             pc13_prev = pc13_now;
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 15
+
+
+ 502              		.loc 1 70 30 view .LVU169
+ 503 0198 2746     		mov	r7, r4
+  71:Core/Src/main.c ****             if (pc13_now == 1U)
+ 504              		.loc 1 71 23 view .LVU170
+ 505 019a 1E46     		mov	r6, r3
+ 506              	.LVL37:
+ 507              	.L15:
+  78:Core/Src/main.c ****         {
+ 508              		.loc 1 78 9 is_stmt 1 view .LVU171
+  78:Core/Src/main.c ****         {
+ 509              		.loc 1 78 20 is_stmt 0 view .LVU172
+ 510 019c 524B     		ldr	r3, .L68+8
+ 511              	.LVL38:
+  78:Core/Src/main.c ****         {
+ 512              		.loc 1 78 20 view .LVU173
+ 513 019e DB78     		ldrb	r3, [r3, #3]	@ zero_extendqisi2
+  78:Core/Src/main.c ****         {
+ 514              		.loc 1 78 12 view .LVU174
+ 515 01a0 002B     		cmp	r3, #0
+ 516 01a2 3FF465AF 		beq	.L16
+  80:Core/Src/main.c ****             reset_cycle(now, &phase, &cycle_start_ms, &blink_steps, &blink_on, &last_blink_ms, &ped
+ 517              		.loc 1 80 13 is_stmt 1 view .LVU175
+ 518 01a6 0022     		movs	r2, #0
+ 519 01a8 1146     		mov	r1, r2
+ 520 01aa 1046     		mov	r0, r2
+ 521 01ac FFF7FEFF 		bl	set_leds
+ 522              	.LVL39:
+  81:Core/Src/main.c ****             ui_traffic_mode       = mode_num;
+ 523              		.loc 1 81 13 view .LVU176
+ 524 01b0 0DF11E03 		add	r3, sp, #30
+ 525 01b4 0293     		str	r3, [sp, #8]
+ 526 01b6 05AB     		add	r3, sp, #20
+ 527 01b8 0193     		str	r3, [sp, #4]
+ 528 01ba 07AB     		add	r3, sp, #28
+ 529 01bc 0093     		str	r3, [sp]
+ 530 01be 0DF11D03 		add	r3, sp, #29
+ 531 01c2 06AA     		add	r2, sp, #24
+ 532 01c4 0DF11F01 		add	r1, sp, #31
+ 533 01c8 2046     		mov	r0, r4
+ 534 01ca FFF7FEFF 		bl	reset_cycle
+ 535              	.LVL40:
+  82:Core/Src/main.c ****             ui_config_enabled     = traffic.cfg_active ? 1U : 0U;
+ 536              		.loc 1 82 13 view .LVU177
+  82:Core/Src/main.c ****             ui_config_enabled     = traffic.cfg_active ? 1U : 0U;
+ 537              		.loc 1 82 35 is_stmt 0 view .LVU178
+ 538 01ce 4B4B     		ldr	r3, .L68+28
+ 539 01d0 1D70     		strb	r5, [r3]
+  83:Core/Src/main.c ****             ui_green_remaining_ms = 0U; // светофор отключён — зелёного �
+ 540              		.loc 1 83 13 is_stmt 1 view .LVU179
+  83:Core/Src/main.c ****             ui_green_remaining_ms = 0U; // светофор отключён — зелёного �
+ 541              		.loc 1 83 44 is_stmt 0 view .LVU180
+ 542 01d2 454B     		ldr	r3, .L68+8
+ 543 01d4 9B78     		ldrb	r3, [r3, #2]	@ zero_extendqisi2
+  83:Core/Src/main.c ****             ui_green_remaining_ms = 0U; // светофор отключён — зелёного �
+ 544              		.loc 1 83 35 view .LVU181
+ 545 01d6 002B     		cmp	r3, #0
+ 546 01d8 3FF448AF 		beq	.L49
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 16
+
+
+  83:Core/Src/main.c ****             ui_green_remaining_ms = 0U; // светофор отключён — зелёного �
+ 547              		.loc 1 83 35 discriminator 1 view .LVU182
+ 548 01dc 0122     		movs	r2, #1
+ 549              	.L17:
+  83:Core/Src/main.c ****             ui_green_remaining_ms = 0U; // светофор отключён — зелёного �
+ 550              		.loc 1 83 35 discriminator 4 view .LVU183
+ 551 01de 484B     		ldr	r3, .L68+32
+ 552 01e0 1A70     		strb	r2, [r3]
+  84:Core/Src/main.c ****         }
+ 553              		.loc 1 84 13 is_stmt 1 view .LVU184
+  84:Core/Src/main.c ****         }
+ 554              		.loc 1 84 35 is_stmt 0 view .LVU185
+ 555 01e2 454B     		ldr	r3, .L68+24
+ 556 01e4 0022     		movs	r2, #0
+ 557 01e6 1A60     		str	r2, [r3]
+ 558 01e8 C5E7     		b	.L13
+ 559              	.L50:
+ 560              	.LBB7:
+  89:Core/Src/main.c ****             if ((d6_now != d6_prev) && ((now - d6_debounce_ms) >= DEBOUNCE_MS))
+ 561              		.loc 1 89 21 discriminator 2 view .LVU186
+ 562 01ea 4FF0000B 		mov	fp, #0
+ 563 01ee 47E7     		b	.L19
+ 564              	.LVL41:
+ 565              	.L52:
+  96:Core/Src/main.c ****                     reset_cycle(now, &phase, &cycle_start_ms, &blink_steps, &blink_on, &last_blink_
+ 566              		.loc 1 96 30 discriminator 2 view .LVU187
+ 567 01f0 0125     		movs	r5, #1
+ 568              	.LVL42:
+  96:Core/Src/main.c ****                     reset_cycle(now, &phase, &cycle_start_ms, &blink_steps, &blink_on, &last_blink_
+ 569              		.loc 1 96 30 discriminator 2 view .LVU188
+ 570 01f2 54E7     		b	.L21
+ 571              	.LVL43:
+ 572              	.L51:
+  92:Core/Src/main.c ****                 d6_prev = d6_now;
+ 573              		.loc 1 92 32 view .LVU189
+ 574 01f4 A246     		mov	r10, r4
+  93:Core/Src/main.c ****                 if (d6_now == 0U)
+ 575              		.loc 1 93 25 view .LVU190
+ 576 01f6 D946     		mov	r9, fp
+ 577 01f8 62E7     		b	.L20
+ 578              	.LVL44:
+ 579              	.L58:
+ 580              	.LBB4:
+ 112:Core/Src/main.c ****                 uint32_t raw_mapped_ms  = Process_ADC_Time(adc_raw_value, min_allowed_ms, 15000U);
+ 581              		.loc 1 112 17 is_stmt 1 view .LVU191
+ 113:Core/Src/main.c ****                 adaptive_green_ms = (raw_mapped_ms >= min_allowed_ms) ? raw_mapped_ms : min_allowed
+ 582              		.loc 1 113 17 view .LVU192
+ 113:Core/Src/main.c ****                 adaptive_green_ms = (raw_mapped_ms >= min_allowed_ms) ? raw_mapped_ms : min_allowed
+ 583              		.loc 1 113 43 is_stmt 0 view .LVU193
+ 584 01fa 43F69822 		movw	r2, #15000
+ 585 01fe 40F6B831 		movw	r1, #3000
+ 586 0202 FFF7FEFF 		bl	Process_ADC_Time
+ 587              	.LVL45:
+ 114:Core/Src/main.c ****             }
+ 588              		.loc 1 114 17 is_stmt 1 view .LVU194
+ 114:Core/Src/main.c ****             }
+ 589              		.loc 1 114 35 is_stmt 0 view .LVU195
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 17
+
+
+ 590 0206 40F6B833 		movw	r3, #3000
+ 591 020a 9842     		cmp	r0, r3
+ 592 020c 38BF     		it	cc
+ 593 020e 1846     		movcc	r0, r3
+ 594              	.LVL46:
+ 114:Core/Src/main.c ****             }
+ 595              		.loc 1 114 35 view .LVU196
+ 596 0210 8046     		mov	r8, r0
+ 597              	.LVL47:
+ 114:Core/Src/main.c ****             }
+ 598              		.loc 1 114 35 view .LVU197
+ 599 0212 6AE7     		b	.L23
+ 600              	.LVL48:
+ 601              	.L59:
+ 114:Core/Src/main.c ****             }
+ 602              		.loc 1 114 35 view .LVU198
+ 603              	.LBE4:
+ 131:Core/Src/main.c ****             uint32_t ped_cut_ms    = (uint32_t)ped_flag * PED_REDUCE_MS;
+ 604              		.loc 1 131 38 discriminator 1 view .LVU199
+ 605 0214 40F6B83B 		movw	fp, #3000
+ 606              	.LVL49:
+ 131:Core/Src/main.c ****             uint32_t ped_cut_ms    = (uint32_t)ped_flag * PED_REDUCE_MS;
+ 607              		.loc 1 131 38 discriminator 1 view .LVU200
+ 608 0218 C345     		cmp	fp, r8
+ 609 021a 38BF     		it	cc
+ 610 021c C346     		movcc	fp, r8
+ 611 021e 75E7     		b	.L25
+ 612              	.LVL50:
+ 613              	.L54:
+ 135:Core/Src/main.c **** 
+ 614              		.loc 1 135 38 discriminator 2 view .LVU201
+ 615 0220 40F6B83B 		movw	fp, #3000
+ 616              	.LVL51:
+ 135:Core/Src/main.c **** 
+ 617              		.loc 1 135 38 discriminator 2 view .LVU202
+ 618 0224 7EE7     		b	.L26
+ 619              	.LVL52:
+ 620              	.L60:
+ 137:Core/Src/main.c ****             {
+ 621              		.loc 1 137 66 discriminator 1 view .LVU203
+ 622 0226 9DF81F30 		ldrb	r3, [sp, #31]	@ zero_extendqisi2
+ 137:Core/Src/main.c ****             {
+ 623              		.loc 1 137 56 discriminator 1 view .LVU204
+ 624 022a 9BBB     		cbnz	r3, .L28
+ 625              	.LBB5:
+ 139:Core/Src/main.c ****                 ui_green_remaining_ms = (elapsed < switch_ms) ? (switch_ms - elapsed) : 0U;
+ 626              		.loc 1 139 17 is_stmt 1 view .LVU205
+ 139:Core/Src/main.c ****                 ui_green_remaining_ms = (elapsed < switch_ms) ? (switch_ms - elapsed) : 0U;
+ 627              		.loc 1 139 40 is_stmt 0 view .LVU206
+ 628 022c 069A     		ldr	r2, [sp, #24]
+ 629              	.LVL53:
+ 139:Core/Src/main.c ****                 ui_green_remaining_ms = (elapsed < switch_ms) ? (switch_ms - elapsed) : 0U;
+ 630              		.loc 1 139 26 view .LVU207
+ 631 022e A11A     		subs	r1, r4, r2
+ 632              	.LVL54:
+ 140:Core/Src/main.c ****             }
+ 633              		.loc 1 140 17 is_stmt 1 view .LVU208
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 18
+
+
+ 140:Core/Src/main.c ****             }
+ 634              		.loc 1 140 87 is_stmt 0 view .LVU209
+ 635 0230 8B45     		cmp	fp, r1
+ 636 0232 2DD9     		bls	.L55
+ 140:Core/Src/main.c ****             }
+ 637              		.loc 1 140 87 discriminator 1 view .LVU210
+ 638 0234 121B     		subs	r2, r2, r4
+ 639 0236 5A44     		add	r2, r2, fp
+ 640              	.L29:
+ 140:Core/Src/main.c ****             }
+ 641              		.loc 1 140 39 discriminator 4 view .LVU211
+ 642 0238 2F49     		ldr	r1, .L68+24
+ 643              	.LVL55:
+ 140:Core/Src/main.c ****             }
+ 644              		.loc 1 140 39 discriminator 4 view .LVU212
+ 645 023a 0A60     		str	r2, [r1]
+ 646              	.LVL56:
+ 647              	.L30:
+ 140:Core/Src/main.c ****             }
+ 648              		.loc 1 140 39 discriminator 4 view .LVU213
+ 649              	.LBE5:
+ 147:Core/Src/main.c ****             {
+ 650              		.loc 1 147 13 is_stmt 1 view .LVU214
+ 651 023c 012D     		cmp	r5, #1
+ 652 023e 2DD0     		beq	.L32
+ 653 0240 022D     		cmp	r5, #2
+ 654 0242 7FF476AF 		bne	.L31
+ 204:Core/Src/main.c ****                 {
+ 655              		.loc 1 204 17 view .LVU215
+ 204:Core/Src/main.c ****                 {
+ 656              		.loc 1 204 20 is_stmt 0 view .LVU216
+ 657 0246 002B     		cmp	r3, #0
+ 658 0248 00F0AD80 		beq	.L62
+ 216:Core/Src/main.c ****                 {
+ 659              		.loc 1 216 22 is_stmt 1 view .LVU217
+ 216:Core/Src/main.c ****                 {
+ 660              		.loc 1 216 25 is_stmt 0 view .LVU218
+ 661 024c 012B     		cmp	r3, #1
+ 662 024e 00F0C180 		beq	.L63
+ 235:Core/Src/main.c ****                 {
+ 663              		.loc 1 235 22 is_stmt 1 view .LVU219
+ 235:Core/Src/main.c ****                 {
+ 664              		.loc 1 235 25 is_stmt 0 view .LVU220
+ 665 0252 022B     		cmp	r3, #2
+ 666 0254 00F0E680 		beq	.L64
+ 246:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= red_ms)
+ 667              		.loc 1 246 21 is_stmt 1 view .LVU221
+ 668 0258 0122     		movs	r2, #1
+ 669 025a 0021     		movs	r1, #0
+ 670 025c 0846     		mov	r0, r1
+ 671 025e FFF7FEFF 		bl	set_leds
+ 672              	.LVL57:
+ 247:Core/Src/main.c ****                     {
+ 673              		.loc 1 247 21 view .LVU222
+ 247:Core/Src/main.c ****                     {
+ 674              		.loc 1 247 30 is_stmt 0 view .LVU223
+ 675 0262 069B     		ldr	r3, [sp, #24]
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 19
+
+
+ 676 0264 E31A     		subs	r3, r4, r3
+ 247:Core/Src/main.c ****                     {
+ 677              		.loc 1 247 24 view .LVU224
+ 678 0266 41F28732 		movw	r2, #4999
+ 679 026a 9342     		cmp	r3, r2
+ 680 026c 7FF679AF 		bls	.L35
+ 249:Core/Src/main.c ****                     }
+ 681              		.loc 1 249 25 is_stmt 1 view .LVU225
+ 682 0270 0DF11E03 		add	r3, sp, #30
+ 683 0274 0293     		str	r3, [sp, #8]
+ 684 0276 05AB     		add	r3, sp, #20
+ 685 0278 0193     		str	r3, [sp, #4]
+ 686 027a 07AB     		add	r3, sp, #28
+ 687 027c 0093     		str	r3, [sp]
+ 688 027e 0DF11D03 		add	r3, sp, #29
+ 689 0282 06AA     		add	r2, sp, #24
+ 690 0284 0DF11F01 		add	r1, sp, #31
+ 691 0288 2046     		mov	r0, r4
+ 692 028a FFF7FEFF 		bl	reset_cycle
+ 693              	.LVL58:
+ 694 028e 68E7     		b	.L35
+ 695              	.LVL59:
+ 696              	.L55:
+ 697              	.LBB6:
+ 140:Core/Src/main.c ****             }
+ 698              		.loc 1 140 87 is_stmt 0 discriminator 2 view .LVU226
+ 699 0290 0022     		movs	r2, #0
+ 700 0292 D1E7     		b	.L29
+ 701              	.LVL60:
+ 702              	.L28:
+ 140:Core/Src/main.c ****             }
+ 703              		.loc 1 140 87 discriminator 2 view .LVU227
+ 704              	.LBE6:
+ 144:Core/Src/main.c ****             }
+ 705              		.loc 1 144 17 is_stmt 1 view .LVU228
+ 144:Core/Src/main.c ****             }
+ 706              		.loc 1 144 39 is_stmt 0 view .LVU229
+ 707 0294 184A     		ldr	r2, .L68+24
+ 708 0296 0021     		movs	r1, #0
+ 709 0298 1160     		str	r1, [r2]
+ 710 029a CFE7     		b	.L30
+ 711              	.L32:
+ 151:Core/Src/main.c ****                 {
+ 712              		.loc 1 151 17 is_stmt 1 view .LVU230
+ 151:Core/Src/main.c ****                 {
+ 713              		.loc 1 151 20 is_stmt 0 view .LVU231
+ 714 029c A3B3     		cbz	r3, .L65
+ 163:Core/Src/main.c ****                 {
+ 715              		.loc 1 163 22 is_stmt 1 view .LVU232
+ 163:Core/Src/main.c ****                 {
+ 716              		.loc 1 163 25 is_stmt 0 view .LVU233
+ 717 029e 012B     		cmp	r3, #1
+ 718 02a0 49D0     		beq	.L66
+ 182:Core/Src/main.c ****                 {
+ 719              		.loc 1 182 22 is_stmt 1 view .LVU234
+ 182:Core/Src/main.c ****                 {
+ 720              		.loc 1 182 25 is_stmt 0 view .LVU235
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 20
+
+
+ 721 02a2 022B     		cmp	r3, #2
+ 722 02a4 6FD0     		beq	.L67
+ 193:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= red_ms)
+ 723              		.loc 1 193 21 is_stmt 1 view .LVU236
+ 724 02a6 0122     		movs	r2, #1
+ 725 02a8 0021     		movs	r1, #0
+ 726 02aa 0846     		mov	r0, r1
+ 727 02ac FFF7FEFF 		bl	set_leds
+ 728              	.LVL61:
+ 194:Core/Src/main.c ****                     {
+ 729              		.loc 1 194 21 view .LVU237
+ 194:Core/Src/main.c ****                     {
+ 730              		.loc 1 194 30 is_stmt 0 view .LVU238
+ 731 02b0 069B     		ldr	r3, [sp, #24]
+ 732 02b2 E31A     		subs	r3, r4, r3
+ 194:Core/Src/main.c ****                     {
+ 733              		.loc 1 194 24 view .LVU239
+ 734 02b4 41F28732 		movw	r2, #4999
+ 735 02b8 9342     		cmp	r3, r2
+ 736 02ba 7FF652AF 		bls	.L35
+ 196:Core/Src/main.c ****                     }
+ 737              		.loc 1 196 25 is_stmt 1 view .LVU240
+ 738 02be 0DF11E03 		add	r3, sp, #30
+ 739 02c2 0293     		str	r3, [sp, #8]
+ 740 02c4 05AB     		add	r3, sp, #20
+ 741 02c6 0193     		str	r3, [sp, #4]
+ 742 02c8 07AB     		add	r3, sp, #28
+ 743 02ca 0093     		str	r3, [sp]
+ 744 02cc 0DF11D03 		add	r3, sp, #29
+ 745 02d0 06AA     		add	r2, sp, #24
+ 746 02d2 0DF11F01 		add	r1, sp, #31
+ 747 02d6 2046     		mov	r0, r4
+ 748 02d8 FFF7FEFF 		bl	reset_cycle
+ 749              	.LVL62:
+ 750 02dc 41E7     		b	.L35
+ 751              	.L69:
+ 752 02de 00BF     		.align	2
+ 753              	.L68:
+ 754 02e0 00000000 		.word	system_time_ms
+ 755 02e4 00100240 		.word	1073876992
+ 756 02e8 00000000 		.word	traffic
+ 757 02ec 00000000 		.word	btn1_cfg_toggle_req
+ 758 02f0 00000000 		.word	adc_raw_value
+ 759 02f4 00000000 		.word	btn2_ped_req
+ 760 02f8 00000000 		.word	ui_green_remaining_ms
+ 761 02fc 00000000 		.word	ui_traffic_mode
+ 762 0300 00000000 		.word	ui_config_enabled
+ 763 0304 00080240 		.word	1073874944
+ 764              	.LVL63:
+ 765              	.L65:
+ 153:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= switch_ms)
+ 766              		.loc 1 153 21 view .LVU241
+ 767 0308 0022     		movs	r2, #0
+ 768 030a 1146     		mov	r1, r2
+ 769 030c 0120     		movs	r0, #1
+ 770 030e FFF7FEFF 		bl	set_leds
+ 771              	.LVL64:
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 21
+
+
+ 154:Core/Src/main.c ****                     {
+ 772              		.loc 1 154 21 view .LVU242
+ 154:Core/Src/main.c ****                     {
+ 773              		.loc 1 154 30 is_stmt 0 view .LVU243
+ 774 0312 069B     		ldr	r3, [sp, #24]
+ 775 0314 E31A     		subs	r3, r4, r3
+ 154:Core/Src/main.c ****                     {
+ 776              		.loc 1 154 24 view .LVU244
+ 777 0316 5B45     		cmp	r3, fp
+ 778 0318 FFF423AF 		bcc	.L35
+ 156:Core/Src/main.c ****                         phase = 1U;
+ 779              		.loc 1 156 25 is_stmt 1 view .LVU245
+ 156:Core/Src/main.c ****                         phase = 1U;
+ 780              		.loc 1 156 34 is_stmt 0 view .LVU246
+ 781 031c 0023     		movs	r3, #0
+ 782 031e 8DF81E30 		strb	r3, [sp, #30]
+ 157:Core/Src/main.c ****                         blink_steps = GREEN_BLINK_CYCLES * 2U;
+ 783              		.loc 1 157 25 is_stmt 1 view .LVU247
+ 157:Core/Src/main.c ****                         blink_steps = GREEN_BLINK_CYCLES * 2U;
+ 784              		.loc 1 157 31 is_stmt 0 view .LVU248
+ 785 0322 0123     		movs	r3, #1
+ 786 0324 8DF81F30 		strb	r3, [sp, #31]
+ 158:Core/Src/main.c ****                         blink_on = true;
+ 787              		.loc 1 158 25 is_stmt 1 view .LVU249
+ 158:Core/Src/main.c ****                         blink_on = true;
+ 788              		.loc 1 158 37 is_stmt 0 view .LVU250
+ 789 0328 0622     		movs	r2, #6
+ 790 032a 8DF81D20 		strb	r2, [sp, #29]
+ 159:Core/Src/main.c ****                         last_blink_ms = now;
+ 791              		.loc 1 159 25 is_stmt 1 view .LVU251
+ 159:Core/Src/main.c ****                         last_blink_ms = now;
+ 792              		.loc 1 159 34 is_stmt 0 view .LVU252
+ 793 032e 8DF81C30 		strb	r3, [sp, #28]
+ 160:Core/Src/main.c ****                     }
+ 794              		.loc 1 160 25 is_stmt 1 view .LVU253
+ 160:Core/Src/main.c ****                     }
+ 795              		.loc 1 160 39 is_stmt 0 view .LVU254
+ 796 0332 0594     		str	r4, [sp, #20]
+ 797 0334 15E7     		b	.L35
+ 798              	.LVL65:
+ 799              	.L66:
+ 165:Core/Src/main.c ****                     if ((now - last_blink_ms) >= BLINK_HALF_PERIOD_MS)
+ 800              		.loc 1 165 21 is_stmt 1 view .LVU255
+ 801 0336 0022     		movs	r2, #0
+ 802 0338 1146     		mov	r1, r2
+ 803 033a 9DF81C00 		ldrb	r0, [sp, #28]	@ zero_extendqisi2
+ 804 033e FFF7FEFF 		bl	set_leds
+ 805              	.LVL66:
+ 166:Core/Src/main.c ****                     {
+ 806              		.loc 1 166 21 view .LVU256
+ 166:Core/Src/main.c ****                     {
+ 807              		.loc 1 166 30 is_stmt 0 view .LVU257
+ 808 0342 059B     		ldr	r3, [sp, #20]
+ 809 0344 E31A     		subs	r3, r4, r3
+ 166:Core/Src/main.c ****                     {
+ 810              		.loc 1 166 24 view .LVU258
+ 811 0346 B3F5FA7F 		cmp	r3, #500
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 22
+
+
+ 812 034a FFF40AAF 		bcc	.L35
+ 168:Core/Src/main.c ****                         blink_on = !blink_on;
+ 813              		.loc 1 168 25 is_stmt 1 view .LVU259
+ 168:Core/Src/main.c ****                         blink_on = !blink_on;
+ 814              		.loc 1 168 39 is_stmt 0 view .LVU260
+ 815 034e 0594     		str	r4, [sp, #20]
+ 169:Core/Src/main.c ****                         if (blink_steps > 0U)
+ 816              		.loc 1 169 25 is_stmt 1 view .LVU261
+ 817 0350 9DF81C30 		ldrb	r3, [sp, #28]	@ zero_extendqisi2
+ 818 0354 83F00103 		eor	r3, r3, #1
+ 169:Core/Src/main.c ****                         if (blink_steps > 0U)
+ 819              		.loc 1 169 34 is_stmt 0 view .LVU262
+ 820 0358 8DF81C30 		strb	r3, [sp, #28]
+ 170:Core/Src/main.c ****                         {
+ 821              		.loc 1 170 25 is_stmt 1 view .LVU263
+ 170:Core/Src/main.c ****                         {
+ 822              		.loc 1 170 41 is_stmt 0 view .LVU264
+ 823 035c 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
+ 170:Core/Src/main.c ****                         {
+ 824              		.loc 1 170 28 view .LVU265
+ 825 0360 13B1     		cbz	r3, .L37
+ 172:Core/Src/main.c ****                         }
+ 826              		.loc 1 172 29 is_stmt 1 view .LVU266
+ 172:Core/Src/main.c ****                         }
+ 827              		.loc 1 172 40 is_stmt 0 view .LVU267
+ 828 0362 013B     		subs	r3, r3, #1
+ 829 0364 8DF81D30 		strb	r3, [sp, #29]
+ 830              	.L37:
+ 174:Core/Src/main.c ****                         {
+ 831              		.loc 1 174 25 is_stmt 1 view .LVU268
+ 174:Core/Src/main.c ****                         {
+ 832              		.loc 1 174 41 is_stmt 0 view .LVU269
+ 833 0368 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
+ 174:Core/Src/main.c ****                         {
+ 834              		.loc 1 174 28 view .LVU270
+ 835 036c 002B     		cmp	r3, #0
+ 836 036e 7FF4F8AE 		bne	.L35
+ 176:Core/Src/main.c ****                             phase = 2U;
+ 837              		.loc 1 176 29 is_stmt 1 view .LVU271
+ 838 0372 0022     		movs	r2, #0
+ 839 0374 1146     		mov	r1, r2
+ 840 0376 1046     		mov	r0, r2
+ 841 0378 FFF7FEFF 		bl	set_leds
+ 842              	.LVL67:
+ 177:Core/Src/main.c ****                             cycle_start_ms = now;
+ 843              		.loc 1 177 29 view .LVU272
+ 177:Core/Src/main.c ****                             cycle_start_ms = now;
+ 844              		.loc 1 177 35 is_stmt 0 view .LVU273
+ 845 037c 0223     		movs	r3, #2
+ 846 037e 8DF81F30 		strb	r3, [sp, #31]
+ 178:Core/Src/main.c ****                         }
+ 847              		.loc 1 178 29 is_stmt 1 view .LVU274
+ 178:Core/Src/main.c ****                         }
+ 848              		.loc 1 178 44 is_stmt 0 view .LVU275
+ 849 0382 0694     		str	r4, [sp, #24]
+ 850 0384 EDE6     		b	.L35
+ 851              	.LVL68:
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 23
+
+
+ 852              	.L67:
+ 184:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= yellow_ms)
+ 853              		.loc 1 184 21 is_stmt 1 view .LVU276
+ 854 0386 0022     		movs	r2, #0
+ 855 0388 0121     		movs	r1, #1
+ 856 038a 1046     		mov	r0, r2
+ 857 038c FFF7FEFF 		bl	set_leds
+ 858              	.LVL69:
+ 185:Core/Src/main.c ****                     {
+ 859              		.loc 1 185 21 view .LVU277
+ 185:Core/Src/main.c ****                     {
+ 860              		.loc 1 185 30 is_stmt 0 view .LVU278
+ 861 0390 069B     		ldr	r3, [sp, #24]
+ 862 0392 E31A     		subs	r3, r4, r3
+ 185:Core/Src/main.c ****                     {
+ 863              		.loc 1 185 24 view .LVU279
+ 864 0394 B3F5FA6F 		cmp	r3, #2000
+ 865 0398 FFF4E3AE 		bcc	.L35
+ 187:Core/Src/main.c ****                         cycle_start_ms = now;
+ 866              		.loc 1 187 25 is_stmt 1 view .LVU280
+ 187:Core/Src/main.c ****                         cycle_start_ms = now;
+ 867              		.loc 1 187 31 is_stmt 0 view .LVU281
+ 868 039c 0323     		movs	r3, #3
+ 869 039e 8DF81F30 		strb	r3, [sp, #31]
+ 188:Core/Src/main.c ****                     }
+ 870              		.loc 1 188 25 is_stmt 1 view .LVU282
+ 188:Core/Src/main.c ****                     }
+ 871              		.loc 1 188 40 is_stmt 0 view .LVU283
+ 872 03a2 0694     		str	r4, [sp, #24]
+ 873 03a4 DDE6     		b	.L35
+ 874              	.LVL70:
+ 875              	.L62:
+ 206:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= switch_ms)
+ 876              		.loc 1 206 21 is_stmt 1 view .LVU284
+ 877 03a6 0022     		movs	r2, #0
+ 878 03a8 1146     		mov	r1, r2
+ 879 03aa 0120     		movs	r0, #1
+ 880 03ac FFF7FEFF 		bl	set_leds
+ 881              	.LVL71:
+ 207:Core/Src/main.c ****                     {
+ 882              		.loc 1 207 21 view .LVU285
+ 207:Core/Src/main.c ****                     {
+ 883              		.loc 1 207 30 is_stmt 0 view .LVU286
+ 884 03b0 069B     		ldr	r3, [sp, #24]
+ 885 03b2 E31A     		subs	r3, r4, r3
+ 207:Core/Src/main.c ****                     {
+ 886              		.loc 1 207 24 view .LVU287
+ 887 03b4 5B45     		cmp	r3, fp
+ 888 03b6 FFF4D4AE 		bcc	.L35
+ 209:Core/Src/main.c ****                         phase = 1U;
+ 889              		.loc 1 209 25 is_stmt 1 view .LVU288
+ 209:Core/Src/main.c ****                         phase = 1U;
+ 890              		.loc 1 209 34 is_stmt 0 view .LVU289
+ 891 03ba 0023     		movs	r3, #0
+ 892 03bc 8DF81E30 		strb	r3, [sp, #30]
+ 210:Core/Src/main.c ****                         blink_steps = GREEN_BLINK_CYCLES * 2U;
+ 893              		.loc 1 210 25 is_stmt 1 view .LVU290
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 24
+
+
+ 210:Core/Src/main.c ****                         blink_steps = GREEN_BLINK_CYCLES * 2U;
+ 894              		.loc 1 210 31 is_stmt 0 view .LVU291
+ 895 03c0 0123     		movs	r3, #1
+ 896 03c2 8DF81F30 		strb	r3, [sp, #31]
+ 211:Core/Src/main.c ****                         blink_on = true;
+ 897              		.loc 1 211 25 is_stmt 1 view .LVU292
+ 211:Core/Src/main.c ****                         blink_on = true;
+ 898              		.loc 1 211 37 is_stmt 0 view .LVU293
+ 899 03c6 0622     		movs	r2, #6
+ 900 03c8 8DF81D20 		strb	r2, [sp, #29]
+ 212:Core/Src/main.c ****                         last_blink_ms = now;
+ 901              		.loc 1 212 25 is_stmt 1 view .LVU294
+ 212:Core/Src/main.c ****                         last_blink_ms = now;
+ 902              		.loc 1 212 34 is_stmt 0 view .LVU295
+ 903 03cc 8DF81C30 		strb	r3, [sp, #28]
+ 213:Core/Src/main.c ****                     }
+ 904              		.loc 1 213 25 is_stmt 1 view .LVU296
+ 213:Core/Src/main.c ****                     }
+ 905              		.loc 1 213 39 is_stmt 0 view .LVU297
+ 906 03d0 0594     		str	r4, [sp, #20]
+ 907 03d2 C6E6     		b	.L35
+ 908              	.LVL72:
+ 909              	.L63:
+ 218:Core/Src/main.c ****                     if ((now - last_blink_ms) >= BLINK_HALF_PERIOD_MS)
+ 910              		.loc 1 218 21 is_stmt 1 view .LVU298
+ 911 03d4 0022     		movs	r2, #0
+ 912 03d6 1146     		mov	r1, r2
+ 913 03d8 9DF81C00 		ldrb	r0, [sp, #28]	@ zero_extendqisi2
+ 914 03dc FFF7FEFF 		bl	set_leds
+ 915              	.LVL73:
+ 219:Core/Src/main.c ****                     {
+ 916              		.loc 1 219 21 view .LVU299
+ 219:Core/Src/main.c ****                     {
+ 917              		.loc 1 219 30 is_stmt 0 view .LVU300
+ 918 03e0 059B     		ldr	r3, [sp, #20]
+ 919 03e2 E31A     		subs	r3, r4, r3
+ 219:Core/Src/main.c ****                     {
+ 920              		.loc 1 219 24 view .LVU301
+ 921 03e4 B3F5FA7F 		cmp	r3, #500
+ 922 03e8 FFF4BBAE 		bcc	.L35
+ 221:Core/Src/main.c ****                         blink_on = !blink_on;
+ 923              		.loc 1 221 25 is_stmt 1 view .LVU302
+ 221:Core/Src/main.c ****                         blink_on = !blink_on;
+ 924              		.loc 1 221 39 is_stmt 0 view .LVU303
+ 925 03ec 0594     		str	r4, [sp, #20]
+ 222:Core/Src/main.c ****                         if (blink_steps > 0U)
+ 926              		.loc 1 222 25 is_stmt 1 view .LVU304
+ 927 03ee 9DF81C30 		ldrb	r3, [sp, #28]	@ zero_extendqisi2
+ 928 03f2 83F00103 		eor	r3, r3, #1
+ 222:Core/Src/main.c ****                         if (blink_steps > 0U)
+ 929              		.loc 1 222 34 is_stmt 0 view .LVU305
+ 930 03f6 8DF81C30 		strb	r3, [sp, #28]
+ 223:Core/Src/main.c ****                         {
+ 931              		.loc 1 223 25 is_stmt 1 view .LVU306
+ 223:Core/Src/main.c ****                         {
+ 932              		.loc 1 223 41 is_stmt 0 view .LVU307
+ 933 03fa 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 25
+
+
+ 223:Core/Src/main.c ****                         {
+ 934              		.loc 1 223 28 view .LVU308
+ 935 03fe 13B1     		cbz	r3, .L41
+ 225:Core/Src/main.c ****                         }
+ 936              		.loc 1 225 29 is_stmt 1 view .LVU309
+ 225:Core/Src/main.c ****                         }
+ 937              		.loc 1 225 40 is_stmt 0 view .LVU310
+ 938 0400 013B     		subs	r3, r3, #1
+ 939 0402 8DF81D30 		strb	r3, [sp, #29]
+ 940              	.L41:
+ 227:Core/Src/main.c ****                         {
+ 941              		.loc 1 227 25 is_stmt 1 view .LVU311
+ 227:Core/Src/main.c ****                         {
+ 942              		.loc 1 227 41 is_stmt 0 view .LVU312
+ 943 0406 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
+ 227:Core/Src/main.c ****                         {
+ 944              		.loc 1 227 28 view .LVU313
+ 945 040a 002B     		cmp	r3, #0
+ 946 040c 7FF4A9AE 		bne	.L35
+ 229:Core/Src/main.c ****                             phase = 2U;
+ 947              		.loc 1 229 29 is_stmt 1 view .LVU314
+ 948 0410 0022     		movs	r2, #0
+ 949 0412 1146     		mov	r1, r2
+ 950 0414 1046     		mov	r0, r2
+ 951 0416 FFF7FEFF 		bl	set_leds
+ 952              	.LVL74:
+ 230:Core/Src/main.c ****                             cycle_start_ms = now;
+ 953              		.loc 1 230 29 view .LVU315
+ 230:Core/Src/main.c ****                             cycle_start_ms = now;
+ 954              		.loc 1 230 35 is_stmt 0 view .LVU316
+ 955 041a 0223     		movs	r3, #2
+ 956 041c 8DF81F30 		strb	r3, [sp, #31]
+ 231:Core/Src/main.c ****                         }
+ 957              		.loc 1 231 29 is_stmt 1 view .LVU317
+ 231:Core/Src/main.c ****                         }
+ 958              		.loc 1 231 44 is_stmt 0 view .LVU318
+ 959 0420 0694     		str	r4, [sp, #24]
+ 960 0422 9EE6     		b	.L35
+ 961              	.LVL75:
+ 962              	.L64:
+ 237:Core/Src/main.c ****                     if ((now - cycle_start_ms) >= yellow_ms)
+ 963              		.loc 1 237 21 is_stmt 1 view .LVU319
+ 964 0424 0022     		movs	r2, #0
+ 965 0426 0121     		movs	r1, #1
+ 966 0428 1046     		mov	r0, r2
+ 967 042a FFF7FEFF 		bl	set_leds
+ 968              	.LVL76:
+ 238:Core/Src/main.c ****                     {
+ 969              		.loc 1 238 21 view .LVU320
+ 238:Core/Src/main.c ****                     {
+ 970              		.loc 1 238 30 is_stmt 0 view .LVU321
+ 971 042e 069B     		ldr	r3, [sp, #24]
+ 972 0430 E31A     		subs	r3, r4, r3
+ 238:Core/Src/main.c ****                     {
+ 973              		.loc 1 238 24 view .LVU322
+ 974 0432 B3F5FA6F 		cmp	r3, #2000
+ 975 0436 FFF494AE 		bcc	.L35
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 26
+
+
+ 240:Core/Src/main.c ****                         cycle_start_ms = now;
+ 976              		.loc 1 240 25 is_stmt 1 view .LVU323
+ 240:Core/Src/main.c ****                         cycle_start_ms = now;
+ 977              		.loc 1 240 31 is_stmt 0 view .LVU324
+ 978 043a 0323     		movs	r3, #3
+ 979 043c 8DF81F30 		strb	r3, [sp, #31]
+ 241:Core/Src/main.c ****                     }
+ 980              		.loc 1 241 25 is_stmt 1 view .LVU325
+ 241:Core/Src/main.c ****                     }
+ 981              		.loc 1 241 40 is_stmt 0 view .LVU326
+ 982 0440 0694     		str	r4, [sp, #24]
+ 983 0442 8EE6     		b	.L35
+ 984              	.LVL77:
+ 985              	.L43:
+ 269:Core/Src/main.c ****                 }
+ 986              		.loc 1 269 21 is_stmt 1 view .LVU327
+ 269:Core/Src/main.c ****                 }
+ 987              		.loc 1 269 36 is_stmt 0 view .LVU328
+ 988 0444 0694     		str	r4, [sp, #24]
+ 989 0446 8CE6     		b	.L35
+ 990              	.LVL78:
+ 991              	.L56:
+ 992              		.loc 1 276 31 discriminator 2 view .LVU329
+ 993 0448 0022     		movs	r2, #0
+ 994 044a 92E6     		b	.L45
+ 995              	.LBE7:
+ 996              	.LBE8:
+ 997              		.cfi_endproc
+ 998              	.LFE132:
+ 1000              		.global	ui_green_remaining_ms
+ 1001              		.section	.bss.ui_green_remaining_ms,"aw",%nobits
+ 1002              		.align	2
+ 1005              	ui_green_remaining_ms:
+ 1006 0000 00000000 		.space	4
+ 1007              		.global	ui_config_enabled
+ 1008              		.section	.bss.ui_config_enabled,"aw",%nobits
+ 1011              	ui_config_enabled:
+ 1012 0000 00       		.space	1
+ 1013              		.global	ui_traffic_mode
+ 1014              		.section	.data.ui_traffic_mode,"aw"
+ 1017              	ui_traffic_mode:
+ 1018 0000 01       		.byte	1
+ 1019              		.global	adc_raw_value
+ 1020              		.section	.bss.adc_raw_value,"aw",%nobits
+ 1021              		.align	1
+ 1024              	adc_raw_value:
+ 1025 0000 0000     		.space	2
+ 1026              		.text
+ 1027              	.Letext0:
+ 1028              		.file 2 "C:/STM/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/machine/_default_types.h"
+ 1029              		.file 3 "C:/STM/xpack-arm-none-eabi-gcc-13.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 1030              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ 1031              		.file 5 "CMSIS/Devices/STM32F4xx/Inc/stm32f4xx.h"
+ 1032              		.file 6 "Core/Inc/it_handlers.h"
+ 1033              		.file 7 "Core/Inc/init.h"
+ARM GAS  C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s 			page 27
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:21     .text.set_leds:00000000 $t
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:26     .text.set_leds:00000000 set_leds
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:88     .text.set_leds:00000030 $d
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:95     .text.reset_cycle:00000000 $t
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:100    .text.reset_cycle:00000000 reset_cycle
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:138    .text.main:00000000 $t
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:144    .text.main:00000000 main
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:754    .text.main:000002e0 $d
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:1024   .bss.adc_raw_value:00000000 adc_raw_value
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:1005   .bss.ui_green_remaining_ms:00000000 ui_green_remaining_ms
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:1017   .data.ui_traffic_mode:00000000 ui_traffic_mode
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:1011   .bss.ui_config_enabled:00000000 ui_config_enabled
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:767    .text.main:00000308 $t
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:1002   .bss.ui_green_remaining_ms:00000000 $d
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:1012   .bss.ui_config_enabled:00000000 $d
+C:\Users\time_\AppData\Local\Temp\ccnHFkT7.s:1021   .bss.adc_raw_value:00000000 $d
+
+UNDEFINED SYMBOLS
+RCC_Init
+GPIO_Ini
+EXTI_ITR_Ini
+SysTick_Init
+ADC1_Pot_Init
+ADC_Read_Polling
+Process_ADC_Time
+system_time_ms
+traffic
+btn1_cfg_toggle_req
+btn2_ped_req
