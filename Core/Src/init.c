@@ -1,98 +1,114 @@
 #include "init.h"
 
-///Счётчик миллисекунд (обновляется в Millis() по флагу SysTick)
-static uint32_t ms_ticks = 0;
+// #include "stm32f4xx.h"
+/// Светодиоды:
+///   LED1 - PB0  (LD1 на плате)   LED4 - PD0 (внешний)
+///   LED2 - PB7  (LD2 на плате)   LED5 - PD1 (внешний)
+///   LED3 - PB14 (LD3 на плате)   LED6 - PG1 (внешний)
+/// Внешние светодиоды: анод на пин через резистор ~330 Ом, катод на GND.
+const LedPin_t Leds[LED_COUNT] = {
+    {GPIOB,  0},
+    {GPIOB,  7},
+    {GPIOB, 14},
+    {GPIOD,  0},
+    {GPIOD,  1},
+    {GPIOG,  1}
+};
 
-void GPIO_Ini(void)
-{
-    ///Тактирование портов B (светодиоды), C (кнопка USER), G (внешняя кнопка)
-    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIOGEN);
+void RCC_Ini(void){
+    /// Предварительная очистка регистров RCC
+    MODIFY_REG(RCC->CR, RCC_CR_HSITRIM, 0x80U);
+    CLEAR_REG(RCC->CFGR);
+    while(READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RESET);
+    CLEAR_BIT(RCC->CR, RCC_CR_PLLON);
+    while(READ_BIT(RCC->CR, RCC_CR_PLLRDY) != RESET);
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEON | RCC_CR_CSSON);
+    while(READ_BIT(RCC->CR, RCC_CR_HSERDY) != RESET);
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
 
-    
-    ///LED1 - PB0: прямое обращение к памяти (GPIOB = 0x40020400)
-    
-    MODIFY_REG(*(uint32_t*)(0x40020400UL + 0x00UL), 0x3UL << 0, 0x1UL << 0); ///MODER0 = 01 (выход)
-    CLEAR_BIT (*(uint32_t*)(0x40020400UL + 0x04UL), 0x1UL << 0);             ///OTYPER0 = 0 (Push-Pull)
-    CLEAR_BIT (*(uint32_t*)(0x40020400UL + 0x08UL), 0x3UL << 0);             ///OSPEEDR0 = 00 (low)
-    CLEAR_BIT (*(uint32_t*)(0x40020400UL + 0x0CUL), 0x3UL << 0);             ///PUPDR0 = 00 (без PU/PD)
+    /// Настройка главного регистра RCC
+    SET_BIT(RCC->CR, RCC_CR_HSEON);                    ///Запускаем внешний генератор HSE
+    while(READ_BIT(RCC->CR, RCC_CR_HSERDY) == RESET);  ///Ждём пока он запустится
+    CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);                 ///Сбрасываем бит байпаса
+    SET_BIT(RCC->CR, RCC_CR_CSSON);                    ///Запускаем Clock Security System
 
-    ///LED2 - PB7: собственные директивы
-    MODIFY_REG(GPIOB_MODER, GPIOB_MODE_PIN7_MASK, GPIOB_MODE_PIN7_OUT);  ///выход
-    CLEAR_BIT (GPIOB_OTYPER,  GPIOB_OTYPE_PIN7_MASK);                    ///Push-Pull
-    CLEAR_BIT (GPIOB_OSPEEDR, GPIOB_OSPEED_PIN7_MASK);                   ///low speed
-    CLEAR_BIT (GPIOB_PUPDR,   GPIOB_PUPDR_PIN7_MASK);                    ///без PU/PD
+    /// PLL: HSE / 4 = 2 МГц, * 180 = 360 МГц (VCO), / 2 = 180 МГц
+    CLEAR_REG(RCC->PLLCFGR);
+    SET_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLM, RCC_PLLCFGR_PLLM_2);//Выставляем предделитель входной частоты PLL на 4
 
-    ///LED3 - PB14: библиотека CMSIS
-    MODIFY_REG(GPIOB->MODER, GPIO_MODER_MODE14, GPIO_MODER_MODE14_0);    ///выход
-    CLEAR_BIT (GPIOB->OTYPER,  GPIO_OTYPER_OT_14);                       ///Push-Pull
-    CLEAR_BIT (GPIOB->OSPEEDR, GPIO_OSPEEDER_OSPEEDR14);                 ///low speed
-    CLEAR_BIT (GPIOB->PUPDR,   GPIO_PUPDR_PUPDR14);                      ///без PU/PD
+    MODIFY_REG(RCC->PLLCFGR, RCC_PLLCFGR_PLLN_Msk,
+               RCC_PLLCFGR_PLLN_2 | RCC_PLLCFGR_PLLN_4 |//Настраиваем умножение частоты, полученной после деления (частоты VCO) на х180
+               RCC_PLLCFGR_PLLN_5 | RCC_PLLCFGR_PLLN_7);
+    CLEAR_BIT(RCC->PLLCFGR, RCC_PLLCFGR_PLLP_Msk);     ///PLLP = 2
 
-    ///Кнопка 1 - PG0 (внешняя)
-    CLEAR_BIT (GPIOG->MODER, GPIO_MODER_MODE0);                          ///вход
-    MODIFY_REG(GPIOG->PUPDR, GPIO_PUPDR_PUPDR0, GPIO_PUPDR_PUPDR0_0);    ///Pull-Up
+ 
+    MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, FLASH_ACR_LATENCY_5WS);/// Данная строка настраивает количество циклов задержки памяти на 6циклов CPU
 
-    ///Кнопка 2 - PC13
-    CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODE13);                          ///вход
-    CLEAR_BIT(GPIOC->PUPDR, GPIO_PUPDR_PUPDR13);                         ///без PU/PD
+    SET_BIT(RCC->CR, RCC_CR_PLLON);                    ///Запускаем PLL
+    while(READ_BIT(RCC->CR, RCC_CR_PLLRDY) == RESET);  ///Ждём готовности PLL
 
-    ///Все светодиоды выключены
-    LED_Set(LED1, LED_OFF);
-    LED_Set(LED2, LED_OFF);
-    LED_Set(LED3, LED_OFF);
-
-    ///Запуск таймера для отсчёта времени
-    Timer_Ini();
+    /// Делители шин и выбор источника SYSCLK
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_HPRE,  RCC_CFGR_HPRE_DIV1);   ///AHB  = 180 МГц
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE1, RCC_CFGR_PPRE1_DIV4);  ///APB1 = 45 МГц
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PPRE2, RCC_CFGR_PPRE2_DIV2);  ///APB2 = 90 МГц
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_SW, RCC_CFGR_SW_PLL);         ///SYSCLK = PLL
+    while(READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
 }
 
-///Настройка SysTick на период 1 мс 
-void Timer_Ini(void)
-{
-    WRITE_REG(SysTick->LOAD, (SystemCoreClock / 1000U) - 1U);
-    WRITE_REG(SysTick->VAL,  0U);
-    WRITE_REG(SysTick->CTRL, SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_ENABLE_Msk);
-    ms_ticks = 0;
-}
+void GPIO_Ini(void){
+    /// Тактирование портов: B, D, G - светодиоды; G - кнопка 1; C - кнопка 2
+    SET_BIT(RCC->AHB1ENR, RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN |
+                          RCC_AHB1ENR_GPIODEN | RCC_AHB1ENR_GPIOGEN);
 
-///Возвращает время в мс
-uint32_t Millis(void)
-{
-    if (READ_BIT(SysTick->CTRL, SysTick_CTRL_COUNTFLAG_Msk) != 0U)  ///чтение сбрасывает флаг
-    {
-        ms_ticks++;
+    /// Светодиоды: выход, push-pull, средняя скорость, без подтяжек
+    for(uint8_t i = 0; i < LED_COUNT; i++){
+        GPIO_TypeDef *p = Leds[i].port;
+        uint8_t n = Leds[i].pin;
+
+        MODIFY_REG(p->MODER,   3U << (n * 2U), 1U << (n * 2U)); ///01 - Output
+        CLEAR_BIT(p->OTYPER,   1U << n);                        ///Push-pull
+        MODIFY_REG(p->OSPEEDR, 3U << (n * 2U), 1U << (n * 2U)); ///01 - Medium
+        CLEAR_BIT(p->PUPDR,    3U << (n * 2U));                 ///Без PU/PD
+        SET_BIT(p->BSRR, 1U << (n + 16U));                      ///Изначально выключен
     }
-    return ms_ticks;
+
+    /// Кнопка 1: PG0, вход со стяжкой к земле 
+    CLEAR_BIT(GPIOG->MODER, GPIO_MODER_MODER0);
+    MODIFY_REG(GPIOG->PUPDR, GPIO_PUPDR_PUPD0, GPIO_PUPDR_PUPD0_1);
+
+    /// Кнопка 2: PC13 (USER на плате), вход со стяжкой к земле
+    CLEAR_BIT(GPIOC->MODER, GPIO_MODER_MODER13);
+    MODIFY_REG(GPIOC->PUPDR, GPIO_PUPDR_PUPD13, GPIO_PUPDR_PUPD13_1);
 }
 
-///Включение/выключение светодиода через регистр BSRR
-void LED_Set(uint8_t led, uint8_t state)
-{
-    switch (led)
-    {
-        case LED1:  ///прямое обращение к памяти
-            WRITE_REG(*(uint32_t*)(0x40020400UL + 0x18UL),
-                      state ? (0x1UL << 0) : (0x1UL << 16));
-            break;
+void EXTI_ITR_Ini(void){
+    SET_BIT(RCC->APB2ENR, RCC_APB2ENR_SYSCFGEN);       ///Тактирование SYSCFG
 
-        case LED2:  ///собственные директивы
-            WRITE_REG(GPIOB_BSRR, state ? GPIOB_BSRR_PIN7_SET : GPIOB_BSRR_PIN7_RESET);
-            break;
+    /// Линия EXTI0  -> PG0  (кнопка 1)
+    MODIFY_REG(SYSCFG->EXTICR[0], SYSCFG_EXTICR1_EXTI0_Msk,  SYSCFG_EXTICR1_EXTI0_PG);
+    /// Линия EXTI13 -> PC13 (кнопка 2)
+    MODIFY_REG(SYSCFG->EXTICR[3], SYSCFG_EXTICR4_EXTI13_Msk, SYSCFG_EXTICR4_EXTI13_PC);
 
-        case LED3:  ///CMSIS
-            WRITE_REG(GPIOB->BSRR, state ? GPIO_BSRR_BS14 : GPIO_BSRR_BR14);
-            break;
+    SET_BIT(EXTI->IMR,  EXTI_IMR_MR0  | EXTI_IMR_MR13);   ///Разрешаем линии 0 и 13
+    SET_BIT(EXTI->RTSR, EXTI_RTSR_TR0 | EXTI_RTSR_TR13);  ///Нарастающий фронт (нажатие)
+    SET_BIT(EXTI->FTSR, EXTI_FTSR_TR0 | EXTI_FTSR_TR13);  ///Спадающий фронт (отпускание)
 
-        default:
-            break;
-    }
+    NVIC_SetPriority(EXTI0_IRQn,
+                     NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 1, 0));
+    NVIC_SetPriority(EXTI15_10_IRQn,
+                     NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 1, 0));
+    NVIC_EnableIRQ(EXTI0_IRQn);
+    NVIC_EnableIRQ(EXTI15_10_IRQn);
 }
 
-uint8_t BTN1_Pressed(void)
-{
-    return (READ_BIT(GPIOG->IDR, GPIO_IDR_IDR_0) == 0U) ? 1U : 0U;     ///активный 0
-}
-
-uint8_t BTN2_Pressed(void)
-{
-    return (READ_BIT(GPIOC->IDR, GPIO_IDR_IDR_13) != 0U) ? 1U : 0U;    ///активная 1
+void SysTick_Init(void){
+    CLEAR_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk);   ///Выключаем счётчик
+    SET_BIT(SysTick->CTRL, SysTick_CTRL_TICKINT_Msk);    ///Разрешаем прерывание
+    SET_BIT(SysTick->CTRL, SysTick_CTRL_CLKSOURCE_Msk);  ///Тактирование от AHB без деления
+    MODIFY_REG(SysTick->LOAD, SysTick_LOAD_RELOAD_Msk,
+               179999U << SysTick_LOAD_RELOAD_Pos);      ///180 МГц / 180000 = 1 кГц
+    MODIFY_REG(SysTick->VAL, SysTick_VAL_CURRENT_Msk,
+               179999U << SysTick_VAL_CURRENT_Pos);
+    SET_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk);     ///Включаем счётчик
 }
